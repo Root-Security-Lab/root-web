@@ -1,4 +1,5 @@
-import type { ComponentType } from 'react'
+import { useGSAP } from '@gsap/react'
+import { useRef, type ComponentType } from 'react'
 import { Seo } from '../components/seo/Seo'
 import {
   IconHarmonyOS,
@@ -10,6 +11,7 @@ import {
 } from '../components/icons/BrandWallIcons'
 import { pageMeta } from '../config/siteMeta'
 import { site } from '../content/site'
+import { ensureGsap, gsap, prefersReducedMotion } from '../lib/gsap'
 import { PageShell } from './PageShell'
 
 const linkIcons: Record<
@@ -25,6 +27,39 @@ const linkIcons: Record<
 }
 
 export function LinksPage() {
+  const listRef = useRef<HTMLUListElement | null>(null)
+
+  useGSAP(
+    () => {
+      ensureGsap()
+      const list = listRef.current
+      if (!list) return
+
+      if (prefersReducedMotion()) {
+        gsap.set(list.querySelectorAll('[data-reveal-item]'), {
+          clearProps: 'all',
+          opacity: 1,
+          y: 0,
+        })
+        return
+      }
+
+      gsap.from(list.querySelectorAll('[data-reveal-item]'), {
+        opacity: 0,
+        y: 20,
+        duration: 0.45,
+        stagger: 0.06,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: list,
+          start: 'top 85%',
+          toggleActions: 'play none none none',
+        },
+      })
+    },
+    { scope: listRef },
+  )
+
   return (
     <>
       <Seo
@@ -32,16 +67,20 @@ export function LinksPage() {
         description={pageMeta.links.description}
         path={pageMeta.links.path}
       />
-      <PageShell kicker="LINKS" title={site.links.title} lead={site.links.headline}>
+      <PageShell
+        kicker="LINKS"
+        title={site.links.title}
+        lead={site.links.headline}
+      >
         <p className="max-w-3xl text-base leading-relaxed text-steel md:text-lg">
           {site.links.body}
         </p>
 
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2">
+        <ul ref={listRef} className="mt-10 grid gap-4 sm:grid-cols-2">
           {site.links.items.map((item) => {
             const Icon = linkIcons[item.id]
             return (
-              <li key={item.href}>
+              <li key={item.href} data-reveal-item>
                 <a
                   href={item.href}
                   target="_blank"
@@ -64,7 +103,10 @@ export function LinksPage() {
                   </span>
                   <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-fluoro-deep">
                     访问站点
-                    <span aria-hidden className="transition group-hover:translate-x-1">
+                    <span
+                      aria-hidden
+                      className="transition group-hover:translate-x-1"
+                    >
                       →
                     </span>
                   </span>

@@ -220,6 +220,23 @@
   animation-play-state: paused;
 }
 
+/* 3D tilt cards — GSAP drives rotateX/Y; keep compositor-friendly */
+.tilt-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.parallax-media {
+  overflow: hidden;
+}
+
+.parallax-media > img,
+.parallax-media > picture,
+.parallax-media [data-parallax-img] {
+  will-change: transform;
+}
+
 .cta-panel {
   position: relative;
   overflow: hidden;
@@ -269,8 +286,16 @@
   }
 
   .hover-lift:hover,
+  .card-lift:hover,
   .img-zoom:hover img {
     transform: none !important;
     box-shadow: none !important;
+  }
+
+  .tilt-card,
+  .parallax-media > img,
+  .parallax-media [data-parallax-img] {
+    transform: none !important;
+    will-change: auto !important;
   }
 }

@@ -1,4 +1,6 @@
-import type { ComponentType } from 'react'
+import { useGSAP } from '@gsap/react'
+import { useRef, type ComponentType } from 'react'
+import { ensureGsap, gsap, prefersReducedMotion } from '../../lib/gsap'
 import {
   IconAgentRag,
   IconAiSecurity,
@@ -88,8 +90,33 @@ function Track({
 }
 
 export function TechMarquee() {
+  const sectionRef = useRef<HTMLElement | null>(null)
+
+  useGSAP(
+    () => {
+      ensureGsap()
+      const section = sectionRef.current
+      if (!section || prefersReducedMotion()) return
+
+      gsap.from(section.querySelectorAll('[data-reveal-item]'), {
+        opacity: 0,
+        y: 12,
+        duration: 0.4,
+        stagger: 0.06,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 90%',
+          toggleActions: 'play none none none',
+        },
+      })
+    },
+    { scope: sectionRef },
+  )
+
   return (
     <section
+      ref={sectionRef}
       aria-label="技术与成果品牌墙"
       className="relative overflow-hidden border-y border-white/8 bg-night py-6 md:py-7"
     >
@@ -107,7 +134,7 @@ export function TechMarquee() {
       />
 
       <div className="relative space-y-5">
-        <div className="flex items-center gap-4 px-5 md:px-8">
+        <div data-reveal-item className="flex items-center gap-4 px-5 md:px-8">
           <p className="shrink-0 text-[11px] font-semibold tracking-[0.2em] text-fluoro/80">
             STACK
           </p>
@@ -115,7 +142,7 @@ export function TechMarquee() {
         </div>
         <Track items={TECH} tone="tech" />
 
-        <div className="flex items-center gap-4 px-5 md:px-8">
+        <div data-reveal-item className="flex items-center gap-4 px-5 md:px-8">
           <p className="shrink-0 text-[11px] font-semibold tracking-[0.2em] text-ember/90">
             PROOF
           </p>

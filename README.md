@@ -34,3 +34,18 @@ npm run preview
 - 站点常量：`src/config/siteMeta.ts`（部署时设 `VITE_SITE_URL`）
 - `public/llms.txt`（`llm.txt` 为别名说明）
 - `public/robots.txt`、`public/sitemap.xml`（域名需与 `VITE_SITE_URL` 对齐）
+
+## 规范与送审
+
+- Cursor rules / skill / hooks：`.cursor/`（代码、样式、送审口径）
+- 送审 skill：`.cursor/skills/icc-site-review/`（上线前让 Agent 执行，或本地自检）
+- 内容门禁：`npm run validate:content`
+- Lint：`npm run lint`；格式：`npm run format`
+- Pre-commit：Husky + lint-staged（oxlint + Prettier）
+- CI：GitHub Pages 工作流在 build 前跑 lint 与 validate:content
+
+```bash
+npm run validate:content
+npm run lint
+npm run build
+```

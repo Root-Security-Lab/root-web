@@ -1,6 +1,14 @@
+import { useGSAP } from '@gsap/react'
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../../content/site'
-import { useInViewOnce } from '../../hooks/useInViewOnce'
+import { useCardTilt } from '../../hooks/useCardTilt'
+import {
+  canHoverFinePointer,
+  ensureGsap,
+  gsap,
+  prefersReducedMotion,
+} from '../../lib/gsap'
 import {
   IconAgent,
   IconChip,
@@ -14,38 +22,101 @@ import { LazyImage } from '../ui/LazyImage'
 const icons = [IconRoot, IconChip, IconTrophy, IconSpark, IconAgent, IconShield]
 
 export function HomePortals() {
-  const { ref, visible } = useInViewOnce<HTMLElement>()
+  const sectionRef = useRef<HTMLElement | null>(null)
   const [featured, ...rest] = site.nav
   const FeaturedIcon = icons[0] ?? IconRoot
+
+  useCardTilt(sectionRef, { maxTilt: 5, selector: '[data-tilt]' })
+
+  useGSAP(
+    () => {
+      ensureGsap()
+      const section = sectionRef.current
+      if (!section) return
+
+      if (prefersReducedMotion()) {
+        gsap.set(section.querySelectorAll('[data-reveal-item]'), {
+          clearProps: 'all',
+          opacity: 1,
+          y: 0,
+        })
+        return
+      }
+
+      gsap.from(section.querySelectorAll('[data-reveal-item]'), {
+        opacity: 0,
+        y: 24,
+        duration: 0.5,
+        stagger: 0.07,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 80%',
+          toggleActions: 'play none none none',
+        },
+      })
+
+      if (!canHoverFinePointer()) return
+
+      const blobs = section.querySelectorAll<HTMLElement>(
+        '[data-parallax-blob]',
+      )
+      blobs.forEach((blob, i) => {
+        gsap.to(blob, {
+          yPercent: i % 2 === 0 ? 12 : -10,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.8,
+          },
+        })
+      })
+    },
+    { scope: sectionRef },
+  )
 
   return (
     <section
       id="portals"
-      ref={ref}
+      ref={sectionRef}
       className="relative overflow-hidden bg-paper text-ink section-pad"
     >
       <div
+        data-parallax-blob
         className="pointer-events-none absolute -right-24 top-10 size-72 rounded-full bg-fluoro/15 blur-3xl"
         aria-hidden
       />
       <div
+        data-parallax-blob
         className="pointer-events-none absolute -left-16 bottom-0 size-56 rounded-full bg-ember/10 blur-3xl"
         aria-hidden
       />
 
-      <div
-        className={`container-narrow relative ${visible ? 'reveal-ready m-stagger' : 'reveal-pending'}`}
-      >
-        <p className="text-sm font-semibold tracking-[0.16em] text-forest">EXPLORE</p>
-        <h2 className="font-display mt-3 text-3xl font-bold md:text-4xl">
+      <div className="container-narrow relative">
+        <p
+          data-reveal-item
+          className="text-sm font-semibold tracking-[0.16em] text-forest"
+        >
+          EXPLORE
+        </p>
+        <h2
+          data-reveal-item
+          className="font-display mt-3 text-3xl font-bold md:text-4xl"
+        >
           {site.home.portalsTitle}
         </h2>
-        <p className="mt-4 max-w-2xl text-steel md:text-lg">{site.home.portalsLead}</p>
+        <p data-reveal-item className="mt-4 max-w-2xl text-steel md:text-lg">
+          {site.home.portalsLead}
+        </p>
 
         {featured ? (
           <Link
+            data-reveal-item
+            data-tilt
             to={featured.href}
-            className="card-lift group mt-10 grid overflow-hidden rounded-3xl bg-paper ring-1 ring-mist/70 md:grid-cols-2"
+            className="card-lift tilt-card group mt-10 grid overflow-hidden rounded-3xl bg-paper ring-1 ring-mist/70 md:grid-cols-2"
           >
             <div className="relative min-h-56 overflow-hidden bg-paper-deep md:min-h-72">
               <LazyImage
@@ -79,7 +150,10 @@ export function HomePortals() {
               </div>
               <span className="inline-flex items-center gap-2 text-sm font-bold text-fluoro-deep">
                 {featured.cta}
-                <span aria-hidden className="transition group-hover:translate-x-1">
+                <span
+                  aria-hidden
+                  className="transition group-hover:translate-x-1"
+                >
                   →
                 </span>
               </span>
@@ -92,7 +166,12 @@ export function HomePortals() {
             const Icon = icons[index + 1] ?? IconChip
             const dark = index % 2 === 1
             return (
-              <li key={item.href} className="card-lift rounded-2xl bg-transparent">
+              <li
+                key={item.href}
+                data-reveal-item
+                data-tilt
+                className="card-lift tilt-card rounded-2xl bg-transparent"
+              >
                 <Link
                   to={item.href}
                   className={`group relative block h-full overflow-hidden rounded-2xl transition-[box-shadow,ring-color] duration-300 ${
@@ -149,7 +228,10 @@ export function HomePortals() {
                       }`}
                     >
                       {item.cta}
-                      <span aria-hidden className="transition group-hover:translate-x-1">
+                      <span
+                        aria-hidden
+                        className="transition group-hover:translate-x-1"
+                      >
                         →
                       </span>
                     </span>

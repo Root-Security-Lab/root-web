@@ -1,0 +1,5 @@
+dist
+node_modules
+.deploy-gh-pages
+package-lock.json
+*.min.js

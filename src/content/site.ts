@@ -93,7 +93,8 @@ export const site = {
     lead: '近一年在挑战杯、国创赛、ISCC、智能汽车竞赛等赛事中斩获多项国家级与省级荣誉。',
     items: [
       {
-        title: '第十九届「挑战杯」中国青年科技创新「揭榜挂帅」擂台赛 · 国家级一等奖',
+        title:
+          '第十九届「挑战杯」中国青年科技创新「揭榜挂帅」擂台赛 · 国家级一等奖',
         level: '国家级',
         image: '/media/award-challenge-cup.jpg',
       },
@@ -141,8 +142,8 @@ export const site = {
       {
         title: '科普志愿',
         body: '「星火·银龄双护课堂」穗园小区免疫健康与防诈科普（2026.10.13）。',
-        image: '/media/activity-community.jpg',
-        note: '肖像授权待确认',
+        // 社区合影含人脸：仅在肖像授权确认后使用 community 原图；当前用讲座现场图占位
+        image: '/media/activity-lecture.jpg',
       },
       {
         title: '基层调研',

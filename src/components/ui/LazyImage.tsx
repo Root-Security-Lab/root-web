@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ImgHTMLAttributes } from 'react'
 import { asset } from '../../lib/asset'
 
 type LazyImageProps = {
@@ -6,13 +6,15 @@ type LazyImageProps = {
   alt: string
   className?: string
   rootMargin?: string
-}
+} & Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt' | 'className'>
 
 export function LazyImage({
   src,
   alt,
   className = '',
   rootMargin = '200px 0px',
+  onLoad,
+  ...rest
 }: LazyImageProps) {
   const resolvedSrc = src.startsWith('http') ? src : asset(src)
   const ref = useRef<HTMLImageElement | null>(null)
@@ -51,7 +53,11 @@ export function LazyImage({
       className={`${className} transition-opacity duration-500 ${
         loaded ? 'opacity-100' : 'opacity-0'
       }`}
-      onLoad={() => setLoaded(true)}
+      onLoad={(e) => {
+        setLoaded(true)
+        onLoad?.(e)
+      }}
+      {...rest}
     />
   )
 }
