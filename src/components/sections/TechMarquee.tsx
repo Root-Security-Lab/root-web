@@ -40,44 +40,46 @@ const PROOF: BrandItem[] = [
 function Track({
   items,
   reverse = false,
+  tone,
 }: {
   items: readonly BrandItem[]
   reverse?: boolean
+  tone: 'tech' | 'proof'
 }) {
   const loop = [...items, ...items]
+  const accent =
+    tone === 'tech'
+      ? 'border-fluoro/30 bg-fluoro/10 text-fluoro'
+      : 'border-ember/35 bg-ember/10 text-ember'
 
   return (
     <div className="marquee-mask overflow-hidden">
       <div
-        className={`marquee-track items-center gap-x-3 px-4 md:gap-x-4 ${
+        className={`marquee-track items-center gap-x-8 px-6 md:gap-x-12 ${
           reverse ? 'marquee-track-reverse' : ''
         }`}
       >
         {loop.map((item, index) => (
           <span
             key={`${item.label}-${index}`}
-            className="inline-flex items-center gap-3 whitespace-nowrap"
+            className="inline-flex items-center gap-8 whitespace-nowrap md:gap-12"
           >
-            <span
-              className={`inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 ${
-                reverse
-                  ? 'border-ember/25 bg-night/50 text-paper'
-                  : 'border-fluoro/20 bg-night/50 text-paper'
-              }`}
-            >
+            <span className="inline-flex items-center gap-3">
               <span
-                className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full ${
-                  reverse
-                    ? 'bg-ember/15 text-ember'
-                    : 'bg-fluoro/15 text-fluoro'
-                }`}
+                className={`inline-flex size-10 shrink-0 items-center justify-center rounded-xl border ${accent}`}
               >
-                <item.Icon className="size-4" />
+                <item.Icon className="size-5" />
               </span>
-              <span className="font-display text-[13px] font-medium tracking-[0.08em] text-paper/88 md:text-sm">
+              <span className="font-display text-sm font-semibold tracking-[0.06em] text-paper md:text-[15px]">
                 {item.label}
               </span>
             </span>
+            <span
+              className={`h-px w-8 shrink-0 md:w-12 ${
+                tone === 'tech' ? 'bg-fluoro/25' : 'bg-ember/30'
+              }`}
+              aria-hidden
+            />
           </span>
         ))}
       </div>
@@ -89,20 +91,37 @@ export function TechMarquee() {
   return (
     <section
       aria-label="技术与成果品牌墙"
-      className="relative overflow-hidden border-y border-white/6 bg-night-soft/95 py-5 md:py-6"
+      className="relative overflow-hidden border-y border-white/8 bg-night py-6 md:py-7"
     >
       <div
-        className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-14 bg-gradient-to-r from-night-soft to-transparent md:w-24"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fluoro/40 to-transparent"
         aria-hidden
       />
       <div
-        className="pointer-events-none absolute inset-y-0 right-0 z-[1] w-14 bg-gradient-to-l from-night-soft to-transparent md:w-24"
+        className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-16 bg-gradient-to-r from-night to-transparent md:w-28"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute inset-y-0 right-0 z-[1] w-16 bg-gradient-to-l from-night to-transparent md:w-28"
         aria-hidden
       />
 
-      <div className="relative space-y-3.5">
-        <Track items={TECH} />
-        <Track items={PROOF} reverse />
+      <div className="relative space-y-5">
+        <div className="flex items-center gap-4 px-5 md:px-8">
+          <p className="shrink-0 text-[11px] font-semibold tracking-[0.2em] text-fluoro/80">
+            STACK
+          </p>
+          <div className="h-px flex-1 bg-white/8" />
+        </div>
+        <Track items={TECH} tone="tech" />
+
+        <div className="flex items-center gap-4 px-5 md:px-8">
+          <p className="shrink-0 text-[11px] font-semibold tracking-[0.2em] text-ember/90">
+            PROOF
+          </p>
+          <div className="h-px flex-1 bg-white/8" />
+        </div>
+        <Track items={PROOF} reverse tone="proof" />
       </div>
     </section>
   )

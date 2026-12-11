@@ -72,9 +72,9 @@ export function Hero() {
             />
           </div>
         )}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_72%_42%,rgba(91,255,197,0.14)_0%,transparent_52%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night via-night/75 to-transparent md:via-night/40" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-night to-transparent" />
+        {/* left readability veil — pelican scene owns the right plane */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-night via-night/70 to-transparent md:w-[58%] md:via-night/55" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-night to-transparent" />
       </div>
 
       <div className="container-narrow flex min-h-[100svh] flex-col justify-center px-5 pb-20 pt-28 md:px-8">

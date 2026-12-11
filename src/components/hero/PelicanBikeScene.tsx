@@ -6,22 +6,28 @@ type PelicanBikeSceneProps = {
 
 /** Reuses weoifgiljb/muti-toy-projects pelican coastal ride demo. */
 export function PelicanBikeScene({ active }: PelicanBikeSceneProps) {
+  const toySrc = `${import.meta.env.BASE_URL}toys/pelican-cycling-3d.html?embed=1`
+
   return (
-    <div className="absolute inset-0 overflow-hidden bg-night" aria-hidden={!active}>
+    <div className="absolute inset-0 overflow-hidden bg-[#87b7ad]" aria-hidden={!active}>
       <iframe
         title="鹈鹕踩车"
-        src="/toys/pelican-cycling-3d.html?embed=1"
+        src={toySrc}
         className="h-full w-full border-0"
         style={{
           pointerEvents: 'none',
-          opacity: active ? 1 : 0.55,
+          opacity: active ? 1 : 0.7,
           transition: 'opacity 200ms ease-out',
         }}
         loading="eager"
         referrerPolicy="no-referrer"
       />
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_45%,transparent_0%,rgba(11,11,11,0.18)_55%,rgba(11,11,11,0.55)_100%)]"
+        className="pointer-events-none absolute inset-y-0 left-0 w-[42%] bg-gradient-to-r from-night via-night/80 to-transparent md:w-[48%]"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-night to-transparent"
         aria-hidden
       />
     </div>
