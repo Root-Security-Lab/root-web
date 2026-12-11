@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "node .cursor/hooks/block-dangerous-git.mjs",
+        "matcher": "git",
+        "failClosed": false
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "node .cursor/hooks/remind-content-sync.mjs",
+        "failClosed": false
+      }
+    ]
+  }
+}

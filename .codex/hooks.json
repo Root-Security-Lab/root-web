@@ -1,0 +1,33 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .codex/hooks/block-dangerous-git.mjs",
+            "commandWindows": "node .codex/hooks/block-dangerous-git.mjs",
+            "timeout": 15,
+            "statusMessage": "Checking destructive git"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "apply_patch|Bash|Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .codex/hooks/remind-content-sync.mjs",
+            "commandWindows": "node .codex/hooks/remind-content-sync.mjs",
+            "timeout": 15,
+            "statusMessage": "Content sync reminder",
+            "additionalContextLimit": 800
+          }
+        ]
+      }
+    ]
+  }
+}

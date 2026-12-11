@@ -6,7 +6,11 @@ export function Activities() {
   const { ref, visible } = useInViewOnce<HTMLElement>()
 
   return (
-    <section id="activities" ref={ref} className="bg-paper text-ink section-pad">
+    <section
+      id="activities"
+      ref={ref}
+      className="bg-paper text-ink section-pad"
+    >
       <div
         className={`container-narrow ${visible ? 'reveal-ready m-stagger' : 'reveal-pending'}`}
       >
@@ -35,11 +39,12 @@ export function Activities() {
                 />
               </figure>
               <div>
-                <h3 className="font-display text-2xl font-semibold">{item.title}</h3>
-                <p className="mt-3 text-base leading-relaxed text-steel">{item.body}</p>
-                {'note' in item && item.note ? (
-                  <p className="mt-3 text-xs text-steel/80">注：{item.note}</p>
-                ) : null}
+                <h3 className="font-display text-2xl font-semibold">
+                  {item.title}
+                </h3>
+                <p className="mt-3 text-base leading-relaxed text-steel">
+                  {item.body}
+                </p>
               </div>
             </li>
           ))}

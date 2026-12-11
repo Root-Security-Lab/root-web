@@ -1,0 +1,33 @@
+---
+description: ICC 官网 TypeScript/React 代码与目录约定
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# 代码规范
+
+## 目录
+
+- `pages/` 路由页；`layouts/` 布局；`components/{sections,home,hero,seo,nav,ui,icons}/`
+- `content/` 文案数据；`config/` SEO 常量；`hooks/`；`lib/`；`styles/`
+
+## 文案
+
+- 禁止在 JSX 硬编码长文案。先改 `../文案/官网文案.md`，再同步 `src/content/site.ts`
+- SEO 文案走 `src/config/siteMeta.ts` + `components/seo/Seo.tsx`
+
+## 组件与导出
+
+- 组件 PascalCase；hooks `use*`；优先具名导出（`App` 除外）
+- 静态资源路径经 `lib/asset.ts` 的 `asset()`，勿手写死 base
+
+## 质量门
+
+改完后在 `web/` 执行：
+
+```bash
+cd web
+npm run lint
+npm run validate:content
+npm run build
+```

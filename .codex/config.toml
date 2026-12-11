@@ -1,0 +1,4 @@
+# Project-local Codex config (loads when this project is trusted).
+# Prefer opening `web/` or the parent workspace with AGENTS.md markers.
+
+project_root_markers = [".git", "AGENTS.md", ".agents"]

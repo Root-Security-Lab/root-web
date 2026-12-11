@@ -37,8 +37,9 @@ npm run preview
 
 ## 规范与送审
 
-- Cursor rules / skill / hooks：`.cursor/`（代码、样式、送审口径）
-- 送审 skill：`.cursor/skills/icc-site-review/`（上线前让 Agent 执行，或本地自检）
+- **Codex**：`AGENTS.md` + `.agents/rules|skills` + `.codex/hooks.json`（危险 git 拦截、文案同步提醒）
+- **Cursor**：`.cursor/rules|skills|hooks`（与 `.agents` 内容对齐；改一处请同步）
+- 送审 skill：`icc-site-review`（`.agents/skills/` 或 `.cursor/skills/`）
 - 内容门禁：`npm run validate:content`
 - Lint：`npm run lint`；格式：`npm run format`
 - Pre-commit：Husky + lint-staged（oxlint + Prettier）

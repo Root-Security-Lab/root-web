@@ -74,9 +74,6 @@ export function ActivitiesPage() {
                 <p className="mt-3 text-base leading-relaxed text-steel">
                   {item.body}
                 </p>
-                {'note' in item && item.note ? (
-                  <p className="mt-3 text-xs text-steel/80">注：{item.note}</p>
-                ) : null}
               </div>
             </li>
           ))}
