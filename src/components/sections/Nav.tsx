@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { site } from '../../content/site'
 import { useScrollProgress } from '../../hooks/useScrollProgress'
+import { asset } from '../../lib/asset'
 
 export function Nav() {
   const [open, setOpen] = useState(false)
@@ -41,7 +42,7 @@ export function Nav() {
         <div className="pointer-events-auto flex w-full max-w-5xl items-center gap-3 rounded-2xl border border-mist/25 bg-night-soft/85 px-3 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-md md:px-4">
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
             <img
-              src="/brand/logo-circle.svg"
+              src={asset('/brand/logo-circle.svg')}
               alt=""
               width={36}
               height={36}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { asset } from '../../lib/asset'
 
 type LazyImageProps = {
   src: string
@@ -13,6 +14,7 @@ export function LazyImage({
   className = '',
   rootMargin = '200px 0px',
 }: LazyImageProps) {
+  const resolvedSrc = src.startsWith('http') ? src : asset(src)
   const ref = useRef<HTMLImageElement | null>(null)
   const [readySrc, setReadySrc] = useState<string | undefined>(undefined)
   const [loaded, setLoaded] = useState(false)
@@ -22,14 +24,14 @@ export function LazyImage({
     if (!node) return
 
     if (!('IntersectionObserver' in window)) {
-      setReadySrc(src)
+      setReadySrc(resolvedSrc)
       return
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
-          setReadySrc(src)
+          setReadySrc(resolvedSrc)
           observer.disconnect()
         }
       },
@@ -38,7 +40,7 @@ export function LazyImage({
 
     observer.observe(node)
     return () => observer.disconnect()
-  }, [rootMargin, src])
+  }, [rootMargin, resolvedSrc])
 
   return (
     <img

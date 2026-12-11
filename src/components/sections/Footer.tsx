@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { site } from '../../content/site'
+import { asset } from '../../lib/asset'
 
 export function Footer() {
   return (
@@ -12,7 +13,7 @@ export function Footer() {
         <div className="space-y-4">
           <Link to="/" className="inline-flex items-center gap-3">
             <img
-              src="/brand/logo-circle.svg"
+              src={asset('/brand/logo-circle.svg')}
               alt=""
               width={44}
               height={44}

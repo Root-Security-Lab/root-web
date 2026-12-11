@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { site } from '../../content/site'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { asset } from '../../lib/asset'
 
 const PelicanBikeScene = lazy(() =>
   import('../hero/PelicanBikeScene').then((m) => ({
@@ -50,7 +51,7 @@ export function Hero() {
             fallback={
               <div className="flex h-full items-center justify-center bg-night">
                 <img
-                  src="/brand/wordmark-on-dark.svg"
+                  src={asset('/brand/wordmark-on-dark.svg')}
                   alt=""
                   className="w-44 opacity-90 md:w-56"
                 />
@@ -66,7 +67,7 @@ export function Hero() {
         ) : (
           <div className="flex h-full items-center justify-end bg-[radial-gradient(circle_at_70%_40%,#161616_0%,#0B0B0B_55%)] pr-[8%] md:pr-[14%]">
             <img
-              src="/brand/wordmark-on-dark.svg"
+              src={asset('/brand/wordmark-on-dark.svg')}
               alt=""
               className="w-40 opacity-90 md:w-56"
             />
