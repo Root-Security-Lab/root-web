@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 520 280" role="img" aria-label="root">
+  <title>root</title>
+  <g transform="translate(-40, -10) scale(1.05)">
+    <path d="M 56 76 L 91 76 L 91 97 C 101 80 117 73 138 73 L 146 73 L 146 107 L 134 107 C 107 107 92 121 92 147 L 92 204 L 56 204 Z" fill="#111111" />
+    <g>
+      <path d="M 74 202 L 74 280" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="square" />
+      <rect x="67.5" y="280.5" width="13" height="13" fill="none" stroke="#111111" stroke-width="3.6" />
+      <path d="M 67 202 L 67 233 L 49 251 L 49 267" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="square" />
+      <rect x="42.5" y="267.5" width="13" height="13" fill="none" stroke="#111111" stroke-width="3.6" />
+      <path d="M 81 202 L 81 233 L 99 251 L 99 267" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="square" />
+      <rect x="92.5" y="267.5" width="13" height="13" fill="none" stroke="#111111" stroke-width="3.6" />
+      <path d="M 60 202 L 60 221 L 40 241 L 23 241" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="square" />
+      <rect x="9.5" y="234.5" width="13" height="13" fill="none" stroke="#111111" stroke-width="3.6" />
+      <path d="M 88 202 L 88 221 L 108 241 L 125 241" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="square" />
+      <rect x="125.5" y="234.5" width="13" height="13" fill="none" stroke="#111111" stroke-width="3.6" />
+    </g>
+    <path d="M 264 96 L 264 58 A 36 36 0 0 1 336 58 L 336 96" fill="none" stroke="#111111" stroke-width="18" stroke-linecap="butt" />
+    <path d="M 258.88 143.56 A 51.00 51.00 0 1 1 237.98 98.74" fill="none" stroke="#111111" stroke-width="30" stroke-linecap="butt" />
+    <path d="M 249.12 136.44 A 51.00 51.00 0 1 1 270.02 181.26" fill="none" stroke="#111111" stroke-width="30" stroke-linecap="butt" />
+    <path d="M 303 123 A 10.5 10.5 0 1 1 302.99 123 Z M 297.5 137 L 308.5 137 L 312 159 L 294 159 Z" fill="#111111" />
+    <path d="M 406 32 L 442 32 L 442 76 L 470 76 L 470 107 L 442 107 L 442 160 C 442 172 448 177 461 177 L 472 177 L 472 205 C 464 207 455 208 446 208 C 418 208 406 193 406 166 L 406 107 L 386 107 L 386 76 L 406 76 Z" fill="#111111" />
+  </g>
+</svg>

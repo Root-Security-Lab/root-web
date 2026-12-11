@@ -1,0 +1,44 @@
+:root {
+  /* Root Mono + Circuit Signal — from brand boards (#111 / #FFF / #555 / tote canvas) */
+  --night: #0b0b0b;
+  --night-soft: #161616;
+  --ink: #111111;
+  --paper: #f2f0e9;
+  --paper-deep: #e6e2d8;
+  --mist: #b8b5ad;
+  --steel: #6e6c66;
+  --forest: #111111;
+  --fluoro: #5bffc5;
+  --fluoro-wash: #d8f8ee;
+  --fluoro-deep: #12b88a;
+  --ember: #d4cfc4;
+  --ember-deep: #8f8a80;
+  --grid: #555555;
+  --error: #c83019;
+
+  --font-display: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  --font-body: 'Noto Sans SC', 'Space Grotesk', sans-serif;
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --press-scale: 0.96;
+}
+
+@theme inline {
+  --color-night: var(--night);
+  --color-fluoro: var(--fluoro);
+  --color-ember: var(--ember);
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-night-soft: var(--night-soft);
+  --color-ink: var(--ink);
+  --color-forest: var(--forest);
+  --color-steel: var(--steel);
+  --color-mist: var(--mist);
+  --color-fluoro-wash: var(--fluoro-wash);
+  --color-fluoro-deep: var(--fluoro-deep);
+  --color-ember-deep: var(--ember-deep);
+  --color-grid: var(--grid);
+  --color-error: var(--error);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+}

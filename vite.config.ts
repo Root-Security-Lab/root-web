@@ -1,0 +1,11 @@
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// GitHub Pages project site: https://root-security-lab.github.io/root-web/
+const base = process.env.VITE_BASE || '/root-web/'
+
+export default defineConfig({
+  base,
+  plugins: [react(), tailwindcss()],
+})

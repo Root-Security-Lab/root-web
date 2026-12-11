@@ -1,0 +1,2 @@
+# Alias for llms.txt
+# See /llms.txt for the canonical LLM / GEO plain-text summary.

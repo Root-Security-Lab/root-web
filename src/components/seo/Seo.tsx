@@ -1,0 +1,99 @@
+import { Helmet } from 'react-helmet-async'
+import { SITE_URL, siteMeta } from '../../config/siteMeta'
+
+type SeoProps = {
+  title?: string
+  description?: string
+  path?: string
+  image?: string
+  noIndex?: boolean
+}
+
+export function Seo({
+  title,
+  description = siteMeta.description,
+  path = '/',
+  image = siteMeta.ogImage,
+  noIndex = false,
+}: SeoProps) {
+  const fullTitle = title
+    ? siteMeta.titleTemplate.replace('%s', title)
+    : siteMeta.defaultTitle
+  const canonical = `${SITE_URL}${path === '/' ? '' : path}`
+  const ogImage = image.startsWith('http') ? image : `${SITE_URL}${image}`
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${SITE_URL}/#organization`,
+        name: siteMeta.siteName,
+        alternateName: '根技术协会',
+        url: SITE_URL,
+        logo: `${SITE_URL}/brand/logo-light.webp`,
+        parentOrganization: {
+          '@type': 'CollegeOrUniversity',
+          name: siteMeta.school,
+        },
+        description: siteMeta.description,
+        areaServed: 'CN',
+        inLanguage: 'zh-CN',
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: siteMeta.siteName,
+        description: siteMeta.description,
+        publisher: { '@id': `${SITE_URL}/#organization` },
+        inLanguage: 'zh-CN',
+      },
+      {
+        '@type': 'WebPage',
+        '@id': `${canonical}#webpage`,
+        url: canonical,
+        name: fullTitle,
+        description,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        about: { '@id': `${SITE_URL}/#organization` },
+        inLanguage: 'zh-CN',
+      },
+    ],
+  }
+
+  return (
+    <Helmet>
+      <html lang="zh-CN" />
+      <title>{fullTitle}</title>
+      <meta name="description" content={description} />
+      <meta name="keywords" content={siteMeta.keywords.join(',')} />
+      <meta
+        name="robots"
+        content={noIndex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large'}
+      />
+      <link rel="canonical" href={canonical} />
+
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content={siteMeta.siteName} />
+      <meta property="og:locale" content={siteMeta.locale} />
+      <meta property="og:title" content={fullTitle} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:image" content={ogImage} />
+
+      <meta name="twitter:card" content={siteMeta.twitterCard} />
+      <meta name="twitter:title" content={fullTitle} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={ogImage} />
+
+      {/* GEO / AI citation helpers */}
+      <meta name="author" content={`${siteMeta.school}${siteMeta.siteName}`} />
+      <meta name="geo.region" content="CN-GD" />
+      <meta name="geo.placename" content="广州" />
+      <link rel="alternate" type="text/plain" href={`${SITE_URL}/llms.txt`} title="LLM feed" />
+
+      <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
+    </Helmet>
+  )
+}

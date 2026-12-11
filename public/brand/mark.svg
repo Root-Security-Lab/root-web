@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="340 480 520 740" role="img" aria-label="root">
+  <title>根技术与智能安全协会</title>
+  <path d="M 556 966 L 514 1008 L 434 1008 L 402 1040" fill="none" stroke="#555555" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter" />
+  <circle cx="392" cy="1050" r="13" fill="#FFFFFF" stroke="#555555" stroke-width="8" />
+  <path d="M 644 966 L 686 1008 L 766 1008 L 798 1040" fill="none" stroke="#555555" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter" />
+  <circle cx="808" cy="1050" r="13" fill="#FFFFFF" stroke="#555555" stroke-width="8" />
+  <path d="M 600 1004 L 542 1062 L 542 1106" fill="none" stroke="#555555" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter" />
+  <circle cx="542" cy="1120" r="13" fill="#FFFFFF" stroke="#555555" stroke-width="8" />
+  <path d="M 600 1004 L 658 1062 L 658 1106" fill="none" stroke="#555555" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter" />
+  <circle cx="658" cy="1120" r="13" fill="#FFFFFF" stroke="#555555" stroke-width="8" />
+  <path d="M 600 864 L 600 1150" fill="none" stroke="#111111" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter" />
+  <rect x="578" y="1152" width="44" height="44" fill="#FFFFFF" stroke="#111111" stroke-width="13" />
+  <path d="M 556 856 L 556 966 L 484 1038 L 484 1094" fill="none" stroke="#111111" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter" />
+  <rect x="462" y="1096" width="44" height="44" fill="#FFFFFF" stroke="#111111" stroke-width="13" />
+  <path d="M 644 856 L 644 966 L 716 1038 L 716 1094" fill="none" stroke="#111111" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter" />
+  <rect x="694" y="1096" width="44" height="44" fill="#FFFFFF" stroke="#111111" stroke-width="13" />
+  <path d="M 514 836 L 514 918 L 456 976 L 386 976" fill="none" stroke="#111111" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter" />
+  <rect x="340" y="954" width="44" height="44" fill="#FFFFFF" stroke="#111111" stroke-width="13" />
+  <path d="M 686 836 L 686 918 L 744 976 L 814 976" fill="none" stroke="#111111" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter" />
+  <rect x="816" y="954" width="44" height="44" fill="#FFFFFF" stroke="#111111" stroke-width="13" />
+  <path d="M 498 588 L 498 510 A 102 102 0 0 1 702 510 L 702 588" fill="none" stroke="#111111" stroke-width="44" stroke-linecap="butt" />
+  <path d="M 465 580 L 735 580 Q 763 580 763 608 L 763 706 A 163 163 0 0 1 437 706 L 437 608 Q 437 580 465 580 Z" fill="#111111" />
+  <path d="M 600 644 A 32 32 0 1 1 599.99 644 Z M 583 688 L 617 688 L 628 764 L 572 764 Z" fill="#FFFFFF" />
+</svg>
