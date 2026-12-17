@@ -1,3 +1,4 @@
+import { publicMedia } from './scripts/publicMedia.ts'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
@@ -7,5 +8,6 @@ const base = process.env.VITE_BASE || '/root-web/'
 
 export default defineConfig({
   base,
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), publicMedia()],
+  ssr: { noExternal: ['gsap', '@gsap/react'] },
 })

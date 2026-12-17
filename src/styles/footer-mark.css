@@ -1,0 +1,126 @@
+.footer-echo-trigger {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-inline: -4px;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.footer-echo-glint {
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--fluoro);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.footer-echo-trigger[data-open='true'] img {
+  opacity: 0.12;
+}
+.footer-echo-trigger[data-signal='true'] {
+  box-shadow: inset 0 0 0 1px var(--fluoro);
+}
+
+.footer-echo-circuit {
+  position: absolute;
+  inset: 4px auto;
+  width: 26px;
+  height: 36px;
+  color: var(--mist);
+  pointer-events: none;
+}
+
+.footer-echo-lock {
+  fill: currentColor;
+}
+.footer-echo-shackle,
+.footer-echo-wire,
+.footer-echo-pad {
+  stroke: currentColor;
+}
+.footer-echo-pad {
+  fill: var(--night);
+}
+.footer-echo-trigger[data-signal='true']
+  :is(.footer-echo-wire, .footer-echo-pad) {
+  color: var(--fluoro);
+}
+.footer-echo-trigger[data-retrying='true'] .footer-echo-circuit {
+  color: var(--star);
+}
+.footer-echo-trigger[data-open='true']:active .footer-echo-circuit {
+  color: var(--fluoro);
+}
+
+.footer-echo-static {
+  position: absolute;
+  inset: auto 0 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.footer-echo-static span {
+  width: 2px;
+  height: 2px;
+  border-radius: 3px;
+  background: var(--mist);
+}
+
+.footer-echo-static span[data-long='true'] {
+  width: 6px;
+}
+.footer-echo-static span[data-sent='true'] {
+  background: var(--fluoro);
+}
+
+.footer-echo-tree {
+  position: absolute;
+  z-index: 1;
+  inset: auto auto 4px 50%;
+  width: 96px;
+  height: auto;
+  translate: -50%;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--fluoro);
+}
+
+.footer-echo-tree path {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.footer-echo-tree-trunk {
+  stroke-width: 2.2;
+}
+.footer-echo-tree-branches {
+  stroke-width: 1.5;
+}
+.footer-echo-tree-twigs {
+  stroke-width: 1;
+}
+.footer-echo-tree-leaves {
+  fill: currentColor;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-echo-tree path {
+    stroke-dashoffset: 0;
+  }
+  .footer-echo-tree-leaves {
+    opacity: 0.9;
+  }
+}

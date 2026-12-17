@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import './styles/tokens.css';
 @import './styles/motion.css';
+@import './styles/hero.css';
+@import './styles/tech-tree.css';
 
 *,
 *::before,
@@ -129,6 +131,12 @@ img {
 .section-pad {
   padding-inline: clamp(1.25rem, 4vw, 4rem);
   padding-block: clamp(4rem, 10vw, 7rem);
+}
+
+.home-container {
+  --home-gutter: clamp(1.25rem, 4vw, 3rem);
+  width: min(80rem, calc(100% - 2 * var(--home-gutter)));
+  margin-inline: auto;
 }
 
 .container-narrow {

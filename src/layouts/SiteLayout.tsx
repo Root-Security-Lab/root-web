@@ -1,14 +1,12 @@
 import { useGSAP } from '@gsap/react'
 import { useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { SectionRail } from '../components/nav/SectionRail'
 import { Footer } from '../components/sections/Footer'
 import { Nav } from '../components/sections/Nav'
 import { ensureGsap, gsap, prefersReducedMotion } from '../lib/gsap'
 
 export function SiteLayout() {
   const { pathname } = useLocation()
-  const isHome = pathname === '/'
   const mainRef = useRef<HTMLElement | null>(null)
 
   useGSAP(
@@ -40,7 +38,6 @@ export function SiteLayout() {
         跳到主要内容
       </a>
       <Nav />
-      {isHome ? <SectionRail /> : null}
       <main id="main" ref={mainRef}>
         <Outlet />
       </main>

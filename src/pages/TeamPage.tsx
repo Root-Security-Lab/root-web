@@ -1,10 +1,9 @@
-import { useGSAP } from '@gsap/react'
 import { useRef } from 'react'
 import { Seo } from '../components/seo/Seo'
 import { pageMeta } from '../config/siteMeta'
 import { site } from '../content/site'
 import { useCountUp } from '../hooks/useCountUp'
-import { ensureGsap, gsap, prefersReducedMotion } from '../lib/gsap'
+import { useScrollReveal } from '../hooks/useScrollReveal'
 import { PageShell } from './PageShell'
 
 function MemberCount() {
@@ -20,36 +19,7 @@ function MemberCount() {
 export function TeamPage() {
   const listRef = useRef<HTMLUListElement | null>(null)
 
-  useGSAP(
-    () => {
-      ensureGsap()
-      const list = listRef.current
-      if (!list) return
-
-      if (prefersReducedMotion()) {
-        gsap.set(list.querySelectorAll('[data-reveal-item]'), {
-          clearProps: 'all',
-          opacity: 1,
-          y: 0,
-        })
-        return
-      }
-
-      gsap.from(list.querySelectorAll('[data-reveal-item]'), {
-        opacity: 0,
-        y: 20,
-        duration: 0.45,
-        stagger: 0.07,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: list,
-          start: 'top 85%',
-          toggleActions: 'play none none none',
-        },
-      })
-    },
-    { scope: listRef },
-  )
+  useScrollReveal(listRef, { y: 20, duration: 0.45, stagger: 0.07 })
 
   return (
     <>

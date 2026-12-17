@@ -1,8 +1,8 @@
 import { useGSAP } from '@gsap/react'
 import type { RefObject } from 'react'
-import { ensureGsap, gsap, prefersReducedMotion } from '../lib/gsap'
+import { ensureGsap, gsap } from '../lib/gsap'
 
-type ScrollRevealOptions = {
+export type ScrollRevealOptions = {
   /** Child selector inside the scope. Defaults to `[data-reveal-item]`. */
   itemSelector?: string
   stagger?: number
@@ -36,38 +36,31 @@ export function useScrollReveal(
       const scope = scopeRef.current
       if (!scope) return
 
-      if (prefersReducedMotion()) {
-        const targets = self
-          ? [scope]
-          : Array.from(scope.querySelectorAll<HTMLElement>(itemSelector))
-        gsap.set(targets.length ? targets : scope, {
-          clearProps: 'all',
-          opacity: 1,
-          y: 0,
-        })
-        return
-      }
-
       const targets = self
-        ? scope
+        ? [scope]
         : scope.querySelectorAll<HTMLElement>(itemSelector)
 
-      if (!self && (targets as NodeListOf<HTMLElement>).length === 0) return
+      if (!targets.length) return
 
-      gsap.from(targets, {
-        opacity: 0,
-        y,
-        duration,
-        stagger: self ? 0 : stagger,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: scope,
-          start,
-          toggleActions: 'play none none none',
-        },
+      const media = gsap.matchMedia()
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from(targets, {
+          opacity: 0,
+          y,
+          duration,
+          stagger: self ? 0 : stagger,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: scope,
+            start,
+            toggleActions: 'play none none none',
+          },
+        })
       })
+      return () => media.revert()
     },
     {
+      revertOnUpdate: true,
       scope: scopeRef,
       dependencies: [itemSelector, stagger, y, duration, start, self],
     },

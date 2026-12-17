@@ -1,23 +1,29 @@
 :root {
-  /* Root Mono + Circuit Signal — from brand boards (#111 / #FFF / #555 / tote canvas) */
-  --night: #0b0b0b;
-  --night-soft: #161616;
-  --ink: #111111;
-  --paper: #f2f0e9;
-  --paper-deep: #e6e2d8;
-  --mist: #b8b5ad;
-  --steel: #6e6c66;
-  --forest: #111111;
-  --fluoro: #5bffc5;
-  --fluoro-wash: #d8f8ee;
-  --fluoro-deep: #12b88a;
-  --ember: #d4cfc4;
-  --ember-deep: #8f8a80;
-  --grid: #555555;
+  --night: #07090c;
+  --night-soft: #11151b;
+  --ink: #101318;
+  --paper: #f7f8fa;
+  --paper-deep: #eceff3;
+  --mist: #a6afbc;
+  --steel: #535f70;
+  --forest: var(--ink);
+  --fluoro: #8bdcff;
+  --signal-rgb: 139, 220, 255;
+  --star: #ffd888;
+  --signal-blue: #307fff;
+  --fluoro-wash: #d9f7ff;
+  --fluoro-deep: #087489;
+  --ember: #c2d7f4;
+  --ember-deep: #6985ae;
+  --grid: #343b46;
   --error: #c83019;
 
-  --font-display: 'Space Grotesk', 'Noto Sans SC', sans-serif;
-  --font-body: 'Noto Sans SC', 'Space Grotesk', sans-serif;
+  --font-display:
+    'Space Grotesk', 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC',
+    sans-serif;
+  --font-body:
+    'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Space Grotesk',
+    sans-serif;
 
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --press-scale: 0.96;

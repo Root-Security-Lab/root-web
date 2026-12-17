@@ -1,56 +1,42 @@
-import { useGSAP } from '@gsap/react'
-import { useRef } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../../content/site'
-import { useMagnetic } from '../../hooks/useMagnetic'
-import { ensureGsap, gsap, prefersReducedMotion } from '../../lib/gsap'
+import { MagneticButton } from '../motion/MagneticButton'
+import { useScrollReveal } from '../../hooks/useScrollReveal'
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { useWebGL } from '../../hooks/useWebGL'
+
+const LinkHalo = lazy(() =>
+  import('../three/LinkHalo').then(({ LinkHalo }) => ({ default: LinkHalo })),
+)
 
 export function HomeCta() {
   const sectionRef = useRef<HTMLElement | null>(null)
-  const primaryRef = useRef<HTMLAnchorElement | null>(null)
-  useMagnetic(primaryRef, { strength: 0.3 })
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const reduced = usePrefersReducedMotion()
+  const webgl = useWebGL()
 
-  useGSAP(
-    () => {
-      ensureGsap()
-      const section = sectionRef.current
-      if (!section) return
-
-      if (prefersReducedMotion()) {
-        gsap.set(section.querySelectorAll('[data-reveal-item]'), {
-          clearProps: 'all',
-          opacity: 1,
-          y: 0,
-        })
-        return
-      }
-
-      gsap.from(section.querySelectorAll('[data-reveal-item]'), {
-        opacity: 0,
-        y: 22,
-        duration: 0.5,
-        stagger: 0.08,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 85%',
-          toggleActions: 'play none none none',
-        },
-      })
-    },
-    { scope: sectionRef },
-  )
+  useScrollReveal(sectionRef, { y: 22 })
 
   return (
-    <section id="links" ref={sectionRef} className="bg-paper section-pad">
-      <div className="container-narrow">
-        <div className="cta-panel rounded-3xl px-6 py-12 text-center md:px-12 md:py-16">
-          <p
-            data-reveal-item
-            className="relative z-[1] text-sm font-semibold tracking-[0.18em] text-fluoro"
-          >
-            LINKS
-          </p>
+    <section
+      id="links"
+      ref={sectionRef}
+      className="relative isolate overflow-hidden bg-night py-16 md:py-24"
+    >
+      {webgl && !reduced && (hovered || focused) && (
+        <div
+          className="pointer-events-none absolute inset-0 mx-auto w-full max-w-5xl"
+          aria-hidden
+        >
+          <Suspense fallback={null}>
+            <LinkHalo />
+          </Suspense>
+        </div>
+      )}
+      <div className="home-container relative">
+        <div className="text-center">
           <h2
             data-reveal-item
             className="relative z-[1] font-display mt-4 text-3xl font-bold text-paper md:text-5xl"
@@ -65,19 +51,27 @@ export function HomeCta() {
           </p>
           <div
             data-reveal-item
-            className="relative z-[1] mt-8 flex flex-wrap justify-center gap-3"
+            className="relative z-[1] mx-auto mt-8 flex w-fit flex-wrap justify-center gap-3"
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse') setHovered(true)
+            }}
+            onPointerLeave={() => setHovered(false)}
+            onFocus={() => setFocused(true)}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget))
+                setFocused(false)
+            }}
           >
-            <Link
-              ref={primaryRef}
-              to="/links"
-              className="btn-press btn-shimmer inline-flex min-h-12 items-center rounded-xl bg-fluoro px-6 py-3.5 text-base font-bold will-change-transform"
-              style={{ color: '#111111' }}
+            <MagneticButton
+              to="/links/"
+              className="btn-press btn-shimmer inline-flex min-h-12 items-center rounded-lg bg-fluoro px-6 py-3.5 text-base font-bold will-change-transform"
+              style={{ color: 'var(--ink)' }}
             >
               浏览友链
-            </Link>
+            </MagneticButton>
             <Link
-              to="/about"
-              className="btn-press inline-flex min-h-12 items-center rounded-xl border-2 border-ember px-6 py-3.5 text-base font-bold text-paper hover:bg-ember/15"
+              to="/about/"
+              className="btn-press inline-flex min-h-12 items-center rounded-lg border border-steel px-6 py-3.5 text-base font-bold text-paper hover:bg-ember/15"
             >
               先了解协会
             </Link>

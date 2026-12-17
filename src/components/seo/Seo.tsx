@@ -19,7 +19,7 @@ export function Seo({
   const fullTitle = title
     ? siteMeta.titleTemplate.replace('%s', title)
     : siteMeta.defaultTitle
-  const canonical = `${SITE_URL}${path === '/' ? '' : path}`
+  const canonical = `${SITE_URL}${path === '/' ? '/' : path.replace(/\/$/, '') + '/'}`
   const ogImage = image.startsWith('http') ? image : `${SITE_URL}${image}`
 
   const jsonLd = {
@@ -30,11 +30,12 @@ export function Seo({
         '@id': `${SITE_URL}/#organization`,
         name: siteMeta.siteName,
         alternateName: '根技术协会',
-        url: SITE_URL,
+        url: SITE_URL + '/',
         logo: `${SITE_URL}/brand/logo-light.webp`,
         parentOrganization: {
           '@type': 'CollegeOrUniversity',
           name: siteMeta.school,
+          url: 'https://www.gpnu.edu.cn/',
         },
         description: siteMeta.description,
         areaServed: 'CN',
@@ -70,7 +71,9 @@ export function Seo({
       <meta name="keywords" content={siteMeta.keywords.join(',')} />
       <meta
         name="robots"
-        content={noIndex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large'}
+        content={
+          noIndex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large'
+        }
       />
       <link rel="canonical" href={canonical} />
 
@@ -91,7 +94,12 @@ export function Seo({
       <meta name="author" content={`${siteMeta.school}${siteMeta.siteName}`} />
       <meta name="geo.region" content="CN-GD" />
       <meta name="geo.placename" content="广州" />
-      <link rel="alternate" type="text/plain" href={`${SITE_URL}/llms.txt`} title="LLM feed" />
+      <link
+        rel="alternate"
+        type="text/plain"
+        href={`${SITE_URL}/llms.txt`}
+        title="LLM feed"
+      />
 
       <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
     </Helmet>

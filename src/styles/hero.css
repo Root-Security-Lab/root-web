@@ -1,0 +1,139 @@
+.root-hero {
+  overflow: clip;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: max(600px, 100svh);
+  padding: 104px 20px 28px;
+}
+.hero-intro {
+  z-index: 1;
+  align-self: center;
+  max-width: 60rem;
+  margin-inline: auto;
+  text-align: center;
+  pointer-events: none;
+}
+.hero-intro h1,
+.hero-intro p {
+  text-shadow:
+    0 2px 24px var(--night),
+    0 1px 8px var(--night);
+}
+.hero-actions a {
+  pointer-events: auto;
+}
+.hero-intro h1 {
+  margin-top: 16px;
+  font-size: clamp(36px, 5.4vw, 78px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.hero-intro h1 span {
+  display: inline-block;
+}
+.hero-summary {
+  margin-top: 16px;
+  font-size: clamp(16px, 1.45vw, 20px);
+  letter-spacing: 0.02em;
+}
+.hero-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+.hero-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.hero-demo {
+  display: contents;
+}
+.hero-viewport {
+  position: absolute;
+  inset: 80px 0 0;
+  z-index: 0;
+}
+.hero-viewport::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 46% 34% at center,
+    color-mix(in srgb, var(--night) 88%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+.tree-stage {
+  position: absolute;
+  inset: 0 0 64px;
+  touch-action: pan-y;
+}
+.hero-scene-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--fluoro);
+}
+.hero-toolbar {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 6px 8px;
+  z-index: 1;
+  justify-self: center;
+  width: min(100%, 38rem);
+}
+.scene-picker {
+  display: flex;
+  gap: 8px;
+}
+.scene-picker button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  color: var(--mist);
+  white-space: nowrap;
+  cursor: pointer;
+  font-size: 14px;
+}
+.scene-picker button[aria-pressed='true'] {
+  color: var(--fluoro);
+  background: color-mix(in srgb, var(--fluoro) 9%, transparent);
+}
+.scene-picker button:not([aria-pressed='true']):hover {
+  color: var(--paper);
+}
+@media (max-width: 550px) {
+  .root-hero {
+    padding-top: 84px;
+  }
+  .hero-intro h1 {
+    max-width: 9em;
+    margin-inline: auto;
+  }
+  .hero-demo {
+    margin: 0;
+  }
+  .hero-viewport {
+    inset: 68px -30% 0;
+  }
+  .hero-toolbar {
+    padding: 4px;
+  }
+}

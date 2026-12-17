@@ -1,45 +1,20 @@
-import { useGSAP } from '@gsap/react'
 import { useRef } from 'react'
 import { Seo } from '../components/seo/Seo'
 import { LazyImage } from '../components/ui/LazyImage'
 import { pageMeta } from '../config/siteMeta'
 import { site } from '../content/site'
-import { ensureGsap, gsap, prefersReducedMotion } from '../lib/gsap'
+import { useScrollReveal } from '../hooks/useScrollReveal'
 import { PageShell } from './PageShell'
+
+const formatDate = new Intl.DateTimeFormat('zh-CN', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+})
 
 export function ActivitiesPage() {
   const listRef = useRef<HTMLUListElement | null>(null)
 
-  useGSAP(
-    () => {
-      ensureGsap()
-      const list = listRef.current
-      if (!list) return
-
-      if (prefersReducedMotion()) {
-        gsap.set(list.querySelectorAll('[data-reveal-item]'), {
-          clearProps: 'all',
-          opacity: 1,
-          y: 0,
-        })
-        return
-      }
-
-      gsap.from(list.querySelectorAll('[data-reveal-item]'), {
-        opacity: 0,
-        y: 24,
-        duration: 0.5,
-        stagger: 0.1,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: list,
-          start: 'top 85%',
-          toggleActions: 'play none none none',
-        },
-      })
-    },
-    { scope: listRef },
-  )
+  useScrollReveal(listRef, { stagger: 0.1 })
 
   return (
     <>
@@ -56,9 +31,10 @@ export function ActivitiesPage() {
         <ul ref={listRef} className="space-y-12">
           {site.activities.items.map((item) => (
             <li
-              key={item.title}
+              id={item.id}
+              key={item.id}
               data-reveal-item
-              className="grid gap-6 md:grid-cols-2 md:items-center"
+              className="grid scroll-mt-24 gap-6 md:grid-cols-2 md:items-center"
             >
               <figure className="img-zoom hover-lift overflow-hidden rounded-xl bg-paper-deep">
                 <LazyImage
@@ -68,6 +44,21 @@ export function ActivitiesPage() {
                 />
               </figure>
               <div>
+                {item.date && (
+                  <p className="mb-2 text-sm text-steel">
+                    <time dateTime={item.date}>
+                      {formatDate.format(new Date(item.date))}
+                    </time>
+                    {item.endDate && (
+                      <>
+                        至{' '}
+                        <time dateTime={item.endDate}>
+                          {formatDate.format(new Date(item.endDate))}
+                        </time>
+                      </>
+                    )}
+                  </p>
+                )}
                 <h2 className="font-display text-2xl font-semibold">
                   {item.title}
                 </h2>

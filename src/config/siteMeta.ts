@@ -1,6 +1,7 @@
 /** Production origin — override with VITE_SITE_URL when deploying. */
 export const SITE_URL = (
-  import.meta.env.VITE_SITE_URL || 'https://root-security-lab.github.io/root-web'
+  import.meta.env.VITE_SITE_URL ||
+  'https://root-security-lab.github.io/root-web'
 ).replace(/\/$/, '')
 
 export const siteMeta = {
@@ -9,7 +10,7 @@ export const siteMeta = {
   defaultTitle: '根技术与智能安全协会 | 广东技术师范大学',
   titleTemplate: '%s | 根技术与智能安全协会',
   description:
-    '广东技术师范大学根技术与智能安全协会，聚焦国产操作系统、人工智能安全与信创产教融合，以赛促学、以用育人。',
+    '根技术与智能安全协会是广东技术师范大学的学术科技类学生社团，面向国产操作系统、智能体与 AI 安全开展项目实践、科技竞赛、技术分享和社区科普。',
   keywords: [
     '根技术与智能安全协会',
     '广东技术师范大学',
@@ -59,7 +60,7 @@ export const pageMeta = {
   },
   team: {
     title: '组织架构',
-    description: '会长团、AIGC 部与宣传部骨干成员介绍；2026 届招新进行中。',
+    description: '会长团、AIGC 部与宣传部骨干成员与部门介绍。',
     path: '/team',
   },
   links: {

@@ -1,10 +1,11 @@
-import { useGSAP } from '@gsap/react'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../../content/site'
 import { useCountUp } from '../../hooks/useCountUp'
-import { ensureGsap, gsap, prefersReducedMotion } from '../../lib/gsap'
-import { LazyImage } from '../ui/LazyImage'
+import { usePointerSpotlight } from '../../hooks/usePointerSpotlight'
+import { useScrollReveal } from '../../hooks/useScrollReveal'
+import { Coverflow } from '../motion/Coverflow'
+import { AwardImage } from '../ui/AwardImage'
 
 function AwardIndex({ index }: { index: number }) {
   const ref = useRef<HTMLSpanElement | null>(null)
@@ -22,51 +23,24 @@ function AwardIndex({ index }: { index: number }) {
 
 export function HomeAwardsStrip() {
   const sectionRef = useRef<HTMLElement | null>(null)
-  const items = site.awards.items.slice(0, 3)
+  const items = site.awards.items
   const nationalCount = site.awards.items.filter(
     (i) => i.level === '国家级',
   ).length
   const nationalRef = useRef<HTMLSpanElement | null>(null)
   useCountUp(nationalRef, { to: nationalCount, duration: 1.1, suffix: '+' })
+  usePointerSpotlight(sectionRef)
 
-  useGSAP(
-    () => {
-      ensureGsap()
-      const section = sectionRef.current
-      if (!section) return
-
-      if (prefersReducedMotion()) {
-        gsap.set(section.querySelectorAll('[data-reveal-item]'), {
-          clearProps: 'all',
-          opacity: 1,
-          y: 0,
-        })
-        return
-      }
-
-      gsap.from(section.querySelectorAll('[data-reveal-item]'), {
-        opacity: 0,
-        y: 24,
-        duration: 0.5,
-        stagger: 0.08,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 85%',
-          toggleActions: 'play none none none',
-        },
-      })
-    },
-    { scope: sectionRef },
-  )
+  useScrollReveal(sectionRef)
 
   return (
     <section
       id="awards"
       ref={sectionRef}
-      className="bg-night-soft text-paper section-pad"
+      className="relative overflow-hidden bg-night-soft text-paper py-16 md:py-24"
     >
-      <div className="container-narrow">
+      <div className="pointer-spotlight" aria-hidden />
+      <div className="relative z-[2] home-container">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p
@@ -96,37 +70,48 @@ export function HomeAwardsStrip() {
           </div>
           <Link
             data-reveal-item
-            to="/awards"
+            to="/awards/"
             className="btn-press rounded-xl border border-fluoro/40 px-4 py-2 text-sm font-semibold text-fluoro hover:bg-fluoro hover:text-ink"
           >
             全部荣誉
           </Link>
         </div>
-        <ul className="mt-10 grid gap-6 md:grid-cols-3">
-          {items.map((item, index) => (
-            <li
-              key={item.title}
-              data-reveal-item
-              className="hover-lift hover-lift-dark"
+        <Coverflow
+          items={items}
+          label={site.home.awardsTitle}
+          previousLabel="上一个荣誉"
+          nextLabel="下一个荣誉"
+          className="mt-10"
+          cardClassName="overflow-hidden rounded-2xl border border-white/15 bg-night"
+          itemKey={(item) => item.title}
+          renderItem={(item, index, current) => (
+            <Link
+              to={'/awards/#' + item.id}
+              tabIndex={current ? 0 : -1}
+              draggable={false}
+              className="block h-full"
             >
-              <Link to="/awards" className="block">
-                <div className="img-zoom overflow-hidden rounded-xl bg-night">
-                  <LazyImage
-                    src={item.image}
-                    alt=""
-                    className="aspect-[4/3] w-full object-cover"
+              <div className="px-3 pt-3 md:px-4 md:pt-4">
+                <div className="award-media award-media-dark relative overflow-hidden rounded-xl bg-night-soft">
+                  <AwardImage src={item.image} wide />
+                  <div
+                    className="award-media-fade award-media-fade-dark"
+                    aria-hidden
                   />
                 </div>
-                <p className="mt-3 text-xs font-semibold tracking-wider text-fluoro">
+              </div>
+              <div className="relative z-[1] -mt-8 px-4 pb-5 pt-2 md:px-5">
+                <p className="text-xs font-semibold tracking-wider text-fluoro">
                   <AwardIndex index={index + 1} /> · {item.level}
                 </p>
                 <p className="mt-2 text-sm font-medium leading-snug text-paper">
                   {item.title}
                 </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
+              </div>
+            </Link>
+          )}
+          getStatus={(active) => items[active].title}
+        />
       </div>
     </section>
   )

@@ -45,19 +45,19 @@ export function PageShell({ kicker, title, lead, children }: PageShellProps) {
     <div ref={rootRef} className="bg-paper text-ink">
       <header
         ref={headerRef}
-        className="border-b border-mist/50 bg-paper-deep/70 pt-28 pb-12"
+        className="page-banner border-b border-grid bg-night pt-30 pb-14 text-paper md:pt-36 md:pb-18"
       >
         <div className="container-narrow px-5 md:px-8">
           <Link
             data-reveal-item
             to="/"
-            className="text-sm font-semibold text-forest hover:text-fluoro-deep"
+            className="text-sm font-semibold text-mist hover:text-fluoro"
           >
             ← 返回首页
           </Link>
           <p
             data-reveal-item
-            className="mt-6 text-sm font-semibold tracking-[0.16em] text-forest"
+            className="mt-6 text-sm font-semibold tracking-[0.16em] text-fluoro"
           >
             {kicker}
           </p>
@@ -70,7 +70,7 @@ export function PageShell({ kicker, title, lead, children }: PageShellProps) {
           {lead ? (
             <p
               data-reveal-item
-              className="mt-4 max-w-2xl text-base text-steel md:text-lg"
+              className="mt-4 max-w-2xl text-base text-mist md:text-lg"
             >
               {lead}
             </p>

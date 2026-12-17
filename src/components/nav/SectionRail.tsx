@@ -4,7 +4,7 @@ import { useSectionSpy } from '../../hooks/useSectionSpy'
 function scrollToSection(id: string) {
   const el = document.getElementById(id)
   if (!el) return
-  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  el.scrollIntoView({ behavior: 'auto', block: 'start' })
 }
 
 /** Homepage section spy — active fill, label, and click-to-jump. */
@@ -14,13 +14,12 @@ export function SectionRail() {
     0,
     homeRail.findIndex((item) => item.id === activeId),
   )
-  const fill =
-    homeRail.length > 1 ? activeIndex / (homeRail.length - 1) : 0
+  const fill = homeRail.length > 1 ? activeIndex / (homeRail.length - 1) : 0
 
   return (
     <nav
       aria-label="页面区块"
-      className="pointer-events-none fixed top-1/2 right-3 z-40 hidden -translate-y-1/2 lg:block xl:right-5"
+      className="pointer-events-none fixed top-1/2 right-3 z-40 hidden -translate-y-1/2 xl:block"
     >
       <div className="pointer-events-auto relative rounded-full border border-white/10 bg-night/70 px-2.5 py-4 shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-md">
         <div
@@ -50,7 +49,7 @@ export function SectionRail() {
                   <span
                     className={`pointer-events-none absolute right-7 whitespace-nowrap rounded-md border px-2 py-1 text-xs transition duration-150 ${
                       active
-                        ? 'border-fluoro/30 bg-night-soft text-fluoro opacity-100'
+                        ? 'border-fluoro/30 bg-night-soft text-fluoro opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
                         : 'border-mist/20 bg-night-soft/95 text-paper opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
                     }`}
                   >
@@ -60,7 +59,7 @@ export function SectionRail() {
                   <span
                     className={`block rounded-full transition duration-200 ease-out ${
                       active
-                        ? 'size-3 border-2 border-fluoro bg-fluoro shadow-[0_0_12px_rgba(91,255,197,0.7)]'
+                        ? 'size-3 border-2 border-fluoro bg-fluoro '
                         : passed
                           ? 'size-2.5 border-2 border-fluoro/55 bg-fluoro/25'
                           : 'size-2.5 border-2 border-white/35 bg-transparent group-hover:border-ember group-hover:bg-ember/80'

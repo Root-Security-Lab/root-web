@@ -1,11 +1,11 @@
-import { useGSAP } from '@gsap/react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import { asset } from '../lib/asset'
 import { Seo } from '../components/seo/Seo'
-import { LazyImage } from '../components/ui/LazyImage'
+import { AwardImage } from '../components/ui/AwardImage'
 import { pageMeta } from '../config/siteMeta'
 import { site } from '../content/site'
 import { useCountUp } from '../hooks/useCountUp'
-import { ensureGsap, gsap, prefersReducedMotion } from '../lib/gsap'
+import { useScrollReveal } from '../hooks/useScrollReveal'
 import { PageShell } from './PageShell'
 
 function AwardOrdinal({ index }: { index: number }) {
@@ -23,6 +23,11 @@ function AwardOrdinal({ index }: { index: number }) {
 }
 
 export function AwardsPage() {
+  const [selected, setSelected] = useState(0)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const items = site.awards.items
+  const move = (step: number) =>
+    setSelected((i) => (i + step + items.length) % items.length)
   const listRef = useRef<HTMLUListElement | null>(null)
   const nationalCount = site.awards.items.filter(
     (i) => i.level === '国家级',
@@ -30,36 +35,7 @@ export function AwardsPage() {
   const nationalRef = useRef<HTMLSpanElement | null>(null)
   useCountUp(nationalRef, { to: nationalCount, duration: 1.1 })
 
-  useGSAP(
-    () => {
-      ensureGsap()
-      const list = listRef.current
-      if (!list) return
-
-      if (prefersReducedMotion()) {
-        gsap.set(list.querySelectorAll('[data-reveal-item]'), {
-          clearProps: 'all',
-          opacity: 1,
-          y: 0,
-        })
-        return
-      }
-
-      gsap.from(list.querySelectorAll('[data-reveal-item]'), {
-        opacity: 0,
-        y: 24,
-        duration: 0.5,
-        stagger: 0.07,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: list,
-          start: 'top 85%',
-          toggleActions: 'play none none none',
-        },
-      })
-    },
-    { scope: listRef },
-  )
+  useScrollReveal(listRef, { stagger: 0.07 })
 
   return (
     <>
@@ -84,24 +60,90 @@ export function AwardsPage() {
           项
         </p>
         <ul ref={listRef} className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {site.awards.items.map((item, index) => (
-            <li key={item.title} data-reveal-item className="hover-lift">
-              <figure className="img-zoom overflow-hidden rounded-xl bg-paper-deep">
-                <LazyImage
-                  src={item.image}
-                  alt=""
-                  className="aspect-[4/3] w-full object-cover"
-                />
-              </figure>
-              <p className="mt-3 text-xs font-semibold tracking-wider text-forest">
-                <AwardOrdinal index={index + 1} /> · {item.level}
-              </p>
-              <h2 className="mt-2 text-base font-medium leading-snug">
-                {item.title}
-              </h2>
+          {items.map((item, index) => (
+            <li
+              id={item.id}
+              key={item.id}
+              className="scroll-mt-24"
+              data-reveal-item
+            >
+              <button
+                type="button"
+                aria-label={item.title}
+                className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-paper-deep"
+                onClick={() => {
+                  setSelected(index)
+                  dialog.current?.showModal()
+                }}
+              >
+                <AwardImage src={item.image} />
+                <span
+                  aria-hidden
+                  className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-full bg-night/80 text-xl text-paper motion-safe:transition-transform group-hover:scale-110"
+                >
+                  ⤢
+                </span>
+              </button>
+              <div className="pt-5">
+                <p className="text-xs font-semibold tracking-wider text-forest">
+                  <AwardOrdinal index={index + 1} /> · {item.year} 年 ·{' '}
+                  {item.level}
+                </p>
+                <h2 className="mt-2 text-base font-medium leading-snug text-ink">
+                  {item.title}
+                </h2>
+              </div>
             </li>
           ))}
         </ul>
+        <dialog
+          ref={dialog}
+          className="award-viewer fixed inset-0 m-auto max-h-[95dvh] w-[94vw] max-w-5xl p-2 bg-transparent text-paper"
+          aria-label={site.awards.title}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft') move(-1)
+            if (e.key === 'ArrowRight') move(1)
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) dialog.current?.close()
+          }}
+        >
+          <button
+            type="button"
+            aria-label="关闭"
+            className="mb-2 ml-auto block size-11 cursor-pointer text-3xl"
+            onClick={() => dialog.current?.close()}
+          >
+            ×
+          </button>
+          <img
+            className="mx-auto h-[65dvh] w-full object-contain"
+            src={asset(items[selected].image)}
+            alt={items[selected].title}
+            loading="lazy"
+          />
+          <div className="mt-4 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              aria-label="上一个荣誉"
+              className="coverflow-step shrink-0"
+              onClick={() => move(-1)}
+            >
+              ←
+            </button>
+            <p className="text-center text-sm md:text-base" aria-live="polite">
+              {items[selected].title}
+            </p>
+            <button
+              type="button"
+              aria-label="下一个荣誉"
+              className="coverflow-step shrink-0"
+              onClick={() => move(1)}
+            >
+              →
+            </button>
+          </div>
+        </dialog>
       </PageShell>
     </>
   )
