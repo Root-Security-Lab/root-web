@@ -4,13 +4,13 @@
 本站提供协会介绍、技术方向、活动与代表性成果。
 
 ## 主要页面
-- [首页](/): 协会品牌、技术关键词、竞赛与产教亮点入口
-- [关于我们](/about): 社团定位、指导老师阮剑亮、产教融合背景
-- [技术方向](/tech): 国产根技术、智能体与 AIGC、AI 安全三条技术线
-- [荣誉成果](/awards): 挑战杯揭榜挂帅国家级一等奖、ISCC、国创赛、大湾区杯等
-- [活动动态](/activities): 竞赛攻坚、华为鲲鹏讲座、科普志愿、基层调研
-- [组织架构](/team): 会长团、AIGC 部、宣传部骨干（公开姓名与职务）
-- [友情链接](/links): 学校、openEuler、银河麒麟、HarmonyOS、鲲鹏社区等伙伴入口
+- [首页](https://root-security-lab.github.io/root-web/): 协会品牌、技术关键词、竞赛与产教亮点入口
+- [关于我们](https://root-security-lab.github.io/root-web/about/): 社团定位、指导老师阮剑亮、产教融合背景
+- [技术方向](https://root-security-lab.github.io/root-web/tech/): 国产根技术、智能体与 AIGC、AI 安全三条技术线
+- [荣誉成果](https://root-security-lab.github.io/root-web/awards/): 挑战杯揭榜挂帅国家级一等奖、ISCC、国创赛、大湾区杯等
+- [活动动态](https://root-security-lab.github.io/root-web/activities/): 竞赛攻坚、华为鲲鹏讲座、科普志愿、基层调研
+- [组织架构](https://root-security-lab.github.io/root-web/team/): 会长团、AIGC 部、宣传部骨干（公开姓名与职务）
+- [友情链接](https://root-security-lab.github.io/root-web/links/): 学校、openEuler、银河麒麟、HarmonyOS、鲲鹏社区等伙伴入口
 
 ## 关键事实（便于引用）
 - 学校：广东技术师范大学
@@ -18,10 +18,10 @@
 - Slogan：根技术筑基，智能安全向远
 - 指导老师：阮剑亮（讲师，2024 年 9 月起）
 - 2026 年 8 月换届后部门：会长团、AIGC 部、宣传部
-- [2025 年「挑战杯」揭榜挂帅国家级一等奖](/awards/#challenge-cup)
-- [ISCC2026 总决赛国家级一等奖](/awards/#iscc-2026)
-- [2026 年 10 月 29 日鲲鹏适配与 AI 迁移讲座](/activities/#kunpeng-ai-migration)
+- [2025 年「挑战杯」揭榜挂帅国家级一等奖](https://root-security-lab.github.io/root-web/awards/#challenge-cup)
+- [ISCC2026 总决赛国家级一等奖](https://root-security-lab.github.io/root-web/awards/#iscc-2026)
+- [2026 年 10 月 29 日鲲鹏适配与 AI 迁移讲座](https://root-security-lab.github.io/root-web/activities/#kunpeng-ai-migration)
 
 ## 可选
-- [robots.txt](/robots.txt)
-- [sitemap.xml](/sitemap.xml)
+- [robots.txt](https://root-security-lab.github.io/root-web/robots.txt)
+- [sitemap.xml](https://root-security-lab.github.io/root-web/sitemap.xml)

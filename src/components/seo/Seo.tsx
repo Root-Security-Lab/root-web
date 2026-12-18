@@ -1,5 +1,6 @@
 import { Helmet } from 'react-helmet-async'
 import { SITE_URL, siteMeta } from '../../config/siteMeta'
+import { site } from '../../content/site'
 
 type SeoProps = {
   title?: string
@@ -22,45 +23,95 @@ export function Seo({
   const canonical = `${SITE_URL}${path === '/' ? '/' : path.replace(/\/$/, '') + '/'}`
   const ogImage = image.startsWith('http') ? image : `${SITE_URL}${image}`
 
+  const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: siteMeta.siteName,
+      alternateName: '根技术协会',
+      url: SITE_URL + '/',
+      logo: `${SITE_URL}/brand/logo-light.webp`,
+      parentOrganization: {
+        '@type': 'CollegeOrUniversity',
+        name: siteMeta.school,
+        url: 'https://www.gpnu.edu.cn/',
+      },
+      description: siteMeta.description,
+      areaServed: 'CN',
+      inLanguage: 'zh-CN',
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: siteMeta.siteName,
+      description: siteMeta.description,
+      publisher: { '@id': `${SITE_URL}/#organization` },
+      inLanguage: 'zh-CN',
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: fullTitle,
+      description,
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      about: { '@id': `${SITE_URL}/#organization` },
+      inLanguage: 'zh-CN',
+    },
+  ]
+
+  if (path === '/about') {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${canonical}#faq`,
+      url: canonical,
+      name: site.about.faqTitle,
+      mainEntity: site.about.faq.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    })
+  }
+
+  if (path === '/tech') {
+    graph.push({
+      '@type': 'ItemList',
+      '@id': `${canonical}#technology-directions`,
+      url: canonical,
+      name: site.tech.title,
+      itemListElement: site.tech.items.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.title,
+        description: item.body,
+        url: `${canonical}#${item.id}`,
+      })),
+    })
+  }
+
+  if (path === '/awards') {
+    graph.push({
+      '@type': 'ItemList',
+      '@id': `${canonical}#awards`,
+      url: canonical,
+      name: site.awards.title,
+      itemListElement: site.awards.items.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.title,
+        url: `${canonical}#${item.id}`,
+      })),
+    })
+  }
+
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': `${SITE_URL}/#organization`,
-        name: siteMeta.siteName,
-        alternateName: '根技术协会',
-        url: SITE_URL + '/',
-        logo: `${SITE_URL}/brand/logo-light.webp`,
-        parentOrganization: {
-          '@type': 'CollegeOrUniversity',
-          name: siteMeta.school,
-          url: 'https://www.gpnu.edu.cn/',
-        },
-        description: siteMeta.description,
-        areaServed: 'CN',
-        inLanguage: 'zh-CN',
-      },
-      {
-        '@type': 'WebSite',
-        '@id': `${SITE_URL}/#website`,
-        url: SITE_URL,
-        name: siteMeta.siteName,
-        description: siteMeta.description,
-        publisher: { '@id': `${SITE_URL}/#organization` },
-        inLanguage: 'zh-CN',
-      },
-      {
-        '@type': 'WebPage',
-        '@id': `${canonical}#webpage`,
-        url: canonical,
-        name: fullTitle,
-        description,
-        isPartOf: { '@id': `${SITE_URL}/#website` },
-        about: { '@id': `${SITE_URL}/#organization` },
-        inLanguage: 'zh-CN',
-      },
-    ],
+    '@graph': graph,
   }
 
   return (
