@@ -8,6 +8,7 @@ import {
   IconOpenEuler,
   IconSchool,
 } from '../components/icons/BrandWallIcons'
+import { IconShield } from '../components/icons/BrandIcons'
 import { pageMeta } from '../config/siteMeta'
 import { site } from '../content/site'
 import { trackOutboundLink } from '../lib/analytics'
@@ -29,6 +30,7 @@ const linkIcons: Record<
   harmonyos: IconHarmonyOS,
   kunpeng: IconKunpeng,
   openatom: IconOpenAtom,
+  'expl0rer-ct': IconShield,
 }
 
 export function LinksPage() {

@@ -282,6 +282,13 @@ export const site = {
         href: 'https://www.openatom.org/',
         tag: '开源',
       },
+      {
+        id: 'expl0rer-ct',
+        name: 'Expl0rer.Ct',
+        blurb: '网络安全与 CTF 技术博客',
+        href: 'https://expl0rer.top/',
+        tag: '技术',
+      },
     ],
   },
 } as const
