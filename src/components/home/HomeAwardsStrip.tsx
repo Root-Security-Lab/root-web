@@ -1,11 +1,17 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../../content/site'
+import { trackAwardDetail } from '../../lib/analytics'
+import { AWARD_IDS, type AwardId } from '../../lib/analytics-contract'
 import { useCountUp } from '../../hooks/useCountUp'
 import { usePointerSpotlight } from '../../hooks/usePointerSpotlight'
 import { useScrollReveal } from '../../hooks/useScrollReveal'
 import { Coverflow } from '../motion/Coverflow'
 import { AwardImage } from '../ui/AwardImage'
+
+function asAwardId(id: string): AwardId | null {
+  return (AWARD_IDS as readonly string[]).includes(id) ? (id as AwardId) : null
+}
 
 function AwardIndex({ index }: { index: number }) {
   const ref = useRef<HTMLSpanElement | null>(null)
@@ -90,6 +96,10 @@ export function HomeAwardsStrip() {
               tabIndex={current ? 0 : -1}
               draggable={false}
               className="block h-full"
+              onClick={() => {
+                const awardId = asAwardId(item.id)
+                if (awardId) trackAwardDetail(awardId, 'home_strip')
+              }}
             >
               <div className="px-3 pt-3 md:px-4 md:pt-4">
                 <div className="award-media award-media-dark relative overflow-hidden rounded-xl bg-night-soft">

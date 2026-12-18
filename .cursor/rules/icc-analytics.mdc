@@ -1,0 +1,11 @@
+---
+description: 官网埋点、事件契约、隐私治理与 Umami 部署规范
+globs: "**/src/**/*.ts,**/src/**/*.tsx,**/.env*,**/.github/workflows/*.yml,**/.agents/docs/analytics-*.md"
+alwaysApply: false
+---
+
+# 埋点工程规则
+
+涉及页面、导航、CTA、奖项、外链、事件参数或统计部署时，必须读取 `.agents/rules/icc-analytics.md` 及其中引用的事件字典、接入指南和治理 SOP。
+
+修改事件前同步 TypeScript 契约和事件字典，业务组件仅调用公共埋点函数；不得新增未经确认的事件字段、用户标识或自动追踪。保持生产开关默认关闭、环境隔离和零敏感 URL 参数，按 `icc-site-review` 执行专项验收。

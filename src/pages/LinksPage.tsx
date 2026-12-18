@@ -10,8 +10,14 @@ import {
 } from '../components/icons/BrandWallIcons'
 import { pageMeta } from '../config/siteMeta'
 import { site } from '../content/site'
+import { trackOutboundLink } from '../lib/analytics'
+import { LINK_IDS, type LinkId } from '../lib/analytics-contract'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { PageShell } from './PageShell'
+
+function asLinkId(id: string): LinkId | null {
+  return (LINK_IDS as readonly string[]).includes(id) ? (id as LinkId) : null
+}
 
 const linkIcons: Record<
   (typeof site.links.items)[number]['id'],
@@ -56,6 +62,10 @@ export function LinksPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group card-lift flex h-full flex-col rounded-2xl border border-dashed border-mist bg-fluoro-wash/40 px-5 py-5 transition hover:border-fluoro-deep/40 hover:bg-fluoro-wash/70"
+                  onClick={() => {
+                    const linkId = asLinkId(item.id)
+                    if (linkId) trackOutboundLink(linkId, item.href)
+                  }}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl border border-forest/10 bg-paper text-forest shadow-[0_1px_0_rgba(17,17,17,0.04)]">

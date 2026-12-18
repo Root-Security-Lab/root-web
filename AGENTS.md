@@ -8,12 +8,13 @@
 2. 非空 `AGENTS.local.md`（可选）
 3. 按任务读 `.agents/rules/` / `.agents/skills/`
 
-| 任务                | 必读                                      |
-| ------------------- | ----------------------------------------- |
-| 改 TS/TSX、组件     | `.agents/rules/icc-coding.md`             |
-| 改样式 / 首屏       | `.agents/rules/icc-style.md`              |
-| 改文案 / 成员 / SEO | `.agents/rules/icc-content-review.md`     |
-| 送审 / 发布检查     | `.agents/skills/icc-site-review/SKILL.md` |
+| 任务                           | 必读                                      |
+| ------------------------------ | ----------------------------------------- |
+| 改 TS/TSX、组件                | `.agents/rules/icc-coding.md`             |
+| 埋点、数据统计、事件或分析部署 | `.agents/rules/icc-analytics.md`          |
+| 改样式 / 首屏                  | `.agents/rules/icc-style.md`              |
+| 改文案 / 成员 / SEO            | `.agents/rules/icc-content-review.md`     |
+| 送审 / 发布检查                | `.agents/skills/icc-site-review/SKILL.md` |
 
 文案源在仓库外：`../文案/官网文案.md` → `src/content/site.ts`。
 

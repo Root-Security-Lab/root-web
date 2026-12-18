@@ -2,6 +2,7 @@ import { useWebGL } from '../../hooks/useWebGL'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../../content/site'
+import { trackJoinCta } from '../../lib/analytics'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { IconAgent, IconChip, IconShield } from '../icons/BrandIcons'
 
@@ -43,6 +44,7 @@ export function Hero() {
           <Link
             to={primaryCta.href}
             className="btn-press bg-paper text-ink hover:bg-fluoro"
+            onClick={() => trackJoinCta('hero_primary_about')}
           >
             {primaryCta.label}
             <span aria-hidden>→</span>

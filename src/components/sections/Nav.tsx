@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { homeRail } from '../../content/homeRail'
 import { site } from '../../content/site'
 import { useScrollProgress } from '../../hooks/useScrollProgress'
+import { trackJoinCta } from '../../lib/analytics'
 import { asset } from '../../lib/asset'
 
 export function Nav() {
@@ -90,6 +91,7 @@ export function Nav() {
             <Link
               to="/links/"
               className="btn-press hidden items-center gap-3 rounded-md border border-grid px-5 py-3 text-sm text-fluoro hover:bg-fluoro/10 lg:flex"
+              onClick={() => trackJoinCta('nav_links_desktop')}
             >
               {site.nav.find((item) => item.href === '/links/')?.label}{' '}
               <span aria-hidden>↗</span>
@@ -175,7 +177,10 @@ export function Nav() {
               to="/links/"
               className="btn-press mt-10 inline-flex justify-center rounded-xl bg-fluoro px-5 py-3.5 text-base font-bold hover:bg-fluoro-deep"
               style={{ color: 'var(--ink)' }}
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                trackJoinCta('nav_links_mobile')
+                setOpen(false)
+              }}
             >
               友情链接
             </Link>
