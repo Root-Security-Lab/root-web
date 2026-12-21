@@ -15,6 +15,10 @@ npm install
 npm run dev
 ```
 
+## 友链申请
+
+见[本机预览与验收](docs/friend-links.md)、[公共表单接入](docs/public-form.md)和[邮件服务配置](worker/README.md)。未配置 `VITE_FORM_API_URL` 时保留原友链列表，隐藏申请入口。
+
 ## 构建
 
 ```bash

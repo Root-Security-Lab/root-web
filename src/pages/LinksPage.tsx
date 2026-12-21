@@ -1,4 +1,11 @@
-import { useRef, type ComponentType } from 'react'
+import {
+  lazy,
+  Suspense,
+  useRef,
+  useSyncExternalStore,
+  type ComponentType,
+} from 'react'
+import { ArrowDown } from 'lucide-react'
 import { Seo } from '../components/seo/Seo'
 import {
   IconHarmonyOS,
@@ -15,6 +22,15 @@ import { trackOutboundLink } from '../lib/analytics'
 import { LINK_IDS, type LinkId } from '../lib/analytics-contract'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { PageShell } from './PageShell'
+
+const FriendLinkSection = lazy(async () => ({
+  default: (await import('../features/friend-links/FriendLinkSection'))
+    .FriendLinkSection,
+}))
+const endpoint = import.meta.env.VITE_FORM_API_URL?.trim()
+const subscribe = () => () => {}
+const client = () => true
+const server = () => false
 
 function asLinkId(id: string): LinkId | null {
   return (LINK_IDS as readonly string[]).includes(id) ? (id as LinkId) : null
@@ -35,6 +51,8 @@ const linkIcons: Record<
 
 export function LinksPage() {
   const listRef = useRef<HTMLUListElement | null>(null)
+  const application = useRef<HTMLElement | null>(null)
+  const hydrated = useSyncExternalStore(subscribe, client, server)
 
   useScrollReveal(listRef, { y: 20, duration: 0.45, stagger: 0.06 })
 
@@ -50,9 +68,23 @@ export function LinksPage() {
         title={site.links.title}
         lead={site.links.headline}
       >
-        <p className="max-w-3xl text-base leading-relaxed text-steel md:text-lg">
-          {site.links.body}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-5">
+          <p className="max-w-3xl text-base leading-relaxed text-steel md:text-lg">
+            {site.links.body}
+          </p>
+          {endpoint && (
+            <a
+              href="#friend-application"
+              className="btn-press inline-flex min-h-[46px] items-center gap-3 rounded-lg bg-night px-6 py-3 text-[15px] font-bold text-fluoro hover:bg-grid focus-visible:outline-fluoro-deep"
+              onClick={() =>
+                application.current?.focus({ preventScroll: true })
+              }
+            >
+              {site.links.application.cta}
+              <ArrowDown size={17} aria-hidden="true" />
+            </a>
+          )}
+        </div>
 
         <ul ref={listRef} className="mt-10 grid gap-4 sm:grid-cols-2">
           {site.links.items.map((item) => {
@@ -97,6 +129,21 @@ export function LinksPage() {
             )
           })}
         </ul>
+        {endpoint && (
+          <section
+            id="friend-application"
+            tabIndex={-1}
+            ref={application}
+            aria-label={site.links.application.title}
+            className="mt-14 min-h-96 border-t border-steel/20 pt-10 focus-visible:outline-fluoro-deep"
+          >
+            {hydrated && (
+              <Suspense fallback={<p role="status">正在加载申请表单…</p>}>
+                <FriendLinkSection endpoint={endpoint} />
+              </Suspense>
+            )}
+          </section>
+        )}
       </PageShell>
     </>
   )

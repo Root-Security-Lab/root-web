@@ -239,6 +239,51 @@ export const site = {
     title: '友情链接',
     headline: '与学校、开源社区与产教伙伴同行',
     body: '以下为协会日常学习、竞赛与科普协作中常参考的公开入口。欢迎相关站点互换友链。',
+    application: {
+      cta: '申请友链',
+      title: '申请友情链接',
+      description: '请填写站点资料，带 ',
+      requiredHint: ' 为必填项。',
+      submit: '提交申请',
+      submitHint: '提交后，我们将通过联系邮箱回复审核结果。',
+      consent:
+        '我同意将上述信息用于友情链接申请审核与联系。联系邮箱仅供协会内部沟通。',
+      process: '申请流程',
+      processLead: '每份申请都会由协会人工审核。',
+      steps: [
+        ['填写资料', '提供可访问的网址与联系信息。'],
+        ['等待审核', '申请信息将以邮件形式发送给协会。'],
+        ['联系与上架', '审核通过后再更新官网友链。'],
+      ],
+      note: '提交成功表示申请已接收，审核结果以邮件沟通为准。',
+      feedback: {
+        submitting: {
+          title: '正在提交申请',
+          description: '请稍候，正在处理您的站点资料。请勿重复提交。',
+          detail: '处理中，请耐心等待',
+          action: '提交中',
+        },
+        success: {
+          title: '申请已提交',
+          description: '我们已收到您的友链申请。请留意联系邮箱，等待人工审核。',
+          detail: '申请编号 {id}',
+          action: '返回申请表单',
+        },
+        error: {
+          title: '提交失败',
+          description:
+            '暂时无法发送申请，请检查网络后重试。您的填写内容已保留。',
+          detail: '申请内容已保留',
+          action: '重新提交',
+        },
+        rate_limited: {
+          title: '请求过于频繁',
+          description: '请等待 {seconds} 秒后重试。您的填写内容已保留。',
+          detail: '请等待倒计时结束后再提交',
+          action: '返回表单',
+        },
+      },
+    },
     items: [
       {
         id: 'school',
