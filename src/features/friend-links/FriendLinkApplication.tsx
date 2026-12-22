@@ -8,6 +8,7 @@ const copy = site.links.application
 type Props = Pick<
   PublicFormProps,
   | 'initialValues'
+  | 'submissionGuard'
   | 'onSubmit'
   | 'onStatusChange'
   | 'previewState'
@@ -33,6 +34,7 @@ export function FriendLinkApplication({ children, ...props }: Props) {
         submitLabel={copy.submit}
         submitHint={copy.submitHint}
         timeoutMs={12000}
+        timeoutMessage={copy.timeout}
         {...props}
       />
       <aside className="friend-process" aria-label={copy.process}>

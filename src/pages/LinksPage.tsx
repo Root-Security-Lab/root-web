@@ -27,7 +27,7 @@ const FriendLinkSection = lazy(async () => ({
   default: (await import('../features/friend-links/FriendLinkSection'))
     .FriendLinkSection,
 }))
-const endpoint = import.meta.env.VITE_FORM_API_URL?.trim()
+const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim()
 const subscribe = () => () => {}
 const client = () => true
 const server = () => false
@@ -72,7 +72,7 @@ export function LinksPage() {
           <p className="max-w-3xl text-base leading-relaxed text-steel md:text-lg">
             {site.links.body}
           </p>
-          {endpoint && (
+          {accessKey && (
             <a
               href="#friend-application"
               className="btn-press inline-flex min-h-[46px] items-center gap-3 rounded-lg bg-night px-6 py-3 text-[15px] font-bold text-fluoro hover:bg-grid focus-visible:outline-fluoro-deep"
@@ -129,7 +129,7 @@ export function LinksPage() {
             )
           })}
         </ul>
-        {endpoint && (
+        {accessKey && (
           <section
             id="friend-application"
             tabIndex={-1}
@@ -139,7 +139,7 @@ export function LinksPage() {
           >
             {hydrated && (
               <Suspense fallback={<p role="status">正在加载申请表单…</p>}>
-                <FriendLinkSection endpoint={endpoint} />
+                <FriendLinkSection accessKey={accessKey} />
               </Suspense>
             )}
           </section>

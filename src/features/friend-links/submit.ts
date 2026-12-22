@@ -1,94 +1,116 @@
-import { friendLinkSchema } from '../../../shared/friendLink'
-import type { PublicFormProps } from '../../components/form'
+import { friendLinkSchema } from '../../../shared/friendLink.ts'
+import type {
+  FeedbackCopy,
+  FormResult,
+  FormValues,
+} from '../../components/form'
+import { buildMail } from './mail.ts'
 
-/** Retry-After may contain either delay-seconds or an HTTP date. */
-export function retryAfterSeconds(header: string | null, now = Date.now()) {
+const endpoint = 'https://api.web3forms.com/submit'
+// https://docs.web3forms.com/getting-started/troubleshooting
+const rateLimitFallback = 3600
+
+function retryAfterSeconds(header: string | null, now: number) {
+  if (!header) return
+  const seconds = /^\d+$/.test(header)
+    ? Number(header)
+    : Math.ceil((Date.parse(header) - now) / 1000)
   if (
-    header &&
-    /^\d+$/.test(header) &&
-    Number.isSafeInteger(Number(header)) &&
-    Number(header) > 0
-  )
-    return Number(header)
-  const deadline = header ? Date.parse(header) : NaN
-  if (Number.isFinite(deadline) && deadline > now)
-    return Math.ceil((deadline - now) / 1000)
-  return 60
+    Number.isSafeInteger(seconds) &&
+    seconds >= 0 &&
+    seconds <= (Number.MAX_SAFE_INTEGER - now) / 1000
+  ) {
+    return Math.max(1, seconds)
+  }
 }
 
-export function submitTo(endpoint: string): PublicFormProps['onSubmit'] {
-  return async (values, key, signal) => {
-    const checked = friendLinkSchema.safeParse(values)
-    if (!checked.success) return { status: 'error' }
-    const url = new URL(endpoint)
-    const local = ['localhost', '127.0.0.1'].includes(window.location.hostname)
-    if (
-      url.protocol !== 'https:' &&
-      !(
-        local &&
-        url.protocol === 'http:' &&
-        ['localhost', '127.0.0.1'].includes(url.hostname)
-      )
-    )
-      return { status: 'error' }
-    if (
-      url.username ||
-      url.password ||
-      url.search ||
-      url.hash ||
-      url.pathname !== '/api/friend-links'
-    )
-      return { status: 'error' }
-    const response = await fetch(url, {
-      method: 'POST',
-      signal,
-      credentials: 'omit',
-      cache: 'no-store',
-      referrerPolicy: 'no-referrer',
-      redirect: 'error',
-      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
-      body: JSON.stringify(checked.data),
-    })
-    if (response.status === 429)
-      return {
-        status: 'rate_limited',
-        retryAfter: retryAfterSeconds(response.headers.get('Retry-After')),
-      }
-    if (response.status === 504)
-      return {
-        status: 'error',
-        message: '发送超时，请稍后重试。您的填写内容已保留。',
-      }
-    if (!response.ok && response.status !== 422) return { status: 'error' }
-    const body: unknown = await response.json()
-    if (!body || typeof body !== 'object' || !('status' in body))
-      return { status: 'error' }
-    if (
-      response.status === 422 &&
-      'fieldErrors' in body &&
-      body.fieldErrors &&
-      typeof body.fieldErrors === 'object'
-    ) {
-      // Never reflect arbitrary upstream text or applicant data into the page.
-      const names = Object.keys(body.fieldErrors).filter((name) =>
-        Object.hasOwn(friendLinkSchema.shape, name),
-      )
-      return {
-        status: 'error',
-        fieldErrors: Object.fromEntries(
-          names.map((name) => [name, '请检查此项的格式和长度。']),
-        ),
-      }
-    }
-    if (
-      (response.status === 200 || response.status === 201) &&
-      body.status === 'success' &&
-      'id' in body &&
-      typeof body.id === 'string' &&
-      /^FL-[A-Z0-9-]{6,30}$/.test(body.id)
-    ) {
-      return { status: 'success', id: body.id }
-    }
+// The free plan pauses submissions until next month. Prefer an explicit
+// reset delay. UTC provides a local retry estimate, not a promise of quota.
+function nextMonth(now: number) {
+  const date = new Date(now)
+  const reset = Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1)
+  return Math.max(1, Math.ceil((reset - now) / 1000))
+}
+
+function responseDetails(body: unknown) {
+  if (!body || typeof body !== 'object') return ''
+  const data = body as Record<string, unknown>
+  return [data.code, data.error, data.message]
+    .filter((item) => typeof item === 'string')
+    .join(' ')
+    .replaceAll('_', ' ')
+}
+
+// No browser storage, custom recipient or user-supplied headers.
+export async function submitApplication(
+  values: FormValues,
+  requestKey: string,
+  signal: AbortSignal,
+  accessKey: string,
+  token: string,
+  quota: FeedbackCopy['rate_limited'],
+): Promise<FormResult> {
+  const checked = friendLinkSchema.safeParse(values)
+  if (!checked.success || !accessKey.trim() || !token.trim())
     return { status: 'error' }
+  const id = 'FL-' + requestKey.replaceAll('-', '').slice(0, 12).toUpperCase()
+  if (!/^FL-[A-F0-9]{12}$/.test(id)) return { status: 'error' }
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    signal,
+    credentials: 'omit',
+    cache: 'no-store',
+    referrerPolicy: 'no-referrer',
+    redirect: 'error',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      access_key: accessKey.trim(),
+      ...buildMail(checked.data, id, new Date().toISOString()),
+      'h-captcha-response': token,
+    }),
+  })
+  const body: unknown = await response.json().catch(() => null)
+  signal.throwIfAborted()
+  const now = Date.now()
+  const delay = retryAfterSeconds(response.headers.get('Retry-After'), now)
+  const details = responseDetails(body)
+  // Public API docs don't guarantee a dedicated quota status code.
+  // Never display a raw provider message, even on a validation error.
+  if (
+    /quota.{0,30}(?:exceed|reached|exhaust|used|full)|(?:exceed|reached|exhaust|used).{0,30}quota|monthly.{0,30}limit|limit.{0,40}(?:month|plan)|(?:form )?submission limit (?:has been )?(?:reached|exceeded)/i.test(
+      details,
+    )
+  ) {
+    return {
+      status: 'rate_limited',
+      retryAfter: delay ?? nextMonth(now),
+      copy: quota,
+    }
   }
+  if (response.status === 429) {
+    return { status: 'rate_limited', retryAfter: delay ?? rateLimitFallback }
+  }
+  if (
+    response.ok &&
+    body &&
+    typeof body === 'object' &&
+    'success' in body &&
+    body.success === true
+  ) {
+    return { status: 'success', id }
+  }
+  if (response.status === 408 || response.status === 504) {
+    return {
+      status: 'error',
+      message: '发送超时，已保留内容。手动重试可能重复投递。',
+    }
+  }
+  if (/captcha/i.test(details)) {
+    return {
+      status: 'error',
+      message: '人机验证未通过。内容已保留，请重新验证后提交。',
+    }
+  }
+  return { status: 'error' }
 }

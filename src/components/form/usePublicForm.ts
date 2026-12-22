@@ -176,6 +176,10 @@ export function usePublicForm(props: PublicFormProps) {
     }
     if (showErrors(issues)) return
     setErrors({})
+    if (props.submissionGuard && !props.submissionGuard.validate()) {
+      setPanel(null)
+      return
+    }
     const controller = new AbortController()
     active.current = controller
     setPanel({ status: 'submitting' })
@@ -211,7 +215,7 @@ export function usePublicForm(props: PublicFormProps) {
       ) {
         const duration = Math.ceil(result.retryAfter)
         setSeconds(duration)
-        setPanel({ status: 'rate_limited', retryAfter: duration })
+        setPanel({ ...result, retryAfter: duration })
       } else if (result.status === 'error') {
         if (!result.fieldErrors || !showErrors(result.fieldErrors))
           setPanel(result)

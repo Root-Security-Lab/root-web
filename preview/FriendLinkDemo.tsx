@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { friendLinkSchema } from '../shared/friendLink'
+import { buildMail } from '../src/features/friend-links/mail'
 import { Terminal } from 'lucide-react'
 import '../src/index.css'
 import { FriendLinkApplication } from '../src/features/friend-links/FriendLinkApplication'
@@ -81,21 +83,17 @@ const contact: PublicFormProps = {
 }
 
 function mockMail(values: FormValues, id: string) {
+  const mail = buildMail(
+    friendLinkSchema.parse(values),
+    id,
+    new Date().toISOString(),
+  )
   return [
-    '收件人：协会审核邮箱（预览已隐藏）',
-    '主题：[官网友链申请] ' + values.name,
-    'Reply-To：' + values.email,
+    '收件人：审核邮箱（预览已隐藏）',
+    '主题：' + mail.subject,
+    'Reply-To：' + mail.email,
     '',
-    '申请 ID：' + id,
-    '网站名称：' + values.name,
-    '网站链接：' + values.url,
-    '站点类型：' + values.category,
-    '网站简介：' + values.description,
-    '联系邮箱：' + values.email,
-    'Logo 链接：' + (values.logo || '未填写'),
-    '对方友链页面：' + (values.reciprocal || '未填写'),
-    '同意审核用途：是',
-    '提交时间：' + new Date().toISOString(),
+    mail.message,
   ].join('\n')
 }
 

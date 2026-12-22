@@ -1,0 +1,8 @@
+.friend-captcha {
+  scroll-margin-top: calc(var(--nav-offset) + 26px);
+}
+.friend-captcha:focus,
+.friend-captcha iframe:focus-visible {
+  outline: 3px solid var(--fluoro-deep);
+  outline-offset: 3px;
+}

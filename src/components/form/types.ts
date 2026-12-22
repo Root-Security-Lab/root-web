@@ -21,14 +21,17 @@ export interface Field {
 export type FormResult =
   | { status: 'success'; id: string }
   | { status: 'error'; message?: string; fieldErrors?: Record<string, string> }
-  | { status: 'rate_limited'; retryAfter: number }
+  | { status: 'rate_limited'; retryAfter: number; copy?: FeedbackText }
 
 export type FeedbackState = 'submitting' | FormResult['status']
 export type FormStatus = 'idle' | 'invalid' | FeedbackState
-export type FeedbackCopy = Record<
-  FeedbackState,
-  { title: string; description: string; detail: string; action: string }
->
+export type FeedbackText = {
+  title: string
+  description: string
+  detail: string
+  action: string
+}
+export type FeedbackCopy = Record<FeedbackState, FeedbackText>
 
 export interface PublicFormProps {
   formId: string
@@ -40,10 +43,11 @@ export interface PublicFormProps {
   initialValues?: FormValues
   onSubmit: (
     values: FormValues,
-    idempotencyKey: string,
+    requestKey: string,
     signal: AbortSignal,
   ) => Promise<FormResult>
   onStatusChange?: (status: FormStatus) => void
+  submissionGuard?: { control: ReactNode; validate: () => boolean }
   timeoutMs?: number
   timeoutMessage?: string
   retryReadyMessage?: string

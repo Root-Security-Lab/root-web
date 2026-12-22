@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
+import { preview as serveBuild } from 'vite'
 
-const linksUrl =
-  process.env.PREVIEW_URL ?? 'http://127.0.0.1:4173/root-web/links/'
+const linksUrl = 'http://127.0.0.1:4174/root-web/links/'
 const demoUrl =
   process.env.DEMO_URL ?? 'http://127.0.0.1:5173/root-web/form-preview.html'
-const reportDir = resolve(process.env.REPORT_DIR ?? '../artifacts')
+const reportDir = resolve(process.env.REPORT_DIR ?? '../artifacts-web3forms')
 const states = {
   submitting: ['提交中', 'loader-circle'],
   success: ['成功', 'circle-check'],
@@ -25,7 +25,42 @@ const sample = {
   reciprocal: '',
   consent: true,
 }
-const applicationId = 'FL-20261221-123456AB'
+// Test-only widget for the isolated local build. No third-party script is loaded.
+function localCaptcha() {
+  let control,
+    token = '',
+    options,
+    sequence = 0
+  window.hcaptcha = {
+    render(element, props) {
+      options = props
+      control = document.createElement('button')
+      control.type = 'button'
+      control.textContent = '模拟人机验证'
+      control.className = 'form-secondary'
+      control.onclick = () => {
+        token = 'test-only-' + ++sequence
+        props.callback(token)
+      }
+      element.append(control)
+      return 'offline-fixture'
+    },
+    getResponse: () => token,
+    getRespKey: () => 'fixture',
+    reset() {
+      token = ''
+    },
+    remove() {
+      control?.remove()
+    },
+    expire() {
+      options['expired-callback']()
+    },
+    fail() {
+      options['error-callback']('offline')
+    },
+  }
+}
 const button = (scope, name) => scope.getByRole('button', { name, exact: true })
 const field = (scope, name) => scope.locator('[name="' + name + '"]')
 const panel = (scope, state) =>
@@ -45,7 +80,8 @@ async function sandbox(page, url) {
     ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname),
     '仅支持本地预览',
   )
-  const io = { count: 0, errors: [], keys: [] }
+  const io = { count: 0, errors: [], keys: [], challenges: [] }
+  if (url === linksUrl) await page.addInitScript(localCaptcha)
   page.on('pageerror', (error) => io.errors.push(error.message))
   page.on('console', (message) => {
     if (message.text().includes(sample.email))
@@ -56,19 +92,22 @@ async function sandbox(page, url) {
     const path = new URL(request.url())
     const method = request.method()
     if (
-      path.pathname === '/api/friend-links' &&
+      path.href === 'https://api.web3forms.com/submit' &&
       (method === 'POST' || method === 'OPTIONS')
     ) {
       const headers = {
         'Access-Control-Allow-Origin': origin,
-        'Access-Control-Allow-Headers': 'content-type,idempotency-key',
+        'Access-Control-Allow-Headers': 'content-type',
         'Access-Control-Allow-Methods': 'POST',
         'Access-Control-Expose-Headers': 'Retry-After',
       }
       if (method === 'OPTIONS') return route.fulfill({ status: 204, headers })
       io.count++
-      io.keys.push(request.headers()['idempotency-key'])
       io.data = request.postDataJSON()
+      io.keys.push(io.data.message?.match(/申请 ID：(FL-[0-9A-F]{12})/)?.[1])
+      io.challenges.push(io.data['h-captcha-response'])
+      if (io.data.access_key !== 'local-preview-only')
+        io.errors.push('预览必须使用无效标识')
       if (path.search) io.errors.push('提交地址带有查询参数')
       const {
         status = 503,
@@ -238,10 +277,30 @@ async function production(page, shot) {
     )
   }
   await page.keyboard.press('Tab')
+  const verify = button(form, '模拟人机验证')
+  assert.ok(await verify.evaluate((el) => el.matches(':focus-visible')))
+  await page.keyboard.press('Tab')
   assert.ok(await submit.evaluate((el) => el.matches(':focus-visible')))
   await shot('idle', form)
   await validate(form, submit, shot)
   assert.equal(io.count, 0)
+  await submit.click()
+  await form.getByText('请完成人机验证后提交。').waitFor()
+  assert.equal(io.count, 0)
+  assert.ok(
+    await form
+      .locator('.friend-captcha')
+      .evaluate((el) => el.matches(':focus')),
+  )
+  await verify.click()
+  await page.evaluate(() => window.hcaptcha.expire())
+  await submit.click()
+  await form.getByText('验证已过期，请重新验证。').waitFor()
+  assert.equal(io.count, 0)
+  await shot('expired', form)
+  await page.evaluate(() => window.hcaptcha.fail())
+  await button(form, '重新加载验证').click()
+  await verify.click()
   const response = Promise.withResolvers()
   io.next = { status: 503, wait: response.promise }
   await submit.evaluate((el) => {
@@ -255,8 +314,12 @@ async function production(page, shot) {
   response.resolve()
   await panel(form, 'error').waitFor()
   assert.equal(io.count, 1, '连续点击只允许一次请求')
-  assert.deepEqual(io.data, sample, '输入应去除首尾空白，允许不填选填项')
-  assert.match(io.keys[0], /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i)
+  assert.equal(io.data.subject, '[官网友链申请] ' + sample.name)
+  assert.equal(io.data.email, sample.email)
+  assert.ok(io.data.message.includes('Logo 链接：未填写'))
+  assert.ok(io.data.message.includes('同意审核用途：是'))
+  const applicationId = io.keys[0]
+  assert.ok(applicationId)
   await assertData(form)
   await checkFeedback(form, 'error', measured)
   await shot('failed', form)
@@ -264,6 +327,10 @@ async function production(page, shot) {
   const stalled = Promise.withResolvers()
   io.next = { wait: stalled.promise }
   await retry.click()
+  await form.getByText('请完成人机验证后提交。').waitFor()
+  assert.equal(io.count, 1)
+  await verify.click()
+  await submit.click()
   await panel(form, 'submitting').waitFor()
   try {
     await panel(form, 'error')
@@ -271,11 +338,14 @@ async function production(page, shot) {
       .first()
       .waitFor({ timeout: 35000 })
     await assertData(form)
+    await checkFeedback(form, 'error', { ...measured })
     await shot('timeout', panel(form, 'error'))
   } finally {
     stalled.resolve()
   }
-  io.next = { status: 429, body: { status: 'rate_limited' }, retryAfter: 3 }
+  assert.equal(io.count, 2)
+  await verify.click()
+  io.next = { status: 429, body: { success: false }, retryAfter: 3 }
   // 固定浏览器时钟，以毫秒验证 Retry-After 到期前无法提交，避免截图耗时影响倒计时。
   const now = new Date()
   await page.clock.install({ time: now })
@@ -293,45 +363,66 @@ async function production(page, shot) {
   await form.locator('button[type=submit]:enabled').waitFor()
   await page.clock.resume()
   await shot('recovered', form)
-  io.next = { status: 200, body: { status: 'success', id: applicationId } }
+  await verify.click()
+  io.next = { status: 200, body: { success: true } }
   await submit.click()
   const done = panel(form, 'success')
   await done.waitFor()
   assert.match(await done.innerText(), new RegExp(applicationId))
   assert.equal(io.count, 4)
-  assert.equal(new Set(io.keys).size, 1, '失败、超时和限流重试需复用同一幂等键')
+  assert.equal(new Set(io.keys).size, 1, '失败、超时和限流重试需沿用原申请编号')
+  assert.equal(new Set(io.challenges).size, 4, '每次提交需要新的验证码')
   await checkFeedback(form, 'success', measured)
   await shot('accepted', done)
   await done.getByRole('button').click()
   await assertData(form, true)
   await fill(form)
-  io.next = { status: 200, body: { status: 'success' } }
+  await verify.click()
+  io.next = { status: 200, body: { success: false, message: sample.email } }
   await submit.click()
   await panel(form, 'error').waitFor()
   assert.notEqual(io.keys.at(-1), io.keys[0], '新申请需要新键')
   await field(form, 'name').fill('内容已修改')
+  await verify.click()
   await submit.click()
   await panel(form, 'error').waitFor()
   assert.notEqual(io.keys.at(-1), io.keys.at(-2), '内容修改后需要新键')
-  io.next = {
-    status: 422,
-    body: {
-      status: 'error',
-      fieldErrors: { email: sample.email, other: 'unexpected' },
-    },
-  }
-  await retry.click()
-  await form.locator('[name=email][aria-invalid=true]:focus').waitFor()
   assert.ok(!(await form.innerText()).includes(sample.email))
-  assert.equal(await field(form, 'email').inputValue(), sample.email)
-  assert.equal(await field(form, 'name').inputValue(), '内容已修改')
+  await verify.click()
   io.next = { status: 504 }
-  await submit.click()
+  await retry.click()
   await panel(form, 'error')
     .getByText(/发送超时/)
     .waitFor()
   assert.equal(await field(form, 'name').inputValue(), '内容已修改')
   await shot('mail-timeout', panel(form, 'error'))
+  // Monthly quota: no known response code is assumed. Simulate an explicit delay.
+  await verify.click()
+  io.next = {
+    status: 429,
+    body: { success: false, message: 'Monthly submission limit reached' },
+    retryAfter: 4,
+  }
+  await page.clock.pauseAt(
+    new Date(await page.evaluate(() => Date.now() + 60000)),
+  )
+  await retry.click()
+  await panel(form, 'rate_limited').getByText('申请额度已用完').waitFor()
+  assert.ok(await submit.isDisabled())
+  await checkFeedback(form, 'rate_limited', { ...measured })
+  assert.equal(await field(form, 'email').inputValue(), sample.email)
+  await shot('quota', panel(form, 'rate_limited'))
+  await page.clock.fastForward(4250)
+  await page.clock.resume()
+  await form.locator('button[type=submit]:enabled').waitFor()
+  await verify.click()
+  io.next = { status: 429, body: { success: false } }
+  await submit.click()
+  await panel(form, 'rate_limited')
+    .getByText(/请等待 3[56]\d\d 秒/)
+    .waitFor()
+  assert.ok(await submit.isDisabled())
+  await shot('hour-limit', panel(form, 'rate_limited'))
   assert.ok(
     await page.evaluate(
       (email) =>
@@ -355,8 +446,11 @@ async function production(page, shot) {
     enabledAtMs: 3250,
     requestsForDoubleClick: 1,
     malformedSuccessRejected: true,
-    serverFieldErrorsMasked: true,
-    sameKeyRetries: 3,
+    providerMessageNotEchoed: true,
+    sameApplicationIdRetries: 3,
+    freshChallenges: true,
+    quotaRecovery: true,
+    missingAndExpiredCaptchaBlocked: true,
   }
 }
 
@@ -502,12 +596,17 @@ async function preview(page, shot) {
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH,
 })
+let testServer
 try {
+  testServer = await serveBuild({
+    base: '/root-web/',
+    preview: { host: '127.0.0.1', port: 4174, strictPort: true },
+  })
   await mkdir(reportDir, { recursive: true })
   const report = {
     executedAt: new Date().toISOString(),
     browser: browser.version(),
-    mode: '本地构建与演示页，提交接口由 Playwright 模拟，不代表邮件到达',
+    mode: '本地构建与演示页，hCaptcha 和 Web3Forms 均由 Playwright 在本机模拟，不代表邮件到达',
     results: [],
   }
   for (const width of [1440, 390]) {
@@ -521,6 +620,12 @@ try {
     const shot = async (name, target) => {
       const wholePage = target === page || target === demo
       const source = wholePage ? target : target.page()
+      // Capture from the document top so fixed navigation stays above the form.
+      const previousY = await source.evaluate(() => {
+        const previous = scrollY
+        window.scrollTo({ top: 0, behavior: 'instant' })
+        return previous
+      })
       const clip = wholePage
         ? undefined
         : await target.evaluate((el) => {
@@ -538,6 +643,10 @@ try {
         animations: 'disabled',
         clip,
       })
+      await source.evaluate(
+        (top) => window.scrollTo({ top, behavior: 'instant' }),
+        previousY,
+      )
     }
     const page = await context.newPage()
     const demo = await context.newPage()
@@ -555,5 +664,6 @@ try {
     JSON.stringify(report, null, 2) + '\n',
   )
 } finally {
+  testServer?.httpServer.close()
   await browser.close()
 }

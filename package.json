@@ -7,7 +7,7 @@
     "dev": "vite",
     "test:forms": "node scripts/test-friend-links.mjs",
     "preview:forms": "node scripts/preview-forms.mjs",
-    "test:delivery": "npm --prefix worker run bundle && node scripts/test-form-delivery.mjs",
+    "test:delivery": "node --test scripts/test-form-delivery.mjs",
     "build:form-demo": "node scripts/build-form-demo.mjs",
     "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "lint": "oxlint .",
@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
+    "@hcaptcha/react-hcaptcha": "^2.2.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",

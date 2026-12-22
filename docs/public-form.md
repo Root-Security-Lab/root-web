@@ -1,6 +1,6 @@
 # 公共表单接入指南
 
-入口为 [src/components/form/index.ts](../src/components/form/index.ts)，完整类型见 [types.ts](../src/components/form/types.ts)。`PublicForm` 负责渲染、校验提示、焦点、状态切换、超时和重试。业务方提供文案、字段、验证函数与提交回调，服务端负责校验、限流、去重和发送。
+入口为 [src/components/form/index.ts](../src/components/form/index.ts)，完整类型见 [types.ts](../src/components/form/types.ts)。`PublicForm` 负责渲染、校验提示、焦点、状态切换、超时和重试。业务方提供文案、字段、验证函数与提交回调，托管服务执行自身的校验、反垃圾和限流策略。
 
 ## 用同一个组件创建另一份表单
 
@@ -79,19 +79,21 @@ export function ContactDemo() {
 
 ## 提交回调
 
-`onSubmit(values, idempotencyKey, signal)` 接收去除首尾空白后的值、当前逻辑请求的键和取消信号，返回 `Promise<FormResult>`。网络适配器须将 `signal` 交给请求，把幂等键传到服务端，并依据业务协议判断结果。
+`onSubmit(values, requestKey, signal)` 接收去除首尾空白后的值、当前逻辑请求的键和取消信号，返回 `Promise<FormResult>`。网络适配器须将 `signal` 交给请求，按业务协议生成申请编号并判断回执。申请编号供人工识别重复提交，无法保证跨请求去重。
 
 | 状态           | 接口返回或触发条件                                            | 组件行为                                                        |
 | -------------- | ------------------------------------------------------------- | --------------------------------------------------------------- |
 | idle / invalid | 初始或字段错误                                                | 可编辑，错误就地展示，无网络请求                                |
 | submitting     | 本地验证通过                                                  | 锁定输入与提交，显示进度，每个实例只允许一个在途请求            |
-| success        | `{ status: 'success', id }`，服务确认接收且编号非空           | 清空输入和幂等键，展示编号，返回时聚焦首个可用字段              |
+| success        | `{ status: 'success', id }`，服务确认接收且编号非空           | 清空输入和本次请求标识，展示编号，返回时聚焦首个可用字段        |
 | error          | `{ status: 'error', message?, fieldErrors? }`、抛出错误或超时 | 保留输入，字段错误按名称显示，其他错误提供手动重试              |
-| rate_limited   | `{ status: 'rate_limited', retryAfter }`                      | 由适配器将 Retry-After 转成正秒数，倒计时期间禁止重提，期满恢复 |
+| rate_limited   | `{ status: 'rate_limited', retryAfter, copy? }`               | 由适配器将 Retry-After 转成正秒数，倒计时期间禁止重提，期满恢复 |
+
+可选的 `submissionGuard` 在字段与提交按钮之间插入 `control`，字段通过后调用 `validate()`。校验未通过时由该控件给出提示和焦点，阻止发送。业务层负责验证码过期和重置，验证码不参与申请编号计算。限流的可选 `copy` 可覆盖本次反馈文案，例如月额度耗尽。
 
 可选的 `onStatusChange(status)` 仅报告当前状态，供本地预览同步工具栏，不包含用户填写的内容。
 
-超时由 `timeoutMs` 控制，默认 15000 毫秒。可用 `timeoutMessage` 和 `retryReadyMessage` 定制超时及恢复提示。失败后再次提交相同的规范化数据会复用上次的键。修改数据再提交或成功后新建申请会得到新键。刷新或卸载会释放实例状态，跨会话去重由服务端负责。请在 HTTPS 或本地开发环境使用 `crypto.randomUUID()`。
+超时由 `timeoutMs` 控制，默认 15000 毫秒。可用 `timeoutMessage` 和 `retryReadyMessage` 定制超时及恢复提示。失败后再次提交相同的规范化数据会复用上次的键。修改数据再提交或成功后新建申请会得到新键。刷新或卸载会释放实例状态，跨会话可能重复投递，超时后不要自动重试。请在 HTTPS 或本地开发环境使用 `crypto.randomUUID()`。
 
 业务适配器只返回可信的短文案和编号，不回显原始错误、邮箱或表单数据。禁止把表单值、请求标识写入 URL、浏览器存储、统计事件或日志。静态页面在脚本接管前禁用输入，正式页面不提供预览工具。
 

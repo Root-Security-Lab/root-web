@@ -41,7 +41,7 @@ jobs:
         env:
           VITE_BASE: /root-web/
           VITE_SITE_URL: https://root-security-lab.github.io/root-web
-          VITE_FORM_API_URL: ${{ vars.VITE_FORM_API_URL || '' }}
+          VITE_WEB3FORMS_ACCESS_KEY: ${{ vars.VITE_WEB3FORMS_ACCESS_KEY || '' }}
           VITE_ANALYTICS_ENABLED: ${{ vars.VITE_ANALYTICS_ENABLED || 'false' }}
           VITE_ANALYTICS_DEBUG: ${{ vars.VITE_ANALYTICS_DEBUG || 'false' }}
           VITE_UMAMI_WEBSITE_ID: ${{ vars.VITE_UMAMI_WEBSITE_ID }}

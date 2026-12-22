@@ -33,7 +33,7 @@ const html = shell
       scripts[0].code.replace(/<\/script/gi, '<\\/script') +
       '</script>',
   )
-const out = resolve(process.env.REPORT_DIR || '../artifacts')
+const out = resolve(process.env.REPORT_DIR || '../artifacts-web3forms')
 await mkdir(out, { recursive: true })
 await writeFile(resolve(out, 'ROOT-23-友链表单离线预览.html'), html)
 console.log('已导出离线模拟预览。')

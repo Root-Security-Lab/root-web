@@ -1,113 +1,213 @@
-// Browser -> Worker -> local D1 -> intercepted email. Only reserved example data.
+// Exercise the actual adapter with a synthetic fetch. No real credentials or requests.
 import assert from 'node:assert/strict'
+import test, { beforeEach, afterEach } from 'node:test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { chromium } from 'playwright'
-import { createServer } from 'vite'
-import { startSandbox } from '../worker/test/sandbox.mjs'
+import { submitApplication } from '../src/features/friend-links/submit.ts'
 
-const origin = 'http://127.0.0.1:5174'
-const out = resolve(process.env.REPORT_DIR ?? '../artifacts')
-await mkdir(out, { recursive: true })
-let accepted = 0
-let first = true
-const sandbox = await startSandbox(origin, (call) => {
-  assert.equal(call.url, 'https://mail.invalid/emails')
-  if (first) {
-    first = false
-    return Response.json({ error: 'simulated failure' }, { status: 503 })
+const sample = {
+  name: '  示例开源社团  ',
+  url: 'https://example.org/',
+  category: '开源社区',
+  description: '  仅供本机测试。  ',
+  email: 'applicant@example.org',
+  consent: true,
+  logo: '',
+  reciprocal: '',
+}
+const quota = {
+  title: '本月额度已用完',
+  description: '下月重试',
+  detail: '内容已保留',
+  action: '返回表单',
+}
+const original = globalThis.fetch
+let calls, reply
+beforeEach(() => {
+  calls = []
+  reply = () => Response.json({ success: true })
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options, data: JSON.parse(options.body) })
+    return reply()
   }
-  accepted++
-  return Response.json({ id: 'simulated-id' })
 })
-let browser, server
-try {
-  const api = new URL('/api/friend-links', await sandbox.mf.ready)
-  assert.equal(api.hostname, '127.0.0.1')
-  process.env.VITE_FORM_API_URL = api.href
-  process.env.VITE_ANALYTICS_ENABLED = 'false'
-  server = await createServer({
-    base: '/root-web/',
-    cacheDir: 'node_modules/.vite-mail-test',
-    server: { host: '127.0.0.1', port: 5174, strictPort: true, hmr: false },
-  })
-  await server.listen()
-  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })
-  const page = await browser.newPage({
-    reducedMotion: 'reduce',
-    locale: 'zh-CN',
-    serviceWorkers: 'block',
-  })
-  page.setDefaultTimeout(12000)
-  await page.route('**/*', (route) => {
-    const url = new URL(route.request().url())
-    return url.origin === origin || url.href === api.href
-      ? route.continue()
-      : route.abort()
-  })
-  const statuses = []
-  page.on('response', (r) => {
-    if (r.url() === api.href && r.request().method() === 'POST')
-      statuses.push(r.status())
-  })
-  await page.goto(origin + '/root-web/links/')
-  const form = page.locator('#friend-link')
-  const field = (name) => form.locator('[name="' + name + '"]')
-  async function submit() {
-    await field('name').fill('示例开源社团')
-    await field('url').fill('https://example.org/')
-    await field('category').selectOption('开源社区')
-    await field('email').fill('sample@example.org')
-    await field('description').fill('测试人工审核流程')
-    await field('consent').check()
-    await form.getByRole('button', { name: '提交申请' }).click()
-  }
-  const panel = page.locator('.form-feedback')
-  await submit()
-  await panel.getByText('提交失败', { exact: true }).waitFor()
-  assert.equal(accepted, 0)
-  assert.equal(await field('description').inputValue(), '测试人工审核流程')
-  await panel.getByRole('button', { name: '重新提交' }).click()
-  await panel.getByText('申请已提交', { exact: true }).waitFor()
-  const id = (await panel.innerText()).match(/FL-[A-F0-9]{12}/)?.[0]
-  assert.ok(id)
-  await panel.getByRole('button').click()
-  assert.equal(await field('email').inputValue(), '')
-  await submit()
-  await panel.getByText('申请已提交', { exact: true }).waitFor()
-  assert.ok((await panel.innerText()).includes(id))
-  assert.deepEqual(statuses, [502, 200, 200])
-  assert.equal(accepted, 1)
-  assert.equal(sandbox.calls.length, 2)
-  const [failed, retried] = sandbox.calls
-  assert.deepEqual(failed.body, retried.body)
-  assert.equal(failed.key, retried.key)
-  const mail = retried.body
-  assert.equal(mail.subject, '[官网友链申请] 示例开源社团')
-  assert.equal(mail.reply_to, 'sample@example.org')
-  assert.deepEqual(mail.to, ['office@example.org'])
-  assert.ok(mail.text.includes(id))
-  const record = {
-    time: new Date().toISOString(),
-    mode: '本机浏览器 → Worker → 临时 D1 → 模拟邮件服务。没有发送真实邮件。',
-    httpStatuses: statuses,
-    providerAttempts: sandbox.calls.length,
-    simulatedAccepted: accepted,
-    stableId: id,
-    recipient: '模拟审核邮箱',
-    replyTo: '示例邮箱已核对',
-    subject: mail.subject,
-    body: mail.text.replaceAll('sample@example.org', '[示例邮箱已遮挡]'),
-  }
+afterEach(() => {
+  globalThis.fetch = original
+})
+const key = crypto.randomUUID()
+const submit = (
+  data = sample,
+  token = 'synthetic',
+  request = key,
+  signal = new AbortController().signal,
+) => submitApplication(data, request, signal, 'public-fixture', token, quota)
+
+test('one request, fixed endpoint and ten fields, no recipient overrides or stored identifiers', async () => {
+  const result = await submit()
+  assert.equal(result.status, 'success')
+  assert.match(result.id, /^FL-[0-9A-F]{12}$/)
+  assert.equal(calls.length, 1)
+  const { url, options, data } = calls[0]
+  assert.equal(url, 'https://api.web3forms.com/submit')
+  assert.equal(options.method, 'POST')
+  assert.equal(options.redirect, 'error')
+  assert.equal(options.credentials, 'omit')
+  assert.deepEqual(Object.keys(data).sort(), [
+    'access_key',
+    'email',
+    'h-captcha-response',
+    'message',
+    'subject',
+  ])
+  assert.equal(data.subject, '[官网友链申请] 示例开源社团')
+  assert.equal(data.email, sample.email)
+  assert.equal(data['h-captcha-response'], 'synthetic')
+  assert.equal(data.message.split('\n').length, 10)
+  for (const field of [
+    result.id,
+    '网站名称：示例开源社团',
+    sample.url,
+    sample.category,
+    sample.email,
+    '网站简介：仅供本机测试。',
+    'Logo 链接：未填写',
+    '对方友链页面：未填写',
+    '同意审核用途：是',
+    '提交时间：',
+  ])
+    assert.ok(data.message.includes(field))
+  const out = resolve(process.env.REPORT_DIR ?? '../artifacts-web3forms')
+  await mkdir(out, { recursive: true })
   await writeFile(
     resolve(out, 'mail-simulation.json'),
-    JSON.stringify(record, null, 2) + '\n',
+    JSON.stringify(
+      {
+        mode: '仅模拟 Web3Forms 接收。没有发送邮件，实际 Reply-To、收件人和到件数未验证。',
+        time: new Date().toISOString(),
+        requests: calls.length,
+        id: result.id,
+        subject: data.subject,
+        emailFieldChecked: data.email === sample.email,
+        body: data.message.replaceAll(sample.email, '[测试邮箱已遮挡]'),
+      },
+      null,
+      2,
+    ) + '\n',
   )
-  console.log(
-    '本地邮件流程通过。首次失败、重试成功、重复提交复用原编号，模拟邮件只接收一次。',
+})
+test('reject missing captcha, bad fields, control characters, extra mail headers and recipient fields locally', async () => {
+  assert.equal((await submit(sample, '')).status, 'error')
+  for (const changes of [
+    { to: 'other@example.org' },
+    { cc: 'other@example.org' },
+    { replyto: 'other@example.org' },
+    { access_key: 'other' },
+    { subject: 'change' },
+    { name: 'x\r\nbcc: y' },
+    { name: ' ' },
+    { name: 'a'.repeat(81) },
+    { category: '非法' },
+    { email: 'x' },
+    { url: 'ftp://example.org' },
+    { description: ' ' },
+    { logo: ' ' },
+    { consent: false },
+  ]) {
+    assert.equal((await submit({ ...sample, ...changes })).status, 'error')
+  }
+  assert.equal(calls.length, 0)
+})
+test('non-success responses, missing JSON and false receipts never succeed or echo input', async () => {
+  for (const response of [
+    Response.json({ success: false, message: sample.email }),
+    Response.json({ success: 'true' }),
+    Response.json({}),
+    new Response('broken'),
+    Response.json({ success: true }, { status: 500 }),
+  ]) {
+    reply = () => response
+    const result = await submit()
+    assert.equal(result.status, 'error')
+    assert.ok(!JSON.stringify(result).includes(sample.email))
+  }
+})
+test('429 respects Retry-After in seconds and HTTP-date, defaults to an hour', async () => {
+  const status = 429
+  for (const header of ['7', null, 'unavailable']) {
+    reply = () =>
+      new Response('limited', {
+        status,
+        headers: header ? { 'Retry-After': header } : {},
+      })
+    assert.deepEqual(await submit(), {
+      status: 'rate_limited',
+      retryAfter: header === '7' ? 7 : 3600,
+    })
+  }
+  reply = () =>
+    new Response('', {
+      status,
+      headers: { 'Retry-After': new Date(Date.now() + 25000).toUTCString() },
+    })
+  const result = await submit()
+  assert.ok(result.retryAfter >= 24 && result.retryAfter <= 25)
+})
+test('monthly quota is distinct from throttling, recognizes a provider reset delay', async () => {
+  for (const status of [400, 429]) {
+    reply = () =>
+      Response.json(
+        { success: false, message: 'Monthly submission limit exceeded' },
+        { status, headers: { 'Retry-After': '90' } },
+      )
+    assert.deepEqual(await submit(), {
+      status: 'rate_limited',
+      retryAfter: 90,
+      copy: quota,
+    })
+  }
+  reply = () =>
+    Response.json({ success: false, code: 'QUOTA_EXCEEDED' }, { status: 429 })
+  const r = await submit()
+  assert.equal(r.copy, quota)
+  assert.ok(r.retryAfter > 0 && r.retryAfter <= 31 * 86400)
+})
+test('a manual retry uses a fresh challenge and the same application number, no server deduplication assumed', async () => {
+  reply = () => {
+    throw new TypeError('offline')
+  }
+  await assert.rejects(submit())
+  assert.equal(calls.length, 1)
+  reply = () => Response.json({ success: true })
+  const result = await submit(sample, 'fresh')
+  assert.equal(calls.length, 2)
+  assert.ok(calls.every((call) => call.data.message.includes(result.id)))
+  assert.notEqual(
+    calls[0].data['h-captcha-response'],
+    calls[1].data['h-captcha-response'],
   )
-} finally {
-  await browser?.close()
-  await server?.close()
-  await sandbox.mf.dispose()
-}
+  assert.notEqual(
+    (await submit(sample, 'another', crypto.randomUUID())).id,
+    result.id,
+  )
+})
+test('expired captcha and gateway timeout return helpful errors', async () => {
+  reply = () =>
+    Response.json(
+      { success: false, message: 'Captcha verification failed' },
+      { status: 400 },
+    )
+  assert.match((await submit()).message, /人机验证/)
+  reply = () => new Response(null, { status: 504 })
+  assert.match((await submit()).message, /超时/)
+})
+test('optional URLs are included and multiline content stays in the body', async () => {
+  const extra = {
+    logo: 'https://example.org/logo',
+    reciprocal: 'https://example.org/links',
+    description: '第一行\n第二行',
+  }
+  assert.equal((await submit({ ...sample, ...extra })).status, 'success')
+  const { message } = calls[0].data
+  for (const text of [extra.logo, extra.reciprocal, '第一行\n  第二行'])
+    assert.ok(message.includes(text))
+})

@@ -155,7 +155,10 @@ export function PublicForm(props: PublicFormProps) {
   useEffect(() => {
     onStatusChange?.(status)
   }, [onStatusChange, status])
-  const copy = panel && feedback[panel.status]
+  const copy =
+    panel?.status === 'rate_limited' && panel.copy
+      ? panel.copy
+      : panel && feedback[panel.status]
   const Icon = panel && icons[panel.status]
   const format = (text: string) =>
     text
@@ -230,7 +233,7 @@ export function PublicForm(props: PublicFormProps) {
           </div>
           {(limited || panel?.status === 'error') && (
             <div className="form-alert" role={limited ? undefined : 'alert'}>
-              {limited ? format(feedback.rate_limited.description) : message}
+              {message}
             </div>
           )}
           <fieldset disabled={!hydrated || busy} className="form-controls">
@@ -245,6 +248,7 @@ export function PublicForm(props: PublicFormProps) {
                 blur={() => state.blur(field)}
               />
             ))}
+            {props.submissionGuard?.control}
             <div className="form-submit">
               <button
                 className="form-primary"
