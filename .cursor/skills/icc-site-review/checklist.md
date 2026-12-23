@@ -2,7 +2,7 @@
 
 ## 文案与品牌
 
-- [ ] `文案/官网文案.md` 与 `src/content/site.ts` 已同步
+- [ ] `文案/官网文案.md` 与 `src/content/site.json` 已同步
 - [ ] 主标为「根技术与智能安全协会」，未用 ICC 作主标
 - [ ] Hero 无统计条 / 奖项清单 / 活动列表
 
@@ -20,6 +20,10 @@
 - [ ] `VITE_SITE_URL` 与 `public/sitemap.xml`、`robots.txt` 域名一致
 
 ## 工程
+
+- [ ] 已检查现有组件和 hooks，新增实现无重复职责
+- [ ] 静态展示数据位于 JSON，TS 仅负责类型和适配
+- [ ] `npm run review:check` 通过
 
 - [ ] `npm run validate:content` 通过
 - [ ] `npm run lint` 通过

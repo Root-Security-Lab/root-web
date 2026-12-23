@@ -16,7 +16,7 @@
 | 改文案 / 成员 / SEO            | `.agents/rules/icc-content-review.md`     |
 | 送审 / 发布检查                | `.agents/skills/icc-site-review/SKILL.md` |
 
-文案源在仓库外：`../文案/官网文案.md` → `src/content/site.ts`。
+文案源在仓库外：`../文案/官网文案.md` → `src/content/site.json`。静态展示数据放 JSON，组件优先复用，禁止重复实现相同职责。
 
 ## 硬红线
 
@@ -29,7 +29,5 @@
 ## Verification
 
 ```bash
-npm run validate:content
-npm run lint
-npm run build
+npm run review:check
 ```

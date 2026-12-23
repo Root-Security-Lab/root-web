@@ -2,7 +2,7 @@
 
 ## 文案源
 
-- 唯一文案源：`../文案/官网文案.md` → `src/content/site.ts`
+- 唯一文案源：`../文案/官网文案.md` → `src/content/site.json`
 - 改展示文案必须两边同步
 - 上线前：`npm run validate:content` 或执行 skill `icc-site-review`
 
@@ -17,7 +17,7 @@
 - 禁止班级、性别、联系方式、简历材料上线
 - 含人脸配图须肖像授权或模糊
 - 禁止把「肖像授权待确认」写进线上可见文案
-- `site.ts` 不得残留「待确认」类发布阻断 note
+- `site.json` 不得残留「待确认」类发布阻断 note
 
 ## 口径与占位
 
