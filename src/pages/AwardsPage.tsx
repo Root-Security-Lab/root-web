@@ -40,6 +40,51 @@ const years = [
 const LEVEL_FILTERS = ['全部', '国际级', '国家级', '省级'] as const
 type LevelFilter = (typeof LEVEL_FILTERS)[number]
 
+function GalleryItem({
+  item,
+  heading: Heading,
+  metadata,
+  onOpen,
+}: {
+  item: { id: string; title: string; image: string }
+  heading: 'h2' | 'h3'
+  metadata: React.ReactNode
+  onOpen: () => void
+}) {
+  return (
+    <li
+      id={item.id}
+
+      className="scroll-mt-24"
+      data-reveal-item
+    >
+      <button
+        type="button"
+        aria-label={item.title}
+        className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-paper-deep"
+        onClick={onOpen}
+        aria-haspopup="dialog"
+      >
+        <AwardImage src={item.image} />
+        <span
+          aria-hidden
+          className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-full bg-night/80 text-xl text-paper motion-safe:transition-transform group-hover:scale-110"
+        >
+          ⤢
+        </span>
+      </button>
+      <div className="pt-5">
+        <p className="text-xs font-semibold tracking-wider text-forest">
+          {metadata}
+        </p>
+        <Heading className="mt-2 text-base font-medium leading-snug text-ink">
+          {item.title}
+        </Heading>
+      </div>
+    </li>
+  )
+}
+
 export function AwardsPage() {
   const [filter, setFilter] = useState<LevelFilter>('全部')
   const viewer = useRef<ImageViewer>(null)
@@ -140,42 +185,24 @@ export function AwardsPage() {
         </p>
         <ul ref={listRef} className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map((item, index) => (
-            <li
-              id={item.id}
+            <GalleryItem
               key={item.id}
-              className="scroll-mt-24"
-              data-reveal-item
-            >
-              <button
-                type="button"
-                aria-label={item.title}
-                className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-paper-deep"
-                onClick={() => {
-                  const awardId = asAwardId(item.id)
-                  if (awardId) trackAwardDetail(awardId, 'awards_page')
-                  openViewer(filteredItems, index)
-                }}
-              >
-                <AwardImage src={item.image} />
-                <span
-                  aria-hidden
-                  className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-full bg-night/80 text-xl text-paper motion-safe:transition-transform group-hover:scale-110"
-                >
-                  ⤢
-                </span>
-              </button>
-              <div className="pt-5">
-                <p className="text-xs font-semibold tracking-wider text-forest">
+              item={item}
+              heading="h2"
+              onOpen={() => {
+                const awardId = asAwardId(item.id)
+                if (awardId) trackAwardDetail(awardId, 'awards_page')
+                openViewer(filteredItems, index)
+              }}
+              metadata={
+                <>
                   <AwardOrdinal index={index + 1} />
                   {item.year && ' · ' + item.year + ' 年'}
                   {item.level && ' · ' + item.level}
                   {'visual' in item && ' · ' + item.visual}
-                </p>
-                <h2 className="mt-2 text-base font-medium leading-snug text-ink">
-                  {item.title}
-                </h2>
-              </div>
-            </li>
+                </>
+              }
+            />
           ))}
         </ul>
 
@@ -204,35 +231,17 @@ export function AwardsPage() {
 
           <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {researchProjects.map((project, index) => (
-              <li
-                id={project.id}
+              <GalleryItem
                 key={project.id}
-                className="scroll-mt-24"
-                data-reveal-item
-              >
-                <button
-                  type="button"
-                  aria-label={project.title}
-                  className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-paper-deep"
-                  onClick={() => openViewer(researchProjects, index)}
-                >
-                  <AwardImage src={project.image} />
-                  <span
-                    aria-hidden
-                    className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-full bg-night/80 text-xl text-paper motion-safe:transition-transform group-hover:scale-110"
-                  >
-                    ⤢
-                  </span>
-                </button>
-                <div className="pt-5">
-                  <p className="text-xs font-semibold tracking-wider text-forest">
+                item={project}
+                heading="h3"
+                onOpen={() => openViewer(researchProjects, index)}
+                metadata={
+                  <>
                     {project.level} · {project.grade}
-                  </p>
-                  <h3 className="mt-2 text-base font-medium leading-snug text-ink">
-                    {project.title}
-                  </h3>
-                </div>
-              </li>
+                  </>
+                }
+              />
             ))}
           </ul>
         </section>
