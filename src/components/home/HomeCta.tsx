@@ -64,7 +64,9 @@ export function HomeCta() {
                 setFocused(false)
             }}
           >
-            <Link to="/join/">加入我们</Link>
+            <Link to="/join/" onClick={() => trackJoinCta('home_cta_join')}>
+              加入我们
+            </Link>
             <Link to="/about/" onClick={() => trackJoinCta('home_cta_about')}>
               先了解协会
             </Link>
