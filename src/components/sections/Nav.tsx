@@ -1,6 +1,6 @@
 import { RollingText } from '../motion/RollingText'
 import { useEffect, useId, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { homeRail } from '../../content/homeRail'
 import { site } from '../../content/site'
 import { useScrollProgress } from '../../hooks/useScrollProgress'
@@ -46,8 +46,6 @@ export function Nav() {
     }
   }, [])
 
-  const current = (href: string) =>
-    pathname.replace(/\/$/, '') === href.replace(/\/$/, '')
   const menuItems = [
     { label: homeRail[0].label, href: '/' },
     ...site.nav.filter((item) => item.href !== '/links/'),
@@ -83,7 +81,7 @@ export function Nav() {
             className="ml-auto hidden items-center gap-0 xl:gap-1 lg:flex"
           >
             {menuItems.map((item) => (
-              <Link
+              <NavLink
                 onClick={
                   item.href === '/links/'
                     ? () => trackJoinCta('nav_links_desktop')
@@ -93,11 +91,10 @@ export function Nav() {
                 }
                 key={item.href}
                 to={item.href}
-                aria-current={current(item.href) ? 'page' : undefined}
                 className="btn-press relative whitespace-nowrap rounded-lg px-1.5 xl:px-3 py-3 text-sm xl:text-[15px] transition-colors duration-150 text-paper/90 hover:text-paper aria-[current]:text-fluoro aria-[current]:after:absolute aria-[current]:after:inset-x-2 aria-[current]:after:bottom-0 aria-[current]:after:h-0.5 aria-[current]:after:bg-fluoro"
               >
                 <RollingText>{item.label}</RollingText>
-              </Link>
+              </NavLink>
             ))}
           </nav>
 
@@ -148,15 +145,12 @@ export function Nav() {
           >
             <ul className="flex flex-col divide-y divide-grid">
               {menuItems.map((item) => {
-                const active = current(item.href)
+                const { label } = item
                 return (
                   <li key={item.href}>
-                    <Link
+                    <NavLink
                       to={item.href}
-                      aria-current={active ? 'page' : undefined}
-                      className={`btn-press flex items-center gap-4 px-2 py-3 text-xl font-semibold ${
-                        active ? 'bg-night-soft' : ''
-                      }`}
+                      className="btn-press flex items-center gap-4 px-2 py-3 text-xl font-semibold aria-[current=page]:bg-night-soft"
                       style={{ color: 'var(--paper)' }}
                       onClick={() => {
                         if (item.href === '/links/')
@@ -166,15 +160,19 @@ export function Nav() {
                         setOpen(false)
                       }}
                     >
-                      <span>{item.label}</span>
-                      {active ? (
-                        <span
-                          className="ml-auto size-2.5 rounded-full"
-                          style={{ background: 'var(--fluoro)' }}
-                          aria-hidden
-                        />
-                      ) : null}
-                    </Link>
+                      {({ isActive: active }) => (
+                        <>
+                          <span>{label}</span>
+                          {active ? (
+                            <span
+                              className="ml-auto size-2.5 rounded-full"
+                              style={{ background: 'var(--fluoro)' }}
+                              aria-hidden
+                            />
+                          ) : null}
+                        </>
+                      )}
+                    </NavLink>
                   </li>
                 )
               })}
