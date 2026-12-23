@@ -497,6 +497,12 @@ export const site = {
       },
       {
         id: 'paddle',
+        logo: {
+          src: '/brand/baidu-paddle.png',
+          alt: '百度飞桨',
+          width: 1175,
+          height: 627,
+        },
         letters: [
           { name: '陈昊', image: '/media/paddle-chen-hao.png' },
           { name: '钟佳威', image: '/media/paddle-zhong-jiawei.png' },

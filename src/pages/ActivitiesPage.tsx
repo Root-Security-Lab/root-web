@@ -144,14 +144,8 @@ export function ActivitiesPage() {
                 </div>
               )}
               <div>
-                {item.id === 'paddle' && (
-                  <LazyImage
-                    src="/brand/baidu-paddle.png"
-                    alt=""
-                    width={1175}
-                    height={627}
-                    className="h-auto w-44"
-                  />
+                {'logo' in item && (
+                  <LazyImage {...item.logo} className="h-auto w-44" />
                 )}
                 {item.date && (
                   <p className="mb-2 text-sm text-steel">
