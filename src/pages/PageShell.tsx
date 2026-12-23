@@ -8,11 +8,18 @@ type PageShellProps = {
   kicker: string
   title: string
   lead?: string
+  banner?: boolean
   children: ReactNode
 }
 
 /** Subpage chrome with GSAP header reveal; content scoped via data-reveal. */
-export function PageShell({ kicker, title, lead, children }: PageShellProps) {
+export function PageShell({
+  kicker,
+  title,
+  lead,
+  banner = true,
+  children,
+}: PageShellProps) {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const headerRef = useRef<HTMLElement | null>(null)
 
@@ -48,13 +55,22 @@ export function PageShell({ kicker, title, lead, children }: PageShellProps) {
         ref={headerRef}
         className="page-banner relative isolate overflow-hidden bg-night pb-10 pt-28 text-paper md:pb-14 md:pt-36"
       >
-        <img
-          src={asset('/media/west-lab.webp')}
-          className="campus-view"
-          fetchPriority="high"
-          aria-hidden
-          alt=""
-        />
+        {banner && (
+          <img
+            src={asset('/media/west-lab-1440.webp')}
+            srcSet={
+              asset('/media/west-lab-768.webp') +
+              ' 768w, ' +
+              asset('/media/west-lab-1440.webp') +
+              ' 1440w'
+            }
+            sizes="100vw"
+            className="campus-view"
+            decoding="async"
+            aria-hidden
+            alt=""
+          />
+        )}
         <div className="container-narrow relative px-5 md:px-8">
           <h1
             data-reveal-item
