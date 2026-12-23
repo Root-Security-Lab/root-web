@@ -107,10 +107,6 @@ export const site = {
     intro:
       '根技术与智能安全协会成立于 2024 年 9 月，是广东技术师范大学网络空间安全学院的学术科技类学生社团。',
     body: '我们在西校区的广东省教育行业信创适配中心调试国产设备、测试软件兼容性，也用大模型做课程资料检索。协会参与广东技术师范大学百度飞桨领航团的运营，承接过校内 AI 学习与实践活动。',
-    advisor: '阮剑亮（博士、讲师、硕士生导师，2024 年 9 月起）',
-    advisorUrl: 'https://scs.gpnu.edu.cn/info/1046/2024.htm',
-    advisorResearch:
-      '信息技术应用创新与网络安全关键核心技术、新一代信息技术学科交叉研究、职业技术教育研究',
     image: '/media/about-lecture.jpg',
     supportPlan: {
       title: '科研与竞赛支持',
@@ -537,14 +533,15 @@ export const site = {
     title: '组织架构',
     lead: '认识指导老师、各部门负责人和历届团队。',
     note: '报名时间以学校和协会当期招新通知为准。',
-    advisorTitle: '指导老师',
-    advisorName: '阮剑亮',
-    advisorPortrait: '/media/advisor-ruan.png',
-    advisorRole: '博士 · 讲师 · 硕士生导师（2024 年 9 月起）',
-    advisorResearch:
-      '研究方向包括人工智能算法应用、信息技术应用创新与网络安全。阮老师负责广东省教育行业信创适配中心教育工作组。',
-    advisorTags: ['信创与网络安全', '学科交叉研究', '产教融合育人'],
-    advisorUrl: 'https://scs.gpnu.edu.cn/info/1046/2024.htm',
+    advisor: {
+      label: '指导老师',
+      name: '阮剑亮',
+      portrait: '/media/advisor-ruan.png',
+      role: '博士 · 讲师 · 硕士生导师（2024 年 9 月起）',
+      research:
+        '阮老师的研究方向包括信息技术应用创新与网络安全关键核心技术、新一代信息技术学科交叉研究和职业技术教育研究。',
+      url: 'https://scs.gpnu.edu.cn/info/1046/2024.htm',
+    },
     currentTermLabel: '2026 届',
     rosterTitle: '历届骨干',
     rosterNote: '会长团与部门负责人',

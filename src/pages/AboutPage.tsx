@@ -53,10 +53,10 @@ export function AboutPage() {
                   alt=""
                   width={808}
                   height={1014}
-                  src={site.team.advisorPortrait}
+                  src={site.team.advisor.portrait}
                   className="w-10 rounded-sm"
                 />
-                指导老师　{site.team.advisorName}
+                {site.team.advisor.label}　{site.team.advisor.name}
               </Link>
             </div>
             <figure
