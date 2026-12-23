@@ -3,7 +3,9 @@ import { site } from '../../content/site'
 import { LazyImage } from '../ui/LazyImage'
 
 export function HomeResearch() {
-  const video = site.about.videos[0]
+  const video = site.about.videos.find(
+    (item) => item.id === site.home.featuredVideoId,
+  )
   return (
     <section
       className="bg-paper py-16 text-ink md:py-24"
@@ -20,25 +22,27 @@ export function HomeResearch() {
           <p className="mt-4 max-w-md text-base leading-7 text-steel">
             {site.home.projectsIntro}
           </p>
-          <Link
-            to="/about/#videos"
-            className="group relative mt-7 block overflow-hidden rounded-xl bg-night"
-          >
-            <LazyImage
-              className="aspect-video w-full object-cover opacity-75 transition duration-500 motion-safe:group-hover:scale-105"
-              src={video.poster}
-              alt=""
-            />
-            <span className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-linear-to-t from-night to-transparent px-5 pt-12 pb-5 text-sm font-semibold text-paper">
-              <span
-                className="grid size-10 place-items-center rounded-full bg-fluoro text-ink"
-                aria-hidden
-              >
-                ▶
+          {video && (
+            <Link
+              to="/about/#videos"
+              className="group relative mt-7 block overflow-hidden rounded-xl bg-night"
+            >
+              <LazyImage
+                className="aspect-video w-full object-cover opacity-75 transition duration-500 motion-safe:group-hover:scale-105"
+                src={video.poster}
+                alt=""
+              />
+              <span className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-linear-to-t from-night to-transparent px-5 pt-12 pb-5 text-sm font-semibold text-paper">
+                <span
+                  className="grid size-10 place-items-center rounded-full bg-fluoro text-ink"
+                  aria-hidden
+                >
+                  ▶
+                </span>
+                {video.tag}
               </span>
-              {video.tag}
-            </span>
-          </Link>
+            </Link>
+          )}
         </div>
         <div>
           <ol className="divide-y divide-mist/55 border-y border-mist/55">

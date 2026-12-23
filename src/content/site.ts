@@ -53,6 +53,7 @@ export const site = {
     secondaryCta: { label: '技术方向', href: '/tech/' },
   },
   home: {
+    featuredVideoId: 'association-intro',
     footerMark: {
       trigger: '协会徽标，连续按三次打开彩蛋',
       instruction:
