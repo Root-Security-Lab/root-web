@@ -87,7 +87,9 @@ export function Nav() {
                 onClick={
                   item.href === '/links/'
                     ? () => trackJoinCta('nav_links_desktop')
-                    : undefined
+                    : item.href === '/join/'
+                      ? () => trackJoinCta('nav_join_desktop')
+                      : undefined
                 }
                 key={item.href}
                 to={item.href}
@@ -159,6 +161,8 @@ export function Nav() {
                       onClick={() => {
                         if (item.href === '/links/')
                           trackJoinCta('nav_links_mobile')
+                        if (item.href === '/join/')
+                          trackJoinCta('nav_join_mobile')
                         setOpen(false)
                       }}
                     >
