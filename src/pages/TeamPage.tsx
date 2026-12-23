@@ -33,25 +33,25 @@ export function TeamPage() {
         <div className="space-y-12 md:space-y-16">
           <section aria-labelledby="advisor">
             <h2 id="advisor" className="directory-heading">
-              {team.advisorTitle}
+              {team.advisor.label}
               <small>ADVISOR</small>
             </h2>
             <div className="mt-5 flex items-start gap-5 border-y border-mist/50 py-6 md:items-center md:gap-9">
               <img
-                src={asset(team.advisorPortrait)}
+                src={asset(team.advisor.portrait)}
                 width={808}
                 height={1014}
-                alt={team.advisorName + '老师'}
+                alt={team.advisor.name + '老师'}
                 className="w-22 shrink-0 self-start rounded-sm md:w-32"
               />
               <div className="min-w-0">
-                <h3 className="text-2xl font-bold">{team.advisorName}</h3>
-                <p className="mt-2 text-sm text-steel">{team.advisorRole}</p>
+                <h3 className="text-2xl font-bold">{team.advisor.name}</h3>
+                <p className="mt-2 text-sm text-steel">{team.advisor.role}</p>
                 <p className="mt-3 text-sm leading-7 text-ink md:text-base">
-                  {team.advisorResearch}
+                  {team.advisor.research}
                 </p>
                 <a
-                  href={team.advisorUrl}
+                  href={team.advisor.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-3 inline-block text-sm font-semibold text-fluoro-deep hover:underline"

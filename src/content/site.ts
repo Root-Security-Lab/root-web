@@ -34,7 +34,7 @@ export const site = {
     {
       label: '组织架构',
       href: '/team/',
-      teaser: '会长团、研发部、竞赛部与宣传部',
+      teaser: '会长团、AIGC 部、竞赛部与宣传部',
       image: '/media/join-group.jpg',
       cta: '认识骨干',
     },
@@ -53,6 +53,7 @@ export const site = {
     secondaryCta: { label: '技术方向', href: '/tech/' },
   },
   home: {
+    featuredVideoId: 'association-intro',
     footerMark: {
       trigger: '协会徽标，连续按三次打开彩蛋',
       instruction:
@@ -106,10 +107,6 @@ export const site = {
     intro:
       '根技术与智能安全协会成立于 2024 年 9 月，是广东技术师范大学网络空间安全学院的学术科技类学生社团。',
     body: '我们在西校区的广东省教育行业信创适配中心调试国产设备、测试软件兼容性，也用大模型做课程资料检索。协会参与广东技术师范大学百度飞桨领航团的运营，承接过校内 AI 学习与实践活动。',
-    advisor: '阮剑亮（博士、讲师、硕士生导师，2024 年 9 月起）',
-    advisorUrl: 'https://scs.gpnu.edu.cn/info/1046/2024.htm',
-    advisorResearch:
-      '信息技术应用创新与网络安全关键核心技术、新一代信息技术学科交叉研究、职业技术教育研究',
     image: '/media/about-lecture.jpg',
     supportPlan: {
       title: '科研与竞赛支持',
@@ -172,7 +169,7 @@ export const site = {
         period: '2026.08',
         title: '完成换届与架构升级',
         detail:
-          '新一届会长团负责统筹，研发部、竞赛部和宣传部分别开展技术研发、赛事组织和科普传播。',
+          '新一届会长团负责统筹，AIGC 部、竞赛部和宣传部分别开展技术研发、赛事组织和科普传播。',
       },
       {
         period: '2026.10',
@@ -497,6 +494,12 @@ export const site = {
       },
       {
         id: 'paddle',
+        logo: {
+          src: '/brand/baidu-paddle.png',
+          alt: '百度飞桨',
+          width: 1175,
+          height: 627,
+        },
         letters: [
           { name: '陈昊', image: '/media/paddle-chen-hao.png' },
           { name: '钟佳威', image: '/media/paddle-zhong-jiawei.png' },
@@ -530,14 +533,15 @@ export const site = {
     title: '组织架构',
     lead: '认识指导老师、各部门负责人和历届团队。',
     note: '报名时间以学校和协会当期招新通知为准。',
-    advisorTitle: '指导老师',
-    advisorName: '阮剑亮',
-    advisorPortrait: '/media/advisor-ruan.png',
-    advisorRole: '博士 · 讲师 · 硕士生导师（2024 年 9 月起）',
-    advisorResearch:
-      '研究方向包括人工智能算法应用、信息技术应用创新与网络安全。阮老师负责广东省教育行业信创适配中心教育工作组。',
-    advisorTags: ['信创与网络安全', '学科交叉研究', '产教融合育人'],
-    advisorUrl: 'https://scs.gpnu.edu.cn/info/1046/2024.htm',
+    advisor: {
+      label: '指导老师',
+      name: '阮剑亮',
+      portrait: '/media/advisor-ruan.png',
+      role: '博士 · 讲师 · 硕士生导师（2024 年 9 月起）',
+      research:
+        '阮老师的研究方向包括信息技术应用创新与网络安全关键核心技术、新一代信息技术学科交叉研究和职业技术教育研究。',
+      url: 'https://scs.gpnu.edu.cn/info/1046/2024.htm',
+    },
     currentTermLabel: '2026 届',
     rosterTitle: '历届骨干',
     rosterNote: '会长团与部门负责人',
@@ -577,7 +581,7 @@ export const site = {
       },
     ],
     departmentsTitle: '部门职能',
-    departmentsLead: '会长团统筹日常工作，研发部、竞赛部和宣传部各有分工。',
+    departmentsLead: '会长团统筹日常工作，AIGC 部、竞赛部和宣传部各有分工。',
     departments: [
       {
         name: '会长团',
@@ -587,7 +591,7 @@ export const site = {
         focus: ['年度规划与目标管理', '产教融合与对外交流', '专项支持计划统筹'],
       },
       {
-        name: '研发部',
+        name: 'AIGC 部',
         tag: '研发与工程',
         summary:
           '围绕国产根技术（openEuler / 银河麒麟 / 鸿蒙）、大模型智能体工作流与 RAG 开展项目研发与技术沉淀。',

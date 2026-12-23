@@ -6,7 +6,11 @@ export function About() {
   const { ref, visible } = useInViewOnce<HTMLElement>()
 
   return (
-    <section id="about" ref={ref} className="bg-paper text-ink section-pad pt-8 md:pt-10">
+    <section
+      id="about"
+      ref={ref}
+      className="bg-paper text-ink section-pad pt-8 md:pt-10"
+    >
       <div
         className={`container-narrow grid items-center gap-10 md:grid-cols-2 ${
           visible ? 'reveal-ready m-stagger' : 'reveal-pending'
@@ -23,9 +27,9 @@ export function About() {
             {site.about.body}
           </p>
           <p className="mt-6 text-sm text-ink">
-            <span className="text-steel">指导老师</span>
+            <span className="text-steel">{site.team.advisor.label}</span>
             <span className="mx-2 text-mist">·</span>
-            {site.about.advisor}
+            {site.team.advisor.name} · {site.team.advisor.role}
           </p>
         </div>
         <figure className="media-frame img-zoom hover-lift overflow-hidden rounded-xl bg-paper-deep">
