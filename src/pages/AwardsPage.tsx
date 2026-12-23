@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { asset } from '../lib/asset'
+import {
+  ImageViewerDialog,
+  type ImageViewer,
+} from '../components/ui/ImageViewerDialog'
 import { Seo } from '../components/seo/Seo'
 import { AwardImage } from '../components/ui/AwardImage'
 import { pageMeta } from '../config/siteMeta'
@@ -29,12 +32,6 @@ function AwardOrdinal({ index }: { index: number }) {
   )
 }
 
-type ViewerItem = {
-  title: string
-  image: string
-  visual?: string
-}
-
 const years = [
   ...new Set(
     site.awards.items.flatMap((item) => (item.year ? [item.year] : [])),
@@ -43,11 +40,54 @@ const years = [
 const LEVEL_FILTERS = ['全部', '国际级', '国家级', '省级'] as const
 type LevelFilter = (typeof LEVEL_FILTERS)[number]
 
+function GalleryItem({
+  item,
+  heading: Heading,
+  metadata,
+  onOpen,
+}: {
+  item: { id: string; title: string; image: string }
+  heading: 'h2' | 'h3'
+  metadata: React.ReactNode
+  onOpen: () => void
+}) {
+  return (
+    <li
+      id={item.id}
+
+      className="scroll-mt-24"
+      data-reveal-item
+    >
+      <button
+        type="button"
+        aria-label={item.title}
+        className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-paper-deep"
+        onClick={onOpen}
+        aria-haspopup="dialog"
+      >
+        <AwardImage src={item.image} />
+        <span
+          aria-hidden
+          className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-full bg-night/80 text-xl text-paper motion-safe:transition-transform group-hover:scale-110"
+        >
+          ⤢
+        </span>
+      </button>
+      <div className="pt-5">
+        <p className="text-xs font-semibold tracking-wider text-forest">
+          {metadata}
+        </p>
+        <Heading className="mt-2 text-base font-medium leading-snug text-ink">
+          {item.title}
+        </Heading>
+      </div>
+    </li>
+  )
+}
+
 export function AwardsPage() {
   const [filter, setFilter] = useState<LevelFilter>('全部')
-  const [viewerItems, setViewerItems] = useState<readonly ViewerItem[]>([])
-  const [selected, setSelected] = useState(0)
-  const dialog = useRef<HTMLDialogElement>(null)
+  const viewer = useRef<ImageViewer>(null)
   const items = site.awards.items
   const [year, setYear] = useState('')
   const filteredItems = items.filter(
@@ -56,18 +96,13 @@ export function AwardsPage() {
       (!year || String(item.year) === year),
   )
   const researchProjects = site.awards.researchProjects
-  const move = (step: number) =>
-    setSelected((i) => (i + step + viewerItems.length) % viewerItems.length)
   const listRef = useRef<HTMLUListElement | null>(null)
   const researchRef = useRef<HTMLElement | null>(null)
   useScrollReveal(listRef, { stagger: 0.05 })
   useScrollReveal(researchRef, { y: 20, stagger: 0.07 })
 
-  const openViewer = (list: readonly ViewerItem[], index: number) => {
-    setViewerItems(list)
-    setSelected(index)
-    dialog.current?.showModal()
-  }
+  const openViewer: ImageViewer['open'] = (list, index) =>
+    viewer.current?.open(list, index)
 
   return (
     <>
@@ -150,42 +185,24 @@ export function AwardsPage() {
         </p>
         <ul ref={listRef} className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map((item, index) => (
-            <li
-              id={item.id}
+            <GalleryItem
               key={item.id}
-              className="scroll-mt-24"
-              data-reveal-item
-            >
-              <button
-                type="button"
-                aria-label={item.title}
-                className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-paper-deep"
-                onClick={() => {
-                  const awardId = asAwardId(item.id)
-                  if (awardId) trackAwardDetail(awardId, 'awards_page')
-                  openViewer(filteredItems, index)
-                }}
-              >
-                <AwardImage src={item.image} />
-                <span
-                  aria-hidden
-                  className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-full bg-night/80 text-xl text-paper motion-safe:transition-transform group-hover:scale-110"
-                >
-                  ⤢
-                </span>
-              </button>
-              <div className="pt-5">
-                <p className="text-xs font-semibold tracking-wider text-forest">
+              item={item}
+              heading="h2"
+              onOpen={() => {
+                const awardId = asAwardId(item.id)
+                if (awardId) trackAwardDetail(awardId, 'awards_page')
+                openViewer(filteredItems, index)
+              }}
+              metadata={
+                <>
                   <AwardOrdinal index={index + 1} />
                   {item.year && ' · ' + item.year + ' 年'}
                   {item.level && ' · ' + item.level}
                   {'visual' in item && ' · ' + item.visual}
-                </p>
-                <h2 className="mt-2 text-base font-medium leading-snug text-ink">
-                  {item.title}
-                </h2>
-              </div>
-            </li>
+                </>
+              }
+            />
           ))}
         </ul>
 
@@ -214,91 +231,27 @@ export function AwardsPage() {
 
           <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {researchProjects.map((project, index) => (
-              <li
-                id={project.id}
+              <GalleryItem
                 key={project.id}
-                className="scroll-mt-24"
-                data-reveal-item
-              >
-                <button
-                  type="button"
-                  aria-label={project.title}
-                  className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-paper-deep"
-                  onClick={() => openViewer(researchProjects, index)}
-                >
-                  <AwardImage src={project.image} />
-                  <span
-                    aria-hidden
-                    className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-full bg-night/80 text-xl text-paper motion-safe:transition-transform group-hover:scale-110"
-                  >
-                    ⤢
-                  </span>
-                </button>
-                <div className="pt-5">
-                  <p className="text-xs font-semibold tracking-wider text-forest">
+                item={project}
+                heading="h3"
+                onOpen={() => openViewer(researchProjects, index)}
+                metadata={
+                  <>
                     {project.level} · {project.grade}
-                  </p>
-                  <h3 className="mt-2 text-base font-medium leading-snug text-ink">
-                    {project.title}
-                  </h3>
-                </div>
-              </li>
+                  </>
+                }
+              />
             ))}
           </ul>
         </section>
 
-        <dialog
-          ref={dialog}
-          className="award-viewer fixed inset-0 m-auto max-h-[95dvh] w-[94vw] max-w-5xl bg-transparent p-2 text-paper"
-          aria-label={site.awards.title}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowLeft') move(-1)
-            if (e.key === 'ArrowRight') move(1)
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) dialog.current?.close()
-          }}
-        >
-          <button
-            type="button"
-            aria-label="关闭"
-            className="mb-2 ml-auto block size-11 cursor-pointer text-3xl"
-            onClick={() => dialog.current?.close()}
-          >
-            ×
-          </button>
-          {viewerItems[selected] && (
-            <img
-              className="mx-auto h-[65dvh] w-full object-contain"
-              src={asset(viewerItems[selected].image)}
-              alt={viewerItems[selected].title}
-              loading="lazy"
-            />
-          )}
-          <div className="mt-4 flex items-center justify-center gap-4">
-            <button
-              type="button"
-              aria-label="上一项荣誉"
-              className="coverflow-step shrink-0"
-              onClick={() => move(-1)}
-            >
-              ←
-            </button>
-            <p className="text-center text-sm md:text-base" aria-live="polite">
-              {viewerItems[selected]?.title}
-              {viewerItems[selected]?.visual &&
-                ' · ' + viewerItems[selected].visual}
-            </p>
-            <button
-              type="button"
-              aria-label="下一项荣誉"
-              className="coverflow-step shrink-0"
-              onClick={() => move(1)}
-            >
-              →
-            </button>
-          </div>
-        </dialog>
+        <ImageViewerDialog
+          ref={viewer}
+          label={site.awards.title}
+          previous="上一项荣誉"
+          next="下一项荣誉"
+        />
       </PageShell>
     </>
   )

@@ -1,6 +1,9 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { asset } from '../lib/asset'
+import {
+  ImageViewerDialog,
+  type ImageViewer,
+} from '../components/ui/ImageViewerDialog'
 import { Seo } from '../components/seo/Seo'
 import { IconOutreach } from '../components/icons/BrandWallIcons'
 import { LazyImage } from '../components/ui/LazyImage'
@@ -17,11 +20,12 @@ const formatDate = new Intl.DateTimeFormat('zh-CN', {
 type Letter = { name: string; image: string }
 
 function AppointmentLetters({ letters }: { letters: readonly Letter[] }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const [index, setIndex] = useState(0)
-  const current = letters[index]
-  const move = (by: number) =>
-    setIndex((i) => (i + by + letters.length) % letters.length)
+  const viewer = useRef<ImageViewer>(null)
+  const items = letters.map(({ image, name }) => ({
+    image,
+    title: name + ' · 领航团团长',
+    alt: name + '的飞桨领航团聘书',
+  }))
   return (
     <>
       <div className="grid grid-cols-3 gap-3 md:gap-4">
@@ -32,10 +36,7 @@ function AppointmentLetters({ letters }: { letters: readonly Letter[] }) {
             aria-label={'查看' + letter.name + '的飞桨领航团聘书'}
             aria-haspopup="dialog"
             className="group flex cursor-zoom-in flex-col items-center justify-end gap-3"
-            onClick={() => {
-              setIndex(i)
-              dialog.current?.showModal()
-            }}
+            onClick={() => viewer.current?.open(items, i)}
           >
             <LazyImage
               src={letter.image}
@@ -48,51 +49,13 @@ function AppointmentLetters({ letters }: { letters: readonly Letter[] }) {
           </button>
         ))}
       </div>
-      <dialog
-        ref={dialog}
-        className="award-viewer fixed inset-0 m-auto max-h-[96dvh] w-[96vw] max-w-xl bg-transparent p-2 text-paper"
-        aria-label="飞桨领航团聘书"
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowLeft') move(-1)
-          if (e.key === 'ArrowRight') move(1)
-        }}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) dialog.current?.close()
-        }}
-      >
-        <button
-          type="button"
-          className="ml-auto block size-11 cursor-pointer text-3xl"
-          aria-label="关闭"
-          onClick={() => dialog.current?.close()}
-        >
-          ×
-        </button>
-        <img
-          src={asset(current.image)}
-          alt={current.name + '的飞桨领航团聘书'}
-          className="mx-auto max-h-[70dvh] w-auto object-contain"
-        />
-        <div className="mt-3 flex items-center justify-center gap-4">
-          <button
-            type="button"
-            aria-label="上一份聘书"
-            className="coverflow-step shrink-0"
-            onClick={() => move(-1)}
-          >
-            ←
-          </button>
-          <span aria-live="polite">{current.name} · 领航团团长</span>
-          <button
-            type="button"
-            aria-label="下一份聘书"
-            className="coverflow-step shrink-0"
-            onClick={() => move(1)}
-          >
-            →
-          </button>
-        </div>
-      </dialog>
+      <ImageViewerDialog
+        ref={viewer}
+        label="飞桨领航团聘书"
+        previous="上一份聘书"
+        next="下一份聘书"
+        portrait
+      />
     </>
   )
 }
