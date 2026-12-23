@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { asset } from '../lib/asset'
+import {
+  ImageViewerDialog,
+  type ImageViewer,
+} from '../components/ui/ImageViewerDialog'
 import { Seo } from '../components/seo/Seo'
 import { AwardImage } from '../components/ui/AwardImage'
 import { pageMeta } from '../config/siteMeta'
@@ -29,12 +32,6 @@ function AwardOrdinal({ index }: { index: number }) {
   )
 }
 
-type ViewerItem = {
-  title: string
-  image: string
-  visual?: string
-}
-
 const years = [
   ...new Set(
     site.awards.items.flatMap((item) => (item.year ? [item.year] : [])),
@@ -45,9 +42,7 @@ type LevelFilter = (typeof LEVEL_FILTERS)[number]
 
 export function AwardsPage() {
   const [filter, setFilter] = useState<LevelFilter>('全部')
-  const [viewerItems, setViewerItems] = useState<readonly ViewerItem[]>([])
-  const [selected, setSelected] = useState(0)
-  const dialog = useRef<HTMLDialogElement>(null)
+  const viewer = useRef<ImageViewer>(null)
   const items = site.awards.items
   const [year, setYear] = useState('')
   const filteredItems = items.filter(
@@ -56,18 +51,13 @@ export function AwardsPage() {
       (!year || String(item.year) === year),
   )
   const researchProjects = site.awards.researchProjects
-  const move = (step: number) =>
-    setSelected((i) => (i + step + viewerItems.length) % viewerItems.length)
   const listRef = useRef<HTMLUListElement | null>(null)
   const researchRef = useRef<HTMLElement | null>(null)
   useScrollReveal(listRef, { stagger: 0.05 })
   useScrollReveal(researchRef, { y: 20, stagger: 0.07 })
 
-  const openViewer = (list: readonly ViewerItem[], index: number) => {
-    setViewerItems(list)
-    setSelected(index)
-    dialog.current?.showModal()
-  }
+  const openViewer: ImageViewer['open'] = (list, index) =>
+    viewer.current?.open(list, index)
 
   return (
     <>
@@ -247,58 +237,12 @@ export function AwardsPage() {
           </ul>
         </section>
 
-        <dialog
-          ref={dialog}
-          className="award-viewer fixed inset-0 m-auto max-h-[95dvh] w-[94vw] max-w-5xl bg-transparent p-2 text-paper"
-          aria-label={site.awards.title}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowLeft') move(-1)
-            if (e.key === 'ArrowRight') move(1)
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) dialog.current?.close()
-          }}
-        >
-          <button
-            type="button"
-            aria-label="关闭"
-            className="mb-2 ml-auto block size-11 cursor-pointer text-3xl"
-            onClick={() => dialog.current?.close()}
-          >
-            ×
-          </button>
-          {viewerItems[selected] && (
-            <img
-              className="mx-auto h-[65dvh] w-full object-contain"
-              src={asset(viewerItems[selected].image)}
-              alt={viewerItems[selected].title}
-              loading="lazy"
-            />
-          )}
-          <div className="mt-4 flex items-center justify-center gap-4">
-            <button
-              type="button"
-              aria-label="上一项荣誉"
-              className="coverflow-step shrink-0"
-              onClick={() => move(-1)}
-            >
-              ←
-            </button>
-            <p className="text-center text-sm md:text-base" aria-live="polite">
-              {viewerItems[selected]?.title}
-              {viewerItems[selected]?.visual &&
-                ' · ' + viewerItems[selected].visual}
-            </p>
-            <button
-              type="button"
-              aria-label="下一项荣誉"
-              className="coverflow-step shrink-0"
-              onClick={() => move(1)}
-            >
-              →
-            </button>
-          </div>
-        </dialog>
+        <ImageViewerDialog
+          ref={viewer}
+          label={site.awards.title}
+          previous="上一项荣誉"
+          next="下一项荣誉"
+        />
       </PageShell>
     </>
   )
