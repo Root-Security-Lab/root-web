@@ -83,7 +83,7 @@ export const site = {
         kicker: '03 · 实践',
         title: '广东技术师范大学百度飞桨领航团',
         body: '协会成员参与飞桨开发者团队的日常运营，和指导老师一起组织校内 AI 学习与实践活动。',
-        image: '/media/west-lab.webp',
+        image: '/media/west-lab-768.webp',
         to: '/activities/#paddle',
         cta: '了解飞桨活动',
       },

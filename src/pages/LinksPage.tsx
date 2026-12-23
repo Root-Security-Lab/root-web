@@ -25,6 +25,7 @@ export function LinksPage() {
         path={pageMeta.links.path}
       />
       <PageShell
+        banner={false}
         kicker="LINKS"
         title={site.links.title}
         lead={site.links.headline}
