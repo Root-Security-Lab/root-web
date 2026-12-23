@@ -17,7 +17,7 @@ const entry = (await readdir(serverDir)).find((file) =>
   /^prerender\.(?:m?js)$/.test(file),
 )
 if (!entry) throw new Error('缺少预渲染入口')
-const { renderRoute, paths, base, SITE_URL } = await import(
+const { renderRoute, paths, SITE_URL } = await import(
   pathToFileURL(resolve(serverDir, entry)).href
 )
 
@@ -70,17 +70,6 @@ await writeFile(
   html(
     '<title>页面未找到</title><meta name="robots" content="noindex">',
     renderRoute('/', true),
-  ),
-)
-await mkdir('dist/join', { recursive: true })
-const links = escape(base + 'links/')
-await writeFile(
-  'dist/join/index.html',
-  html(
-    '<title>友情链接</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=' +
-      links +
-      '">',
-    '<main><a href="' + links + '">进入友情链接</a></main>',
   ),
 )
 await writeFile(

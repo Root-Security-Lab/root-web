@@ -1,14 +1,11 @@
-import { useWebGL } from '../../hooks/useWebGL'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { TreeStage } from '../three/TreeStage'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../../content/site'
 import { trackJoinCta } from '../../lib/analytics'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { IconAgent, IconChip, IconShield } from '../icons/BrandIcons'
 
-const RootTree = lazy(() =>
-  import('../three/RootTree').then(({ RootTree }) => ({ default: RootTree })),
-)
 const icons = [IconChip, IconAgent, IconShield]
 
 export function Hero() {
@@ -16,7 +13,6 @@ export function Hero() {
   const reduced = usePrefersReducedMotion()
   const stage = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(true)
-  const supported = useWebGL()
 
   useEffect(() => {
     const element = stage.current
@@ -34,16 +30,16 @@ export function Hero() {
   return (
     <section id="hero" className="root-hero bg-night text-paper">
       <div className="hero-intro motion-stagger">
-        <p className="text-sm tracking-wider text-mist">{site.school}</p>
+        <p className="text-sm tracking-wider text-paper">{site.school}</p>
         <h1 className="font-display">
           <span>{brand.slice(0, 4)}</span>
           <span>{brand.slice(4)}</span>
         </h1>
-        <p className="hero-summary text-mist">{headline}</p>
+        <p className="hero-summary text-paper">{headline}</p>
         <div className="hero-actions">
           <Link
             to={primaryCta.href}
-            className="btn-press bg-paper text-ink hover:bg-fluoro"
+            className="btn-press text-paper hover:text-fluoro"
             onClick={() => trackJoinCta('hero_primary_about')}
           >
             {primaryCta.label}
@@ -51,31 +47,18 @@ export function Hero() {
           </Link>
           <Link
             to={secondaryCta.href + '#' + direction.id}
-            className="btn-press text-mist hover:text-fluoro"
+            className="btn-press text-paper hover:text-fluoro"
           >
             {secondaryCta.label}
-            <span aria-hidden>↗</span>
+            <span aria-hidden>→</span>
           </Link>
         </div>
       </div>
       <div className="hero-demo">
         <div className="hero-viewport" ref={stage}>
-          {supported ? (
-            <div className="tree-stage" aria-hidden>
-              <Suspense fallback={null}>
-                <RootTree mode={selected} running={visible && !reduced} />
-              </Suspense>
-            </div>
-          ) : (
-            <div className="hero-scene-fallback" aria-hidden>
-              {icons.map(
-                (Icon, index) =>
-                  index === selected && (
-                    <Icon key={index} className="size-16" />
-                  ),
-              )}
-            </div>
-          )}
+          <div className="tree-stage" aria-hidden>
+            <TreeStage mode={selected} running={visible && !reduced} />
+          </div>
         </div>
         <div className="hero-toolbar">
           <div
@@ -95,6 +78,7 @@ export function Hero() {
                   onClick={() => setSelected(index)}
                 >
                   <Icon className="size-[18px] shrink-0" />
+                  <span>{item.title}</span>
                 </button>
               )
             })}

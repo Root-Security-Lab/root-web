@@ -1,52 +1,178 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import { asset } from '../lib/asset'
+import { useCountUp } from '../hooks/useCountUp'
+import { useScrollReveal } from '../hooks/useScrollReveal'
+import { Link } from 'react-router-dom'
 import { Seo } from '../components/seo/Seo'
 import { pageMeta } from '../config/siteMeta'
 import { site } from '../content/site'
-import { useCountUp } from '../hooks/useCountUp'
-import { useScrollReveal } from '../hooks/useScrollReveal'
 import { PageShell } from './PageShell'
 
-function MemberCount() {
-  const ref = useRef<HTMLSpanElement | null>(null)
-  useCountUp(ref, { to: 19, duration: 1.2, suffix: '' })
-  return (
-    <span ref={ref} className="font-display text-fluoro-deep tabular-nums">
-      19
-    </span>
-  )
-}
+const team = site.team
+const terms = [
+  {
+    term: team.currentTermLabel,
+    badge: '现任',
+    members: team.members,
+    summary: team.rosterNote,
+  },
+  ...team.history,
+]
 
 export function TeamPage() {
-  const listRef = useRef<HTMLUListElement | null>(null)
-
-  useScrollReveal(listRef, { y: 20, duration: 0.45, stagger: 0.07 })
-
+  const [selected, setSelected] = useState(0)
+  const term = terms[selected]
+  const listRef = useRef<HTMLUListElement>(null)
+  const countRef = useRef<HTMLSpanElement>(null)
+  useCountUp(countRef, { to: term.members.length })
+  useScrollReveal(listRef, { self: true, y: 0, duration: 0.25 })
   return (
     <>
-      <Seo
-        title={pageMeta.team.title}
-        description={pageMeta.team.description}
-        path={pageMeta.team.path}
-      />
-      <PageShell kicker="TEAM" title={site.team.title} lead={site.team.lead}>
-        <ul ref={listRef} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {site.team.members.map((member) => (
-            <li
-              key={`${member.role}-${member.name}`}
-              data-reveal-item
-              className="card-lift hover-lift rounded-xl border border-mist bg-paper p-5"
+      <Seo {...pageMeta.team} />
+      <PageShell kicker="TEAM MEMBERS" title={team.title} lead={team.lead}>
+        <div className="space-y-12 md:space-y-16">
+          <section aria-labelledby="advisor">
+            <h2 id="advisor" className="directory-heading">
+              {team.advisorTitle}
+              <small>ADVISOR</small>
+            </h2>
+            <div className="mt-5 flex items-start gap-5 border-y border-mist/50 py-6 md:items-center md:gap-9">
+              <img
+                src={asset(team.advisorPortrait)}
+                width={808}
+                height={1014}
+                alt={team.advisorName + '老师'}
+                className="w-22 shrink-0 self-start rounded-sm md:w-32"
+              />
+              <div className="min-w-0">
+                <h3 className="text-2xl font-bold">{team.advisorName}</h3>
+                <p className="mt-2 text-sm text-steel">{team.advisorRole}</p>
+                <p className="mt-3 text-sm leading-7 text-ink md:text-base">
+                  {team.advisorResearch}
+                </p>
+                <a
+                  href={team.advisorUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-block text-sm font-semibold text-fluoro-deep hover:underline"
+                >
+                  学院教师主页 ↗
+                </a>
+              </div>
+            </div>
+          </section>
+          <section aria-labelledby="roster">
+            <div className="flex flex-wrap items-center justify-between gap-5">
+              <h2 id="roster" className="directory-heading">
+                {team.rosterTitle}
+                <small>MEMBERS</small>
+              </h2>
+              <div
+                role="group"
+                aria-label="按届次查看成员"
+                className="flex w-full rounded-lg bg-paper-deep p-1 sm:w-auto"
+              >
+                {terms.map((item, i) => (
+                  <button
+                    type="button"
+                    key={item.term}
+                    aria-pressed={selected === i}
+                    aria-controls="roster-list"
+                    className="min-h-11 flex-1 cursor-pointer rounded-md px-3 text-sm font-bold whitespace-nowrap text-steel hover:text-ink aria-pressed:bg-night aria-pressed:text-fluoro sm:px-6"
+                    onClick={() => setSelected(i)}
+                  >
+                    {item.term}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div
+              id="roster-list"
+              aria-live="polite"
+              aria-atomic="true"
+              className="mt-5 overflow-hidden rounded-xl border border-mist/55"
             >
-              <p className="text-xs tracking-wider text-steel">{member.dept}</p>
-              <p className="font-display mt-2 text-xl font-semibold">
-                {member.name}
-              </p>
-              <p className="mt-1 text-sm text-forest">{member.role}</p>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-10 text-sm text-steel">
-          在册约 <MemberCount /> 人；2026 届招新进行中。
-        </p>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-paper-deep/60 px-5 py-4 text-sm sm:px-7">
+                <h3 className="font-bold text-ink">
+                  {term.term} · {term.badge} ·{' '}
+                  <span ref={countRef}>{term.members.length}</span> 人
+                </h3>
+                <p className="text-steel">{term.summary}</p>
+              </div>
+              <ul
+                ref={listRef}
+                className="grid divide-y divide-mist/40 sm:grid-cols-2 sm:divide-y-0 lg:flex"
+              >
+                {term.members.map((member, i) => (
+                  <li
+                    className="relative flex flex-1 items-center hover:bg-paper-deep/60 gap-4 px-5 py-5 sm:border-mist/40 sm:odd:border-r lg:flex-col lg:items-start lg:gap-0 lg:border-r lg:px-6 lg:py-7 lg:last:border-0"
+                    key={member.name}
+                  >
+                    <span
+                      aria-hidden
+                      className="font-mono text-xs text-fluoro-deep"
+                    >
+                      0{i + 1}
+                    </span>
+                    <h4 className="text-xl font-bold tracking-wider lg:mt-4 lg:text-2xl">
+                      {member.name}
+                    </h4>
+                    <p className="ml-auto text-sm text-steel lg:ml-0 lg:mt-2">
+                      {member.dept === '会长团' ? '' : member.dept + ' · '}
+                      {member.role}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+          <section aria-labelledby="departments">
+            <h2 id="departments" className="directory-heading">
+              {team.departmentsTitle}
+              <small>DEPARTMENTS</small>
+            </h2>
+            <p className="mt-3 text-steel">{team.departmentsLead}</p>
+            <div className="mt-6 divide-y divide-mist/45 border-y border-mist/50">
+              {team.departments.map((dept, i) => (
+                <details className="group" key={dept.name} open={i === 0}>
+                  <summary className="flex min-h-18 cursor-pointer list-none items-center gap-5 py-4 hover:text-fluoro-deep [&::-webkit-details-marker]:hidden">
+                    <span className="font-mono text-xs text-fluoro-deep">
+                      0{i + 1}
+                    </span>
+                    <h3 className="text-xl font-bold md:w-36">{dept.name}</h3>
+                    <span className="text-sm text-steel">{dept.tag}</span>
+                    <span
+                      aria-hidden
+                      className="ml-auto text-2xl text-fluoro-deep group-open:rotate-45"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <div className="max-w-4xl pb-6 pl-9 text-sm leading-7 text-steel">
+                    <p>{dept.summary}</p>
+                    <ul className="mt-4 flex flex-wrap gap-2">
+                      {dept.focus.map((item) => (
+                        <li
+                          className="rounded bg-fluoro-wash px-3 py-1 text-xs text-fluoro-deep"
+                          key={item}
+                        >
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </details>
+              ))}
+            </div>
+            <div className="mt-8 flex flex-wrap items-center gap-6 text-sm font-semibold text-fluoro-deep">
+              <Link to="/join/">加入我们 →</Link>
+              <Link to={team.charterCallout.href}>
+                {team.charterCallout.cta} →
+              </Link>
+              <Link to="/about/#support-plan">项目与竞赛经费 →</Link>
+            </div>
+          </section>
+        </div>
       </PageShell>
     </>
   )

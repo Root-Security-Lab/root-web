@@ -43,7 +43,7 @@
 .hero-actions {
   display: flex;
   justify-content: center;
-  gap: 12px;
+  gap: 34px;
   margin-top: 24px;
 }
 .hero-actions a {
@@ -51,8 +51,8 @@
   align-items: center;
   gap: 12px;
   min-height: 44px;
-  padding-inline: 16px;
-  border-radius: 8px;
+  padding-inline: 0;
+  border-bottom: 1px solid currentColor;
   font-size: 14px;
   font-weight: 600;
 }
@@ -80,12 +80,17 @@
   inset: 0 0 64px;
   touch-action: pan-y;
 }
-.hero-scene-fallback {
+.tree-still {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--fluoro);
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tree-stage:has(canvas[data-rendered]) .tree-still,
+.tech-canopy:has(canvas[data-rendered]) .tree-still {
+  display: none;
 }
 .hero-toolbar {
   position: relative;
@@ -104,7 +109,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
+  padding: 0 12px;
+  gap: 8px;
   height: 44px;
   border-radius: 8px;
   color: var(--mist);
@@ -135,5 +141,23 @@
   }
   .hero-toolbar {
     padding: 4px;
+  }
+}
+
+@media (max-width: 640px) {
+  .scene-picker button {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  .scene-picker button svg {
+    display: none;
+  }
+  .root-hero .tree-still {
+    object-fit: cover;
+  }
+}
+@media (max-width: 355px) {
+  .scene-picker {
+    gap: 2px;
   }
 }

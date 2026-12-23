@@ -60,8 +60,21 @@ export const pageMeta = {
   },
   team: {
     title: '组织架构',
-    description: '会长团、AIGC 部与宣传部骨干成员与部门介绍。',
+    description:
+      '指导老师、历届骨干与会长团、研发部、竞赛部、宣传部的职责分工。',
     path: '/team',
+  },
+  charter: {
+    title: '协会章程',
+    description:
+      '了解根技术与智能安全协会在西校区的国产系统适配、智能体项目和百度飞桨活动，查阅会员权利与协会章程摘要。',
+    path: '/charter',
+  },
+  join: {
+    title: '加入我们',
+    description:
+      '了解如何加入根技术与智能安全协会：面向对象、三条技术方向入门建议、招新流程与常见咨询。',
+    path: '/join',
   },
   links: {
     title: '友情链接',

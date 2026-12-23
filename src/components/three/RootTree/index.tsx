@@ -57,7 +57,16 @@ function Tree({ running, mode = 0 }: SceneProps) {
           depthWrite={false}
         />
       </lineSegments>
-      <points>
+      <points
+        onAfterRender={(renderer) => {
+          const canvas = renderer.domElement
+          if (
+            !canvas.hasAttribute('data-rendered') &&
+            !renderer.getContext().isContextLost()
+          )
+            canvas.setAttribute('data-rendered', '')
+        }}
+      >
         <bufferGeometry>
           <bufferAttribute
             attach="attributes-position"
@@ -85,6 +94,12 @@ function Tree({ running, mode = 0 }: SceneProps) {
 export function RootTree({ running, mode }: SceneProps) {
   return (
     <Canvas
+      onCreated={({ gl }) => {
+        const canvas = gl.domElement
+        canvas.addEventListener('webglcontextlost', () =>
+          canvas.removeAttribute('data-rendered'),
+        )
+      }}
       style={{ cursor: running ? 'grab' : 'auto' }}
       camera={{ position: [0, 0, 10], fov: 37 }}
       dpr={[1, 1.75]}

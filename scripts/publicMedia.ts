@@ -7,12 +7,15 @@ import type { Plugin } from 'vite'
 // Opaque redactions in source pixels. Reject a replacement until its layout is reviewed.
 const certificates = [
   {
+    // Approved unmasked PDF page 2, including the verification QR code and serial.
     file: 'award-challenge-cup.jpg',
-    hash: '4e253255188dcf8da55378c70f1431235bdfce208bc9bad6edd61b3623ac25f3',
-    regions: [
-      [985, 788, 82, 86],
-      [1126, 833, 364, 41],
-    ],
+    hash: '55982b39f6ffc94f990ab9e6885d8131458a5c67ab79d03be138fc0c70df9dd2',
+    regions: [],
+  },
+  {
+    file: 'award-huashubei-2025.jpg',
+    hash: '97d4954a6bde135e7fac97c70e74629710b27d931422a5d0aece54d6e1ad8858',
+    regions: [],
   },
   {
     file: 'award-smartcar.jpg',
@@ -25,6 +28,7 @@ async function redact(directory: string, spec: (typeof certificates)[number]) {
   const input = await readFile(join(directory, spec.file))
   if (createHash('sha256').update(input).digest('hex') !== spec.hash)
     throw new Error('请重新核对证书编号和二维码位置 ' + spec.file)
+  if (!spec.regions.length) return input
   return sharp(input)
     .composite(
       spec.regions.map(([left, top, width, height]) => ({

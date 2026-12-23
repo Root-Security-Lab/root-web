@@ -1,9 +1,11 @@
-import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes } from 'react-router-dom'
 import { SiteLayout } from './layouts/SiteLayout'
 import { AboutPage } from './pages/AboutPage'
 import { ActivitiesPage } from './pages/ActivitiesPage'
 import { AwardsPage } from './pages/AwardsPage'
+import { CharterPage } from './pages/CharterPage'
 import { HomePage } from './pages/HomePage'
+import { JoinPage } from './pages/JoinPage'
 import { LinksPage } from './pages/LinksPage'
 import { TeamPage } from './pages/TeamPage'
 import { TechPage } from './pages/TechPage'
@@ -29,8 +31,9 @@ export default function App() {
         <Route path="awards" element={<AwardsPage />} />
         <Route path="activities" element={<ActivitiesPage />} />
         <Route path="team" element={<TeamPage />} />
+        <Route path="charter" element={<CharterPage />} />
+        <Route path="join" element={<JoinPage />} />
         <Route path="links" element={<LinksPage />} />
-        <Route path="join" element={<Navigate to="/links/" replace />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
