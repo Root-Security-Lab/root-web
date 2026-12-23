@@ -34,7 +34,7 @@ export const site = {
     {
       label: '组织架构',
       href: '/team/',
-      teaser: '会长团、研发部、竞赛部与宣传部',
+      teaser: '会长团、AIGC 部、竞赛部与宣传部',
       image: '/media/join-group.jpg',
       cta: '认识骨干',
     },
@@ -173,7 +173,7 @@ export const site = {
         period: '2026.08',
         title: '完成换届与架构升级',
         detail:
-          '新一届会长团负责统筹，研发部、竞赛部和宣传部分别开展技术研发、赛事组织和科普传播。',
+          '新一届会长团负责统筹，AIGC 部、竞赛部和宣传部分别开展技术研发、赛事组织和科普传播。',
       },
       {
         period: '2026.10',
@@ -584,7 +584,7 @@ export const site = {
       },
     ],
     departmentsTitle: '部门职能',
-    departmentsLead: '会长团统筹日常工作，研发部、竞赛部和宣传部各有分工。',
+    departmentsLead: '会长团统筹日常工作，AIGC 部、竞赛部和宣传部各有分工。',
     departments: [
       {
         name: '会长团',
@@ -594,7 +594,7 @@ export const site = {
         focus: ['年度规划与目标管理', '产教融合与对外交流', '专项支持计划统筹'],
       },
       {
-        name: '研发部',
+        name: 'AIGC 部',
         tag: '研发与工程',
         summary:
           '围绕国产根技术（openEuler / 银河麒麟 / 鸿蒙）、大模型智能体工作流与 RAG 开展项目研发与技术沉淀。',
