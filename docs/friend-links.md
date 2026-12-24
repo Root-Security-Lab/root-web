@@ -1,6 +1,10 @@
 # ROOT-23 友链申请
 
-GitHub Pages 在 `/root-web/links/` 展示现有友链和同页申请表。浏览器向 Web3Forms 提交申请，收件人由 Web3Forms 后台绑定。协会人工审核通过后，维护者再按官网内容流程更新友链。申请资料不会自动公开。
+GitHub Pages 在 `/root-web/links/` 展示友链列表，点击「申请友链」进入 `/root-web/links/apply/`。该子页可直接访问和刷新，支持返回列表。仅配置公开表单标识时生成子页，标记为 `noindex`，不加入站点地图和统计白名单。浏览器向 Web3Forms 提交申请，收件人由 Web3Forms 后台绑定。协会人工审核通过后，维护者再按官网内容流程更新友链。申请资料不会自动公开。
+
+仅打开申请页时加载 [hCaptcha 官方 React 组件](https://github.com/hCaptcha/react-hcaptcha)。可用宽度达到 304px 时使用横向勾选框，更窄时切换为紧凑版。官网控制外层标签、提示、间距与焦点。组件内部样式、隐私链接和是否弹题由 hCaptcha 控制。切换尺寸后须重新验证，已填资料保留。
+
+申请文案从 `../文案/官网文案.md` 同步到 [site.json](../src/content/site.json) 的 `links.application`。[site.ts](../src/content/site.ts)、字段配置和业务校验共同引用这份数据。检出仓库后可直接校验文案结构、隐私提示与占位符。本地有仓库外原稿时会额外核对文案，送审时随卡提供增补稿。
 
 ## 本机预览
 
@@ -49,17 +53,16 @@ npm run build:form-demo
 
 ## 工程与验收
 
-先关闭本机预览，避免重写正在使用的 `dist/`。浏览器测试可运行 `npx playwright install chromium`，或设置 `CHROME_PATH` 指向已安装的 Chrome 可执行文件。
+先关闭本机预览，避免重写正在使用的 `dist/`。安装依赖后可按 PR 检查的顺序复测。`review:check` 依次执行 `validate:content`、`lint` 和 `build`，任一步失败即停止。
 
 ```sh
-npm run validate:content
-npm run lint
-npm run build
+npm run review:check
 npm run test:delivery
-npm run preview:forms
+npx playwright install chromium
+npm run test:forms:ci
 ```
 
-预览就绪后，在另一个终端运行 `npm run test:forms`。自动脚本在 4174 端口临时加载同一份构建，模拟人机验证并拦截所有对外请求，不消耗真实提交额度。验收以《友链申请表单-需求原型-v3.html》及修订后的任务卡为准。
+浏览器测试使用临时目录、无效表单标识和 4174 端口，模拟验证码与提交响应，不发送邮件。可设置 `REPORT_DIR` 到仓库外保存截图与测量记录，或设置 `CHROME_PATH` 使用已有 Chrome。手动预览时，可在 `npm run preview:forms` 启动后另开终端运行 `npm run test:forms`。视觉验收以《友链申请表单-需求原型-v3.html》为准，入口按评审确认改为子页。
 
 | 闸门    | 要核对的结果                                                                                                                                           |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |

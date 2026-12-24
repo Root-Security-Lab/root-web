@@ -4,8 +4,10 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 import { preview as serveBuild } from 'vite'
+import { testCrossField } from './test-cross-field.mjs'
 
 const linksUrl = 'http://127.0.0.1:4174/root-web/links/'
+const applyUrl = linksUrl + 'apply/'
 const demoUrl =
   process.env.DEMO_URL ?? 'http://127.0.0.1:5173/root-web/form-preview.html'
 const reportDir = resolve(process.env.REPORT_DIR ?? '../artifacts-web3forms')
@@ -38,6 +40,7 @@ function localCaptcha() {
       control.type = 'button'
       control.textContent = '模拟人机验证'
       control.className = 'form-secondary'
+      control.dataset.size = props.size
       control.onclick = () => {
         token = 'test-only-' + ++sequence
         props.callback(token)
@@ -131,7 +134,9 @@ async function sandbox(page, url) {
     return route.continue()
   })
   await page.goto(url)
-  await page.locator('.public-form').first().waitFor()
+  if (url === linksUrl)
+    await page.locator('a[href="/root-web/links/apply/"]').waitFor()
+  else await page.locator('.public-form').first().waitFor()
   await page.evaluate(() => document.fonts.ready)
   return io
 }
@@ -216,11 +221,13 @@ async function validate(form, submit, shot) {
   await fill(form)
   await field(form, 'consent').uncheck()
   await submit.click()
+  await form.locator('[name=consent]:focus').waitFor()
   assert.equal(
     await field(form, 'consent').getAttribute('aria-invalid'),
     'true',
   )
   await field(form, 'consent').check()
+  await form.locator('[name=consent][aria-invalid=false]').waitFor()
 }
 
 async function production(page, shot) {
@@ -229,13 +236,22 @@ async function production(page, shot) {
   const form = page.locator('.public-form')
   const submit = form.locator('button[type=submit]')
   const cta = page.getByText('申请友链', { exact: true }).first()
-  assert.equal(await form.count(), 1)
-  assert.equal(await page.getByText('填入示例', { exact: true }).count(), 0)
-  assert.equal(await page.locator('details pre,.demo-bar').count(), 0)
+  assert.equal(await form.count(), 0)
+  assert.equal(await page.locator('.friend-captcha').count(), 0)
+  assert.equal(
+    await page.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .some(({ name }) => /hcaptcha\.com|FriendLinkSection/.test(name)),
+    ),
+    false,
+  )
+  assert.equal(await cta.getAttribute('href'), '/root-web/links/apply/')
   const outbound = page.locator('main a[target="_blank"]', {
     hasText: '访问站点',
   })
-  assert.ok((await outbound.count()) >= 7)
+  const links = await outbound.count()
+  assert.ok(links >= 7)
   assert.ok(
     await outbound.evaluateAll((links) =>
       links.every(
@@ -268,7 +284,30 @@ async function production(page, shot) {
     'Tab 必须可见地聚焦申请入口',
   )
   await page.keyboard.press('Enter')
-  await page.locator('#friend-application:is(:focus,:focus-within)').waitFor()
+  const title = page.locator('main h1:focus')
+  await title.waitFor()
+  assert.equal(page.url(), applyUrl)
+  await form.waitFor()
+  await page.getByRole('link', { name: '返回友情链接' }).click()
+  await cta.waitFor()
+  assert.equal(page.url(), linksUrl)
+  await cta.click()
+  await form.waitFor()
+  await title.waitFor()
+  const reload = await page.reload()
+  assert.equal(reload.status(), 200)
+  assert.match(await reload.text(), /name="robots" content="noindex,nofollow"/)
+  assert.equal(page.url(), applyUrl)
+  const verify = button(form, '模拟人机验证')
+  await verify.waitFor()
+  assert.equal(await verify.getAttribute('data-size'), 'normal')
+  assert.equal(await form.count(), 1)
+  assert.equal(await page.getByText('填入示例', { exact: true }).count(), 0)
+  assert.equal(await page.locator('details pre,.demo-bar').count(), 0)
+  await checkWidth(page)
+  await shot('apply', page)
+  await shot('idle', form)
+  await page.getByRole('link', { name: '返回友情链接' }).focus()
   for (const name of Object.keys(sample)) {
     await page.keyboard.press('Tab')
     assert.ok(
@@ -277,19 +316,34 @@ async function production(page, shot) {
     )
   }
   await page.keyboard.press('Tab')
-  const verify = button(form, '模拟人机验证')
   assert.ok(await verify.evaluate((el) => el.matches(':focus-visible')))
+  const consent = field(form, 'consent')
+  assert.equal(await consent.getAttribute('aria-invalid'), 'true')
+  await form.getByText('请同意审核用途后提交。').waitFor()
+  await shot('consent-blur', form)
   await page.keyboard.press('Tab')
   assert.ok(await submit.evaluate((el) => el.matches(':focus-visible')))
-  await shot('idle', form)
+  await consent.check()
+  assert.equal(await consent.getAttribute('aria-invalid'), 'false')
+  await consent.uncheck()
+  const viewport = page.viewportSize()
+  await verify.click()
+  await page.setViewportSize({ ...viewport, width: 360 })
+  await form.locator('button[data-size=compact]').waitFor()
+  await checkWidth(page)
+  assert.equal(await form.getByText('验证通过。').count(), 0)
+  await page.setViewportSize(viewport)
+  await form.locator('button[data-size=normal]').waitFor()
   await validate(form, submit, shot)
+  await assertData(form)
+  assert.equal(await form.locator('[aria-invalid=true]').count(), 0)
   assert.equal(io.count, 0)
-  await submit.click()
+  await submit.press('Enter')
   await form.getByText('请完成人机验证后提交。').waitFor()
   assert.equal(io.count, 0)
   assert.ok(
     await form
-      .locator('.friend-captcha')
+      .locator('.friend-captcha[aria-invalid=true]')
       .evaluate((el) => el.matches(':focus')),
   )
   await verify.click()
@@ -439,7 +493,10 @@ async function production(page, shot) {
   assert.deepEqual(io.errors, [])
   return {
     geometry: measured,
-    links: await outbound.count(),
+    links,
+    subpageReloadAndReturn: true,
+    consentBlurAndCorrection: true,
+    captchaSizes: { normal: viewport.width, compact: 360 },
     submissions: io.count,
     retryAfterSeconds: 3,
     disabledAtMs: 2999,
@@ -529,6 +586,7 @@ async function preview(page, shot) {
   assert.equal(await forms.count(), 2)
   const first = forms.first()
   const second = forms.last()
+  await testCrossField(page)
   await checkWidth(page)
   const ids = await forms
     .locator('input,select,textarea')
@@ -651,11 +709,17 @@ try {
     const page = await context.newPage()
     const demo = await context.newPage()
     context.setDefaultTimeout(8000)
-    const [flow, geometry] = await Promise.all([
-      production(page, shot),
-      preview(demo, shot),
-    ])
-    report.results.push({ viewport, flow, geometry })
+    // Keep keyboard, focus and screenshot checks on a single active page.
+    await page.bringToFront()
+    const flow = await production(page, shot)
+    await demo.bringToFront()
+    const geometry = await preview(demo, shot)
+    report.results.push({
+      viewport,
+      flow,
+      geometry,
+      crossFieldValidation: true,
+    })
     console.log('表单交互及四态视觉验收通过', width)
     await context.close()
   }

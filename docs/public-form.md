@@ -74,7 +74,7 @@ export function ContactDemo() {
 - `fields` 数组决定顺序。每项提供实例内唯一的 `name`、可见的 `label` 和 `type`。类型支持 `text`、`email`、`url`、`select`、`textarea`、`checkbox`。下拉列表由 `options` 给出允许的字符串。审核同意可配置为必选的复选框，初始值为 `false`。
 - `group` 在该字段前插入分组标题。默认整行，连续的两个 `half: true` 字段在桌面并排，宽度不超过 800px 时按顺序单列。可配置 `placeholder`、`hint`、`required`、`disabled`、`maxLength` 和 `showCount`。
 - `initialValues` 按字段名提供初始值，复选框用布尔值，其他字段用字符串。禁用的字段不参与提交。输入期间按 JavaScript 字符串长度显示计数，提交时对去除首尾空白的文本检查长度。超限会指出错误，避免粘贴长内容时被静默截断。
-- `validate(value, values)` 接收当前字段原值和本表单所有原值。返回提示文字表示不通过，返回 `undefined` 继续通用必填、格式、长度和选项检查。提交时验证全部字段，首个错误获得焦点。修正时重新验证，错误提示通过 `aria-describedby` 关联。
+- `validate(value, values)` 接收当前字段原值和本表单所有原值。返回提示文字表示不通过，返回 `undefined` 继续通用必填、格式、长度和选项检查。字段失焦时校验，包含未勾选的必填框。输入变化后重新校验所有已失焦或已提交的字段，跨字段提示随之更新。提交时验证全部可用字段，首个错误获得焦点，错误通过 `aria-describedby` 关联。成功时清空已触碰记录。
 - `submitHint` 是按钮旁的说明。反馈文案包含标题、描述、辅助信息和操作按钮四项，`{id}` 替换为回执编号，`{seconds}` 替换为等待秒数。文案需适应 V3 固定五行布局，390px 下检查换行、导航遮挡和键盘操作。
 
 ## 提交回调
@@ -99,6 +99,6 @@ export function ContactDemo() {
 
 ## 预览与验收
 
-在本地开发服务器打开 `/root-web/form-preview.html`，切换四态，并在 390px 下对照 V3。先在第二张表填写留言，再填入第一张表的示例并模拟提交，确认第二张表的值、错误和按钮状态未变。键盘检查重点是首次错误定位、结果朗读、重试和返回填写。
+在本地开发服务器打开 `/root-web/form-preview.html`，切换四态，并在 390px 下对照 V3。在第二张表将主题与留言填成相同内容，移出留言框后只修改主题，确认留言错误立即消失。再填入第一张表的示例并模拟提交，确认第二张表的值、错误和按钮状态未变。键盘检查重点是首次错误定位、结果朗读、重试和返回填写。
 
 `previewState`、`previewId`、`previewRetryAfter` 和 `previewAction` 仅由演示入口传入。预览状态和初始值只在挂载时读取，切换预览时使用新的 React `key`。预览回调不得连接真实服务。运行 [交互测试脚本](../scripts/test-friend-links.mjs) 可检查两实例隔离、限流恢复及反馈容器的图标、行位置和按钮基线。

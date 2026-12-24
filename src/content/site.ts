@@ -1,3 +1,5 @@
+import content from './site.json' with { type: 'json' }
+
 export const site = {
   brand: '根技术与智能安全协会',
   school: '广东技术师范大学',
@@ -239,58 +241,7 @@ export const site = {
     title: '友情链接',
     headline: '与学校、开源社区与产教伙伴同行',
     body: '以下为协会日常学习、竞赛与科普协作中常参考的公开入口。欢迎相关站点互换友链。',
-    application: {
-      cta: '申请友链',
-      title: '申请友情链接',
-      description: '请填写站点资料，带 ',
-      requiredHint: ' 为必填项。',
-      submit: '提交申请',
-      submitHint: '提交后，我们将通过联系邮箱回复审核结果。',
-      consent:
-        '我同意协会仅为友链审核与联系使用所填资料。Web3Forms 负责处理和存储，有效提交保留期设为 7 天。hCaptcha 用于防止垃圾提交。审核邮件由协会单独管理。',
-      timeout: '提交超时，暂未确认是否送达。已保留内容，手动重试可能重复投递。',
-      quota: {
-        title: '申请额度已用完',
-        description: '本月提交额度已用完，内容已保留。请在下月额度恢复后重试。',
-        detail: '可在 {seconds} 秒后手动重试',
-        action: '返回表单',
-      },
-      process: '申请流程',
-      processLead: '每份申请都会由协会人工审核。',
-      steps: [
-        ['填写资料', '提供可访问的网址与联系信息。'],
-        ['等待审核', '申请信息将以邮件形式发送给协会。'],
-        ['联系与上架', '审核通过后再更新官网友链。'],
-      ],
-      note: '提交成功表示申请已接收，审核结果以邮件沟通为准。',
-      feedback: {
-        submitting: {
-          title: '正在提交申请',
-          description: '请稍候，正在处理您的站点资料。请勿重复提交。',
-          detail: '处理中，请耐心等待',
-          action: '提交中',
-        },
-        success: {
-          title: '申请已提交',
-          description: '我们已收到您的友链申请。请留意联系邮箱，等待人工审核。',
-          detail: '申请编号 {id}',
-          action: '返回申请表单',
-        },
-        error: {
-          title: '提交失败',
-          description:
-            '暂时无法发送申请，请检查网络后重试。您的填写内容已保留。',
-          detail: '申请内容已保留',
-          action: '重新提交',
-        },
-        rate_limited: {
-          title: '请求过于频繁',
-          description: '请等待 {seconds} 秒后重试。您的填写内容已保留。',
-          detail: '请等待倒计时结束后再提交',
-          action: '返回表单',
-        },
-      },
-    },
+    application: content.links.application,
     items: [
       {
         id: 'school',

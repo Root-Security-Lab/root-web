@@ -1,11 +1,8 @@
 import { z } from 'zod'
+import content from '../src/content/site.json' with { type: 'json' }
 
-export const categories = [
-  '高校 / 社团',
-  '开源社区',
-  '技术博客',
-  '其他',
-] as const
+const { errors, fields } = content.links.application
+export const categories: readonly string[] = fields.category.options
 export const limits = {
   name: 80,
   url: 500,
@@ -16,7 +13,7 @@ export const limits = {
 // Reject line breaks before trimming fields used in headers. Textarea lines are allowed.
 const singleLine = z
   .string()
-  .refine((v) => !/[\p{Cc}\u2028\u2029]/u.test(v), '请勿输入换行符或控制字符。')
+  .refine((v) => !/[\p{Cc}\u2028\u2029]/u.test(v), errors.singleLine)
   .pipe(z.string().trim())
 
 function isWebAddress(v: string) {
@@ -30,8 +27,8 @@ function isWebAddress(v: string) {
 }
 const webAddress = z
   .string()
-  .max(limits.url, '链接最多 500 个字符。')
-  .refine(isWebAddress, '请输入有效的 HTTP 或 HTTPS 链接。')
+  .max(limits.url, errors.urlLength)
+  .refine(isWebAddress, errors.urlFormat)
 const optionalWebAddress = z
   .union([z.literal(''), singleLine.pipe(webAddress)])
   .optional()
@@ -39,26 +36,23 @@ const optionalWebAddress = z
 
 export const friendLinkSchema = z.strictObject({
   name: singleLine.pipe(
-    z
-      .string()
-      .min(1, '请填写网站或组织名称。')
-      .max(limits.name, '名称最多 80 个字符。'),
+    z.string().min(1, errors.nameRequired).max(limits.name, errors.nameLength),
   ),
   url: singleLine.pipe(webAddress),
-  category: singleLine.pipe(z.enum(categories, { error: '请选择站点类型。' })),
+  category: singleLine.pipe(z.enum(categories, { error: errors.category })),
   email: singleLine.pipe(
     z
       .string()
-      .max(limits.email, '邮箱最多 254 个字符。')
-      .pipe(z.email({ error: '请输入有效的联系邮箱。' })),
+      .max(limits.email, errors.emailLength)
+      .pipe(z.email({ error: errors.emailFormat })),
   ),
   description: z
     .string()
     .trim()
-    .min(1, '请填写网站简介。')
-    .max(limits.description, '简介最多 300 个字符。'),
+    .min(1, errors.descriptionRequired)
+    .max(limits.description, errors.descriptionLength),
   logo: optionalWebAddress,
   reciprocal: optionalWebAddress,
-  consent: z.literal(true, { error: '请同意审核用途后提交。' }),
+  consent: z.literal(true, { error: errors.consent }),
 })
 export type FriendLinkData = z.infer<typeof friendLinkSchema>

@@ -58,6 +58,11 @@ const contact: PublicFormProps = {
       maxLength: 200,
       showCount: true,
       placeholder: '请使用示例内容',
+      validate(value, values) {
+        const message = String(value).trim()
+        if (message && message === String(values.topic).trim())
+          return '留言内容不能与主题相同。'
+      },
     },
   ],
   submitLabel: '发送留言',

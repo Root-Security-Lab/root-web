@@ -1,4 +1,5 @@
 import { friendLinkSchema } from '../../../shared/friendLink.ts'
+import content from '../../content/site.json' with { type: 'json' }
 import type {
   FeedbackCopy,
   FormResult,
@@ -7,6 +8,7 @@ import type {
 import { buildMail } from './mail.ts'
 
 const endpoint = 'https://api.web3forms.com/submit'
+const { errors } = content.links.application
 // https://docs.web3forms.com/getting-started/troubleshooting
 const rateLimitFallback = 3600
 
@@ -103,13 +105,13 @@ export async function submitApplication(
   if (response.status === 408 || response.status === 504) {
     return {
       status: 'error',
-      message: '发送超时，已保留内容。手动重试可能重复投递。',
+      message: errors.gatewayTimeout,
     }
   }
   if (/captcha/i.test(details)) {
     return {
       status: 'error',
-      message: '人机验证未通过。内容已保留，请重新验证后提交。',
+      message: errors.captcha,
     }
   }
   return { status: 'error' }

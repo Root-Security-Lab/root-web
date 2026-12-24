@@ -1,11 +1,7 @@
-import {
-  lazy,
-  Suspense,
-  useRef,
-  useSyncExternalStore,
-  type ComponentType,
-} from 'react'
-import { ArrowDown } from 'lucide-react'
+import { useRef, type ComponentType } from 'react'
+import { ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { applicationPath } from '../features/friend-links/route'
 import { Seo } from '../components/seo/Seo'
 import {
   IconHarmonyOS,
@@ -22,15 +18,6 @@ import { trackOutboundLink } from '../lib/analytics'
 import { LINK_IDS, type LinkId } from '../lib/analytics-contract'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { PageShell } from './PageShell'
-
-const FriendLinkSection = lazy(async () => ({
-  default: (await import('../features/friend-links/FriendLinkSection'))
-    .FriendLinkSection,
-}))
-const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim()
-const subscribe = () => () => {}
-const client = () => true
-const server = () => false
 
 function asLinkId(id: string): LinkId | null {
   return (LINK_IDS as readonly string[]).includes(id) ? (id as LinkId) : null
@@ -51,8 +38,6 @@ const linkIcons: Record<
 
 export function LinksPage() {
   const listRef = useRef<HTMLUListElement | null>(null)
-  const application = useRef<HTMLElement | null>(null)
-  const hydrated = useSyncExternalStore(subscribe, client, server)
 
   useScrollReveal(listRef, { y: 20, duration: 0.45, stagger: 0.06 })
 
@@ -72,17 +57,14 @@ export function LinksPage() {
           <p className="max-w-3xl text-base leading-relaxed text-steel md:text-lg">
             {site.links.body}
           </p>
-          {accessKey && (
-            <a
-              href="#friend-application"
+          {applicationPath && (
+            <Link
+              to={applicationPath + '/'}
               className="btn-press inline-flex min-h-[46px] items-center gap-3 rounded-lg bg-night px-6 py-3 text-[15px] font-bold text-fluoro hover:bg-grid focus-visible:outline-fluoro-deep"
-              onClick={() =>
-                application.current?.focus({ preventScroll: true })
-              }
             >
               {site.links.application.cta}
-              <ArrowDown size={17} aria-hidden="true" />
-            </a>
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
           )}
         </div>
 
@@ -129,21 +111,6 @@ export function LinksPage() {
             )
           })}
         </ul>
-        {accessKey && (
-          <section
-            id="friend-application"
-            tabIndex={-1}
-            ref={application}
-            aria-label={site.links.application.title}
-            className="mt-14 min-h-96 border-t border-steel/20 pt-10 focus-visible:outline-fluoro-deep"
-          >
-            {hydrated && (
-              <Suspense fallback={<p role="status">正在加载申请表单…</p>}>
-                <FriendLinkSection accessKey={accessKey} />
-              </Suspense>
-            )}
-          </section>
-        )}
       </PageShell>
     </>
   )

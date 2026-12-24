@@ -70,6 +70,8 @@ export function usePublicForm(props: PublicFormProps) {
     ),
   )
   const [errors, setErrors] = useState<Errors>({})
+  const touched = useRef(new Set<string>())
+  const submissionErrors = useRef<Errors>({})
   const [panel, setPanel] = useState<Panel>(() => initialPanel(props))
   const [seconds, setSeconds] = useState(() =>
     panel?.status === 'rate_limited' ? panel.retryAfter : 0,
@@ -131,26 +133,30 @@ export function usePublicForm(props: PublicFormProps) {
     })
   }
 
-  function check(field: Field, data: FormValues) {
-    const problem = validate(field, data)
-    setErrors((previous) => {
-      const updated = { ...previous }
-      if (problem) updated[field.name] = problem
-      else delete updated[field.name]
-      return updated
-    })
+  function checkTouched(data: FormValues) {
+    // Custom validators can depend on any field. Keep unrelated submission
+    // errors until their own field changes or the user submits again.
+    const issues = { ...submissionErrors.current }
+    for (const field of fields) {
+      if (!touched.current.has(field.name)) continue
+      const problem = validate(field, data)
+      if (problem) issues[field.name] = problem
+    }
+    setErrors(issues)
   }
 
   function change(field: Field, value: FormValues[string]) {
     const next = { ...values, [field.name]: value }
     setValues(next)
-    if (errors[field.name]) check(field, next)
+    delete submissionErrors.current[field.name]
+    checkTouched(next)
     if (panel?.status === 'error') setPanel(null)
     setReady(false)
   }
 
   function blur(field: Field) {
-    if (values[field.name] || errors[field.name]) check(field, values)
+    touched.current.add(field.name)
+    checkTouched(values)
   }
 
   function showErrors(issues: Errors) {
@@ -165,10 +171,12 @@ export function usePublicForm(props: PublicFormProps) {
   async function submit() {
     if (active.current || busy || limited || panel?.status === 'success') return
     setReady(false)
+    submissionErrors.current = {}
     const issues: Errors = {}
     const data: FormValues = {}
     for (const field of fields) {
       if (field.disabled) continue
+      touched.current.add(field.name)
       const issue = validate(field, values)
       if (issue) issues[field.name] = issue
       const value = values[field.name]
@@ -206,6 +214,7 @@ export function usePublicForm(props: PublicFormProps) {
         result.id.trim()
       ) {
         retry.current = null
+        touched.current.clear()
         setValues(emptyValues(fields))
         setPanel(result)
       } else if (
@@ -217,8 +226,9 @@ export function usePublicForm(props: PublicFormProps) {
         setSeconds(duration)
         setPanel({ ...result, retryAfter: duration })
       } else if (result.status === 'error') {
-        if (!result.fieldErrors || !showErrors(result.fieldErrors))
-          setPanel(result)
+        if (result.fieldErrors && showErrors(result.fieldErrors)) {
+          submissionErrors.current = { ...result.fieldErrors }
+        } else setPanel(result)
       } else {
         setPanel({ status: 'error' })
       }

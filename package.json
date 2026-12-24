@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "test:forms": "node scripts/test-friend-links.mjs",
+    "test:forms:ci": "node scripts/test-forms-ci.mjs",
     "preview:forms": "node scripts/preview-forms.mjs",
     "test:delivery": "node --test scripts/test-form-delivery.mjs",
     "build:form-demo": "node scripts/build-form-demo.mjs",
@@ -14,6 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "validate:content": "node scripts/validate-content.mjs",
+    "review:check": "npm run validate:content && npm run lint && npm run build",
     "preview": "vite preview",
     "prepare": "husky"
   },

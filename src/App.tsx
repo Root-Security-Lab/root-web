@@ -5,6 +5,8 @@ import { ActivitiesPage } from './pages/ActivitiesPage'
 import { AwardsPage } from './pages/AwardsPage'
 import { HomePage } from './pages/HomePage'
 import { LinksPage } from './pages/LinksPage'
+import { FriendLinkApplyPage } from './pages/FriendLinkApplyPage'
+import { accessKey, applicationPath } from './features/friend-links/route'
 import { TeamPage } from './pages/TeamPage'
 import { TechPage } from './pages/TechPage'
 
@@ -30,6 +32,12 @@ export default function App() {
         <Route path="activities" element={<ActivitiesPage />} />
         <Route path="team" element={<TeamPage />} />
         <Route path="links" element={<LinksPage />} />
+        {accessKey && applicationPath && (
+          <Route
+            path={applicationPath}
+            element={<FriendLinkApplyPage accessKey={accessKey} />}
+          />
+        )}
         <Route path="join" element={<Navigate to="/links/" replace />} />
         <Route path="*" element={<NotFound />} />
       </Route>

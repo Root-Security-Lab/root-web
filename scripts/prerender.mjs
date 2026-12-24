@@ -44,7 +44,8 @@ const html = (head, body, hydrate = false) => {
 }
 
 const urls = []
-for (const path of paths) {
+// The optional application page needs a static deep link, but no sitemap entry.
+for (const path of [...paths.indexed, ...paths.unlisted]) {
   const markup = renderRoute(path)
   // React 19 hoists route metadata to the beginning of the rendered stream.
   const head = markup.match(
@@ -62,7 +63,8 @@ for (const path of paths) {
   const directory = 'dist' + (path === '/' ? '' : path)
   await mkdir(directory, { recursive: true })
   await writeFile(directory + '/index.html', html(head, body, true))
-  urls.push(SITE_URL + (path === '/' ? '/' : path + '/'))
+  if (paths.indexed.includes(path))
+    urls.push(SITE_URL + (path === '/' ? '/' : path + '/'))
 }
 
 await writeFile(
@@ -108,9 +110,15 @@ for (const filename of ['llms.txt', 'llm.txt']) {
         '](' +
         SITE_URL +
         path +
-        (paths.includes(path) && path !== '/' ? '/' : '') +
+        (paths.indexed.includes(path) && path !== '/' ? '/' : '') +
         ')',
     ),
   )
 }
-console.log('已预渲染 ' + paths.length + ' 个公开页面')
+console.log(
+  '已预渲染 ' +
+    paths.indexed.length +
+    ' 个公开页面，' +
+    paths.unlisted.length +
+    ' 个非索引页面',
+)

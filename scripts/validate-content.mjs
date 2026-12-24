@@ -6,6 +6,7 @@
 import { readFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { z } from 'zod'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const errors = []
@@ -55,6 +56,126 @@ for (const re of pendingPatterns) {
   }
 }
 
+// The editorial source lives outside the checkout. CI checks the JSON
+// contract too, even when the local manuscript isn't available.
+function validateApplication() {
+  let application
+  try {
+    application = JSON.parse(read('src/content/site.json'))?.links?.application
+  } catch {
+    errors.push('site.json：JSON 格式无效')
+    return
+  }
+  const manuscript = join(root, '../文案/官网文案.md')
+  const source = existsSync(manuscript)
+    ? readFileSync(manuscript, 'utf8')
+    : null
+  const text = z
+    .string()
+    .trim()
+    .min(1)
+    .refine(
+      (value) => !pendingPatterns.some((re) => re.test(value)),
+      '有发布阻断文案',
+    )
+    .refine(
+      (value) => !value.includes('@') || value === 'contact@example.org',
+      '不可公开真实邮箱',
+    )
+    .refine(
+      (value) => source === null || source.includes(value),
+      '与官网文案.md 不一致',
+    )
+  const feedback = z.strictObject({
+    title: text,
+    description: text,
+    detail: text,
+    action: text,
+  })
+  const field = z.strictObject({ label: text, placeholder: text })
+  const grouped = field.extend({ group: text })
+  const hinted = field.extend({ hint: text })
+  const schema = z.strictObject({
+    cta: text,
+    backToLinks: text,
+    loading: text,
+    pageTitle: text,
+    pageLead: text,
+    title: text,
+    description: text,
+    requiredHint: text,
+    submit: text,
+    submitHint: text,
+    consent: text.includes('Web3Forms').includes('hCaptcha').includes('7 天'),
+    timeout: text,
+    process: text,
+    processLead: text,
+    note: text,
+    steps: z.array(z.tuple([text, text])).length(3),
+    quota: feedback.extend({ detail: text.includes('{seconds}') }),
+    feedback: z.strictObject({
+      submitting: feedback,
+      success: feedback.extend({ detail: text.includes('{id}') }),
+      error: feedback,
+      rate_limited: feedback.extend({
+        description: text.includes('{seconds}'),
+      }),
+    }),
+    fields: z.strictObject({
+      name: grouped,
+      url: hinted,
+      email: field,
+      description: hinted,
+      logo: grouped,
+      reciprocal: hinted,
+      category: field.extend({
+        options: z
+          .array(text)
+          .length(4)
+          .refine((options) => new Set(options).size === 4, '站点类型重复'),
+      }),
+    }),
+    captcha: z.strictObject({
+      label: text,
+      loading: text,
+      ready: z.literal(''),
+      verified: text,
+      required: text,
+      expired: text,
+      error: text,
+      reload: text,
+    }),
+    errors: z.record(
+      z.enum([
+        'singleLine',
+        'nameRequired',
+        'nameLength',
+        'urlLength',
+        'urlFormat',
+        'url',
+        'category',
+        'emailLength',
+        'emailFormat',
+        'descriptionRequired',
+        'descriptionLength',
+        'consent',
+        'gatewayTimeout',
+        'captcha',
+      ]),
+      text,
+    ),
+  })
+  const result = schema.safeParse(application)
+  if (!result.success) {
+    for (const issue of result.error.issues) {
+      errors.push(
+        `site.json：links.application.${issue.path.join('.')} ${issue.message}`,
+      )
+    }
+  }
+}
+validateApplication()
+
 // --- Privacy field names / values in content ---
 const privacyKeyRe =
   /\b(className|grade|gender|sex|phone|mobile|wechat|email|idCard|身份证|班级|性别|手机|电话|微信|邮箱|QQ)\b/i
@@ -96,9 +217,9 @@ const metaOriginMatch = siteMetaTs.match(
 )
 const metaOrigin = (metaOriginMatch?.[1] || defaultOrigin).replace(/\/$/, '')
 
-const sitemapOrigins = [...sitemap.matchAll(/<loc>(https?:\/\/[^/<]+(?:\/[^<]*)?)<\/loc>/g)].map(
-  (m) => m[1],
-)
+const sitemapOrigins = [
+  ...sitemap.matchAll(/<loc>(https?:\/\/[^/<]+(?:\/[^<]*)?)<\/loc>/g),
+].map((m) => m[1])
 if (sitemapOrigins.length === 0 && sitemap) {
   errors.push('sitemap.xml：未找到 <loc> URL')
 }
@@ -137,7 +258,9 @@ if (errors.length) {
   for (const e of errors) {
     console.error(`FAIL  ${e}`)
   }
-  console.error(`\n共 ${errors.length} 项阻断。见 .cursor/skills/icc-site-review/checklist.md\n`)
+  console.error(
+    `\n共 ${errors.length} 项阻断。见 .agents/skills/icc-site-review/checklist.md\n`,
+  )
   process.exit(1)
 }
 
