@@ -12,76 +12,55 @@ import {
   type PublicFormProps,
 } from '../src/components/form'
 import { site } from '../src/content/site'
+import demo from './copy.json' with { type: 'json' }
 import './demo.css'
 
 const states = [
-  ['idle', '填写表单'],
-  ['submitting', '提交中'],
-  ['success', '成功'],
-  ['error', '发送失败'],
-  ['rate_limited', '请求频繁'],
+  'idle',
+  'submitting',
+  'success',
+  'error',
+  'rate_limited',
 ] as const
-const sample = {
-  name: '示例开源社团',
-  url: 'https://example.org',
-  category: '开源社区',
-  email: 'contact@example.org',
-  description: '一个聚焦开源技术与安全实践的学生技术社团。',
-  logo: 'https://example.org/logo.png',
-  reciprocal: 'https://example.org/links',
-  consent: true,
-}
-const copy = site.links.application.feedback
+const sample = { ...demo.sample, consent: true }
+const { application } = site.links
+const copy = application.feedback
 const feedback = {
   ...copy,
-  success: { ...copy.success, detail: '申请编号 {id} · 模拟数据' },
-  rate_limited: { ...copy.rate_limited, detail: '限流等待 · 模拟数据' },
+  success: { ...copy.success, detail: demo.successDetail },
+  rate_limited: { ...copy.rate_limited, detail: demo.rateLimitedDetail },
 }
 const contact: PublicFormProps = {
   formId: 'demo-contact',
-  title: '联络表单',
-  description: '仅用于验证复用。两份表单分别填写和提交，互不影响。',
+  title: demo.contact.title,
+  description: demo.contact.description,
   fields: [
     {
+      ...demo.contact.topic,
       name: 'topic',
-      label: '留言主题',
       type: 'text',
       required: true,
       maxLength: 50,
-      placeholder: '请输入主题',
     },
     {
+      ...demo.contact.message,
       name: 'message',
-      label: '留言内容',
       type: 'textarea',
       required: true,
       maxLength: 200,
       showCount: true,
-      placeholder: '请使用示例内容',
       validate(value, values) {
         const message = String(value).trim()
         if (message && message === String(values.topic).trim())
-          return '留言内容不能与主题相同。'
+          return demo.contact.duplicateMessage
       },
     },
   ],
-  submitLabel: '发送留言',
+  submitLabel: demo.contact.submitLabel,
   feedback: {
-    submitting: {
-      ...copy.submitting,
-      title: '正在提交留言',
-      description: '即将完成模拟提交。',
-    },
-    success: {
-      title: '留言已提交',
-      description: '这条示例留言不会发送到真实邮箱。',
-      detail: '模拟编号 {id}',
-      action: '再写一条',
-    },
-    error: {
-      ...copy.error,
-      description: '暂时无法提交留言。内容已保留，请稍后重试。',
-    },
+    submitting: { ...copy.submitting, ...demo.contact.submitting },
+    success: demo.contact.success,
+    error: { ...copy.error, description: demo.contact.errorDescription },
     rate_limited: feedback.rate_limited,
   },
   onSubmit: async () => ({ status: 'success', id: 'MSG-001' }),
@@ -94,9 +73,9 @@ function mockMail(values: FormValues, id: string) {
     new Date().toISOString(),
   )
   return [
-    '收件人：审核邮箱（预览已隐藏）',
-    '主题：' + mail.subject,
-    'Reply-To：' + mail.email,
+    demo.mail.recipient,
+    demo.mail.subject + mail.subject,
+    demo.mail.replyTo + mail.email,
     '',
     mail.message,
   ].join('\n')
@@ -128,6 +107,7 @@ export function FriendLinkDemo() {
   }
   return (
     <div className="demo-page">
+      <title>{`${demo.pageTitle} · ${site.brand}`}</title>
       <header>
         <div className="demo-wrap">
           <strong>
@@ -136,35 +116,33 @@ export function FriendLinkDemo() {
             </span>
             {site.brand}
           </strong>
-          <a href="#demo-main">友情链接</a>
+          <a href="#demo-main">{site.links.title}</a>
         </div>
       </header>
       <div className="demo-hero">
         <div className="demo-wrap">
           <div>
-            友情链接　/　<span>申请友链</span>
+            {site.links.title}　/　<span>{application.cta}</span>
           </div>
-          <h1>与我们建立连接</h1>
-          <p>
-            欢迎高校社团、开源社区与技术站点交换友情链接，共同建设开放的技术交流生态。
-          </p>
+          <h1>{application.pageTitle}</h1>
+          <p>{application.pageLead}</p>
         </div>
       </div>
       <main id="demo-main" className="demo-wrap">
-        <section className="demo-bar" aria-label="原型状态切换">
+        <section className="demo-bar" aria-label={demo.toolbar.label}>
           <div>
-            <strong>原型交互预览</strong>
-            <small>只使用示例资料。所有提交均为模拟，不发送邮件。</small>
+            <strong>{demo.toolbar.title}</strong>
+            <small>{demo.toolbar.description}</small>
           </div>
-          <div role="group" aria-label="预览状态">
-            {states.map(([value, title]) => (
+          <div role="group" aria-label={demo.toolbar.groupLabel}>
+            {states.map((value) => (
               <button
                 key={value}
                 aria-pressed={selected === value}
                 type="button"
                 onClick={() => show(value)}
               >
-                {title}
+                {demo.toolbar.states[value]}
               </button>
             ))}
           </div>
@@ -182,20 +160,22 @@ export function FriendLinkDemo() {
               type="button"
               onClick={() => show('idle', true)}
             >
-              填入示例
+              {demo.fillSample}
             </button>
           }
         >
           <details>
-            <summary>查看模拟邮件格式</summary>
-            <pre>{mail || '点击「成功」或完成模拟提交后显示示例邮件。'}</pre>
+            <summary>{demo.mail.title}</summary>
+            <pre>{mail || demo.mail.empty}</pre>
           </details>
         </FriendLinkApplication>
-        <section className="demo-contact" aria-label="第二个表单示例">
+        <section className="demo-contact" aria-label={demo.contact.label}>
           <PublicForm {...contact} />
         </section>
       </main>
-      <footer>{site.brand} · 产品交互原型 V3</footer>
+      <footer>
+        {site.brand} · {demo.footer}
+      </footer>
     </div>
   )
 }

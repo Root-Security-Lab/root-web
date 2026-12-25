@@ -6,10 +6,6 @@ import { chromium } from 'playwright'
 import { preview as serveBuild } from 'vite'
 import { testCrossField } from './test-cross-field.mjs'
 
-const linksUrl = 'http://127.0.0.1:4174/root-web/links/'
-const applyUrl = linksUrl + 'apply/'
-const demoUrl =
-  process.env.DEMO_URL ?? 'http://127.0.0.1:5173/root-web/form-preview.html'
 const reportDir = resolve(process.env.REPORT_DIR ?? '../artifacts-web3forms')
 const states = {
   submitting: ['提交中', 'loader-circle'],
@@ -77,14 +73,14 @@ const checkWidth = async (page) =>
   )
 
 // 不透传请求。即使配置错误或提交目标改变，也不会发出真实邮件。
-async function sandbox(page, url) {
+async function sandbox(page, url, applyPath) {
   const origin = new URL(url).origin
   assert.ok(
     ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname),
     '仅支持本地预览',
   )
   const io = { count: 0, errors: [], keys: [], challenges: [] }
-  if (url === linksUrl) await page.addInitScript(localCaptcha)
+  if (applyPath) await page.addInitScript(localCaptcha)
   page.on('pageerror', (error) => io.errors.push(error.message))
   page.on('console', (message) => {
     if (message.text().includes(sample.email))
@@ -134,8 +130,7 @@ async function sandbox(page, url) {
     return route.continue()
   })
   await page.goto(url)
-  if (url === linksUrl)
-    await page.locator('a[href="/root-web/links/apply/"]').waitFor()
+  if (applyPath) await page.locator(`a[href="${applyPath}"]`).waitFor()
   else await page.locator('.public-form').first().waitFor()
   await page.evaluate(() => document.fonts.ready)
   return io
@@ -189,6 +184,7 @@ async function validate(form, submit, shot) {
   }))
     await field(form, name).fill(bad)
   await submit.click()
+  await form.locator('[name=name]:focus').waitFor()
   assert.equal(await invalid.count(), 6, '空白、格式及选填 URL 校验')
   await fill(form)
   for (const [name, length] of Object.entries({
@@ -216,6 +212,7 @@ async function validate(form, submit, shot) {
     }, over)
   }
   await submit.click()
+  await form.locator('[name=name]:focus').waitFor()
   assert.equal(await invalid.count(), 6, '超长输入未给出错误')
   await shot('over-limit', form)
   await fill(form)
@@ -230,8 +227,9 @@ async function validate(form, submit, shot) {
   await form.locator('[name=consent][aria-invalid=false]').waitFor()
 }
 
-async function production(page, shot) {
-  const io = await sandbox(page, linksUrl)
+async function production(page, shot, linksUrl) {
+  const applyUrl = new URL('apply/', linksUrl)
+  const io = await sandbox(page, linksUrl, applyUrl.pathname)
   const measured = {}
   const form = page.locator('.public-form')
   const submit = form.locator('button[type=submit]')
@@ -246,7 +244,7 @@ async function production(page, shot) {
     ),
     false,
   )
-  assert.equal(await cta.getAttribute('href'), '/root-web/links/apply/')
+  assert.equal(await cta.getAttribute('href'), applyUrl.pathname)
   const outbound = page.locator('main a[target="_blank"]', {
     hasText: '访问站点',
   })
@@ -286,7 +284,7 @@ async function production(page, shot) {
   await page.keyboard.press('Enter')
   const title = page.locator('main h1:focus')
   await title.waitFor()
-  assert.equal(page.url(), applyUrl)
+  assert.equal(page.url(), applyUrl.href)
   await form.waitFor()
   await page.getByRole('link', { name: '返回友情链接' }).click()
   await cta.waitFor()
@@ -297,9 +295,12 @@ async function production(page, shot) {
   const reload = await page.reload()
   assert.equal(reload.status(), 200)
   assert.match(await reload.text(), /name="robots" content="noindex,nofollow"/)
-  assert.equal(page.url(), applyUrl)
+  assert.equal(page.url(), applyUrl.href)
   const verify = button(form, '模拟人机验证')
+  // The SDK renders its control before it signals readiness.
+  const ready = form.locator('.friend-captcha [role=status]:empty')
   await verify.waitFor()
+  await ready.waitFor({ state: 'attached' })
   assert.equal(await verify.getAttribute('data-size'), 'normal')
   assert.equal(await form.count(), 1)
   assert.equal(await page.getByText('填入示例', { exact: true }).count(), 0)
@@ -328,12 +329,15 @@ async function production(page, shot) {
   await consent.uncheck()
   const viewport = page.viewportSize()
   await verify.click()
+  await form.getByText('验证通过。').waitFor()
   await page.setViewportSize({ ...viewport, width: 360 })
   await form.locator('button[data-size=compact]').waitFor()
+  await ready.waitFor({ state: 'attached' })
   await checkWidth(page)
   assert.equal(await form.getByText('验证通过。').count(), 0)
   await page.setViewportSize(viewport)
   await form.locator('button[data-size=normal]').waitFor()
+  await ready.waitFor({ state: 'attached' })
   await validate(form, submit, shot)
   await assertData(form)
   assert.equal(await form.locator('[aria-invalid=true]').count(), 0)
@@ -354,6 +358,7 @@ async function production(page, shot) {
   await shot('expired', form)
   await page.evaluate(() => window.hcaptcha.fail())
   await button(form, '重新加载验证').click()
+  await ready.waitFor({ state: 'attached' })
   await verify.click()
   const response = Promise.withResolvers()
   io.next = { status: 503, wait: response.promise }
@@ -580,7 +585,7 @@ async function checkFeedback(form, state, measurementSet) {
   }
 }
 
-async function preview(page, shot) {
+async function preview(page, shot, demoUrl) {
   const io = await sandbox(page, demoUrl)
   const forms = page.locator('.public-form')
   assert.equal(await forms.count(), 2)
@@ -657,9 +662,14 @@ const browser = await chromium.launch({
 let testServer
 try {
   testServer = await serveBuild({
-    base: '/root-web/',
     preview: { host: '127.0.0.1', port: 4174, strictPort: true },
   })
+  const base = testServer.resolvedUrls.local[0]
+  const linksUrl = new URL('links/', base).href
+  // Manual previews use Vite's configured dev port. CI provides its live URL.
+  const manualDemo = new URL('form-preview.html', base)
+  manualDemo.port = String(testServer.config.server.port)
+  const demoUrl = process.env.DEMO_URL ?? manualDemo.href
   await mkdir(reportDir, { recursive: true })
   const report = {
     executedAt: new Date().toISOString(),
@@ -711,9 +721,9 @@ try {
     context.setDefaultTimeout(8000)
     // Keep keyboard, focus and screenshot checks on a single active page.
     await page.bringToFront()
-    const flow = await production(page, shot)
+    const flow = await production(page, shot, linksUrl)
     await demo.bringToFront()
-    const geometry = await preview(demo, shot)
+    const geometry = await preview(demo, shot, demoUrl)
     report.results.push({
       viewport,
       flow,

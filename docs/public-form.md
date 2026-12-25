@@ -101,4 +101,4 @@ export function ContactDemo() {
 
 在本地开发服务器打开 `/root-web/form-preview.html`，切换四态，并在 390px 下对照 V3。在第二张表将主题与留言填成相同内容，移出留言框后只修改主题，确认留言错误立即消失。再填入第一张表的示例并模拟提交，确认第二张表的值、错误和按钮状态未变。键盘检查重点是首次错误定位、结果朗读、重试和返回填写。
 
-`previewState`、`previewId`、`previewRetryAfter` 和 `previewAction` 仅由演示入口传入。预览状态和初始值只在挂载时读取，切换预览时使用新的 React `key`。预览回调不得连接真实服务。运行 [交互测试脚本](../scripts/test-friend-links.mjs) 可检查两实例隔离、限流恢复及反馈容器的图标、行位置和按钮基线。
+`previewState`、`previewId`、`previewRetryAfter` 和 `previewAction` 仅由演示入口传入。预览状态和初始值只在挂载时读取，切换预览时使用新的 React `key`。预览回调不得连接真实服务。运行 [交互测试脚本](../tests/test-friend-links.mjs) 可检查两实例隔离、限流恢复及反馈容器的图标、行位置和按钮基线。

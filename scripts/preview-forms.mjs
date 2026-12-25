@@ -3,7 +3,6 @@ import { createServer, preview } from 'vite'
 
 const host = '127.0.0.1'
 process.env.VITE_WEB3FORMS_ACCESS_KEY = 'local-preview-only'
-process.env.VITE_BASE = '/root-web/'
 process.env.VITE_ANALYTICS_ENABLED = 'false'
 execFileSync(process.execPath, [process.env.npm_execpath, 'run', 'build'], {
   stdio: 'inherit',
@@ -22,12 +21,16 @@ const production = await preview({
   },
 })
 const demo = await createServer({
-  server: { host, port: 5173, strictPort: true },
+  server: { host, strictPort: true },
 })
 await demo.listen()
-console.log('官网布局预览（禁止外发） http://127.0.0.1:4173/root-web/links/')
 console.log(
-  '模拟申请与查看邮件 http://127.0.0.1:5173/root-web/form-preview.html',
+  '官网布局预览（禁止外发）',
+  new URL('links/', production.resolvedUrls.local[0]).href,
+)
+console.log(
+  '模拟申请与查看邮件',
+  new URL('form-preview.html', demo.resolvedUrls.local[0]).href,
 )
 const stop = async () => {
   production.httpServer.close()

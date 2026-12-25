@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test:forms": "node scripts/test-friend-links.mjs",
-    "test:forms:ci": "node scripts/test-forms-ci.mjs",
+    "test:forms": "node tests/test-friend-links.mjs",
+    "test:forms:ci": "node tests/test-forms-ci.mjs",
     "preview:forms": "node scripts/preview-forms.mjs",
-    "test:delivery": "node --test scripts/test-form-delivery.mjs",
+    "test:delivery": "node --test tests/test-form-delivery.mjs",
     "build:form-demo": "node scripts/build-form-demo.mjs",
     "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "lint": "oxlint .",
