@@ -1,17 +1,25 @@
 import { useGSAP } from '@gsap/react'
 import { useRef, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { asset } from '../lib/asset'
+
 import { ensureGsap, gsap, prefersReducedMotion } from '../lib/gsap'
 
 type PageShellProps = {
   kicker: string
   title: string
   lead?: string
+  banner?: boolean
   children: ReactNode
 }
 
 /** Subpage chrome with GSAP header reveal; content scoped via data-reveal. */
-export function PageShell({ kicker, title, lead, children }: PageShellProps) {
+export function PageShell({
+  kicker,
+  title,
+  lead,
+  banner = true,
+  children,
+}: PageShellProps) {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const headerRef = useRef<HTMLElement | null>(null)
 
@@ -45,32 +53,41 @@ export function PageShell({ kicker, title, lead, children }: PageShellProps) {
     <div ref={rootRef} className="bg-paper text-ink">
       <header
         ref={headerRef}
-        className="page-banner border-b border-grid bg-night pt-30 pb-14 text-paper md:pt-36 md:pb-18"
+        className="page-banner relative isolate overflow-hidden bg-night pb-10 pt-28 text-paper md:pb-14 md:pt-36"
       >
-        <div className="container-narrow px-5 md:px-8">
-          <Link
-            data-reveal-item
-            to="/"
-            className="text-sm font-semibold text-mist hover:text-fluoro"
-          >
-            ← 返回首页
-          </Link>
-          <p
-            data-reveal-item
-            className="mt-6 text-sm font-semibold tracking-[0.16em] text-fluoro"
-          >
-            {kicker}
-          </p>
+        {banner && (
+          <img
+            src={asset('/media/west-lab-1440.webp')}
+            srcSet={
+              asset('/media/west-lab-768.webp') +
+              ' 768w, ' +
+              asset('/media/west-lab-1440.webp') +
+              ' 1440w'
+            }
+            sizes="100vw"
+            className="campus-view"
+            decoding="async"
+            aria-hidden
+            alt=""
+          />
+        )}
+        <div className="container-narrow relative px-5 md:px-8">
           <h1
             data-reveal-item
-            className="font-display mt-3 text-3xl font-bold md:text-5xl"
+            className="font-display text-4xl font-bold md:text-5xl"
           >
             {title}
           </h1>
+          <p
+            data-reveal-item
+            className="mt-2 font-display text-xs tracking-[.12em] text-ember"
+          >
+            {kicker}
+          </p>
           {lead ? (
             <p
               data-reveal-item
-              className="mt-4 max-w-2xl text-base text-mist md:text-lg"
+              className="mt-4 max-w-xl text-sm leading-6 text-paper/90 md:text-base"
             >
               {lead}
             </p>
@@ -79,7 +96,7 @@ export function PageShell({ kicker, title, lead, children }: PageShellProps) {
       </header>
       <div
         data-reveal-scope
-        className="container-narrow px-5 py-12 md:px-8 md:py-16"
+        className="container-narrow px-5 py-9 md:px-8 md:py-12"
       >
         {children}
       </div>

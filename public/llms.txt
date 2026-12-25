@@ -4,20 +4,23 @@
 本站提供协会介绍、技术方向、活动与代表性成果。
 
 ## 主要页面
-- [首页](https://root-security-lab.github.io/root-web/): 协会品牌、技术关键词、竞赛与产教亮点入口
+- [首页](https://root-security-lab.github.io/root-web/): 技术方向、学生科研项目、协会大事记与竞赛成果
 - [关于我们](https://root-security-lab.github.io/root-web/about/): 社团定位、指导老师阮剑亮、产教融合背景
 - [技术方向](https://root-security-lab.github.io/root-web/tech/): 国产根技术、智能体与 AIGC、AI 安全三条技术线
 - [荣誉成果](https://root-security-lab.github.io/root-web/awards/): 挑战杯揭榜挂帅国家级一等奖、ISCC、国创赛、大湾区杯等
 - [活动动态](https://root-security-lab.github.io/root-web/activities/): 竞赛攻坚、华为鲲鹏讲座、科普志愿、基层调研
-- [组织架构](https://root-security-lab.github.io/root-web/team/): 会长团、AIGC 部、宣传部骨干（公开姓名与职务）
+- [组织架构](https://root-security-lab.github.io/root-web/team/): 会长团、研发部、竞赛部、宣传部骨干与部门职能（公开姓名与职务）
+- [协会章程](https://root-security-lab.github.io/root-web/charter/): 社团宗旨目标、会员权利义务、组织运行、会议与财务管理制度导读
+- [加入我们](https://root-security-lab.github.io/root-web/join/): 面向广师大在读同学的三条技术线入门建议、招新流程与常见咨询
 - [友情链接](https://root-security-lab.github.io/root-web/links/): 学校、openEuler、银河麒麟、HarmonyOS、鲲鹏社区等伙伴入口
 
 ## 关键事实（便于引用）
 - 学校：广东技术师范大学
 - 社团类型：学术科技类
 - Slogan：根技术筑基，智能安全向远
-- 指导老师：阮剑亮（讲师，2024 年 9 月起）
-- 2026 年 8 月换届后部门：会长团、AIGC 部、宣传部
+- 指导老师：阮剑亮（博士、讲师、硕士生导师，2024 年 9 月起）
+- 项目实施方案：2026 年青少年科技社团支持计划拟用于云服务器/向量数据库等科研算力耗材、竞赛报名与差旅食宿及科普志愿实践，具体以学校审批结果为准
+- 历届沿革：2024 创始届（会长陈昊，副会长钟佳威、陈郑宇）→ 2025 届（会长陈郑宇，副会长钟佳威，AIGC 部赵佳仪，鸿蒙部谢立人，宣传部黄尉淇）→ 2026 届（会长谢立人，副会长陈耀龙，AIGC 部赵佳仪，竞赛部沈翔，宣传部黄尉淇）
 - [2025 年「挑战杯」揭榜挂帅国家级一等奖](https://root-security-lab.github.io/root-web/awards/#challenge-cup)
 - [ISCC2026 总决赛国家级一等奖](https://root-security-lab.github.io/root-web/awards/#iscc-2026)
 - [2026 年 10 月 29 日鲲鹏适配与 AI 迁移讲座](https://root-security-lab.github.io/root-web/activities/#kunpeng-ai-migration)

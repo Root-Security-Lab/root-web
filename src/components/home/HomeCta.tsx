@@ -1,8 +1,9 @@
 import { lazy, Suspense, useRef, useState } from 'react'
+import { MagneticButton } from '../motion/MagneticButton'
 import { Link } from 'react-router-dom'
 import { site } from '../../content/site'
 import { trackJoinCta } from '../../lib/analytics'
-import { MagneticButton } from '../motion/MagneticButton'
+
 import { useScrollReveal } from '../../hooks/useScrollReveal'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { useWebGL } from '../../hooks/useWebGL'
@@ -52,7 +53,7 @@ export function HomeCta() {
           </p>
           <div
             data-reveal-item
-            className="relative z-[1] mx-auto mt-8 flex w-fit flex-wrap justify-center gap-3"
+            className="reading-links relative z-[1] mx-auto mt-8 w-fit"
             onPointerEnter={(event) => {
               if (event.pointerType === 'mouse') setHovered(true)
             }}
@@ -63,21 +64,18 @@ export function HomeCta() {
                 setFocused(false)
             }}
           >
+            <Link to="/join/" onClick={() => trackJoinCta('home_cta_join')}>
+              加入我们
+            </Link>
+            <Link to="/about/" onClick={() => trackJoinCta('home_cta_about')}>
+              先了解协会
+            </Link>
             <MagneticButton
               to="/links/"
-              className="btn-press btn-shimmer inline-flex min-h-12 items-center rounded-lg bg-fluoro px-6 py-3.5 text-base font-bold will-change-transform"
-              style={{ color: 'var(--ink)' }}
               onClick={() => trackJoinCta('home_cta_links')}
             >
               浏览友链
             </MagneticButton>
-            <Link
-              to="/about/"
-              className="btn-press inline-flex min-h-12 items-center rounded-lg border border-steel px-6 py-3.5 text-base font-bold text-paper hover:bg-ember/15"
-              onClick={() => trackJoinCta('home_cta_about')}
-            >
-              先了解协会
-            </Link>
           </div>
         </div>
       </div>

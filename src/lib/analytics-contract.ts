@@ -1,5 +1,6 @@
+import { site } from '../content/site'
 /**
- * root-web 官网埋点事件契约 v1.0.1（ROOT-18）
+ * root-web 官网埋点事件契约 v1.1.0（ROOT-18）
  *
  * 源码基线：root-web @ 77dfcfe59bd5ac029ca718247906df11a3808435
  * 平台：Umami（默认 Umami Cloud Hobby；自托管 Umami 与本契约 100% 通用）。
@@ -13,9 +14,9 @@
  * （`p === BASE || p.startsWith(BASE + '/')`），避免误匹配 `/root-web-preview/`。
  */
 
-export const ANALYTICS_SPEC_VERSION = '1.0.1'
+export const ANALYTICS_SPEC_VERSION = '1.1.0'
 
-/** 唯一 7 个合法页面路径（normalizePath 的值域，也是 pageview 白名单）。 */
+/** 唯一 9 个合法页面路径（normalizePath 的值域，也是 pageview 白名单）。 */
 export const PAGE_PATHS = [
   '/',
   '/about/',
@@ -23,12 +24,17 @@ export const PAGE_PATHS = [
   '/awards/',
   '/activities/',
   '/team/',
+  '/join/',
+  '/charter/',
   '/links/',
 ] as const
 export type PagePath = (typeof PAGE_PATHS)[number]
 
-/** 加入协会 CTA：5 个真实源码入口（全站无独立招新表单，本事件为入会/了解意愿代理指标）。 */
+/** 加入协会 CTA：8 个真实源码入口（全站无独立招新表单，本事件为入会/了解意愿代理指标）。 */
 export const CTA_IDS = [
+  'home_cta_join',
+  'nav_join_desktop',
+  'nav_join_mobile',
   'home_cta_links',
   'home_cta_about',
   'hero_primary_about',
@@ -36,20 +42,37 @@ export const CTA_IDS = [
   'nav_links_mobile',
 ] as const
 export type CtaId = (typeof CTA_IDS)[number]
-export type CtaDestination = '/links/' | '/about/'
+export type CtaDestination = '/join/' | '/links/' | '/about/'
 
-/** 奖项详情：site.ts 的 5 个奖项 ID。 */
+/** 奖项详情：site.ts 的 18 个奖项 ID。 */
 export const AWARD_IDS = [
   'challenge-cup',
   'iscc-2026',
   'smart-car',
   'zhiyu-yunshu',
   'greater-bay-area-cup',
+  'ciscn-2026',
+  'cumcm-2024',
+  'gba-2024',
+  'guochuang-2024',
+  '51mcm-2024',
+  'huashubei-2024',
+  'baidu-llm-2023',
+  'apmcm-2023',
+  'huashubei-2023',
+  '51mcm-2023',
+  'science-communication-2024',
+  'lanqiao-python',
+  'huashubei-2025',
 ] as const
 export type AwardId = (typeof AWARD_IDS)[number]
 export type AwardEntry = 'awards_page' | 'home_strip'
 
-/** 外链点击：site.ts 的 6 个友链 ID。 */
+export function asAwardId(id: string): AwardId | null {
+  return (AWARD_IDS as readonly string[]).includes(id) ? (id as AwardId) : null
+}
+
+/** 外链点击：site.ts 的 8 个友链 ID。 */
 export const LINK_IDS = [
   'school',
   'openeuler',
@@ -57,6 +80,8 @@ export const LINK_IDS = [
   'harmonyos',
   'kunpeng',
   'openatom',
+  'expl0rer-ct',
+  'moyuan',
 ] as const
 export type LinkId = (typeof LINK_IDS)[number]
 
@@ -110,12 +135,19 @@ export function isPagePath(path: string): path is PagePath {
   return (PAGE_PATHS as readonly string[]).includes(path)
 }
 
+export function asLinkId(id: string): LinkId | null {
+  return (LINK_IDS as readonly string[]).includes(id) ? (id as LinkId) : null
+}
+
 /* ------------------------------------------------------------------ */
 /* 分析侧查表常量：仅用于报表解读与终审对账，不进 payload。              */
 /* ------------------------------------------------------------------ */
 
 /** placement 由 cta_id 查表映射，不占事件属性配额。 */
 export const CTA_PLACEMENT: Record<CtaId, string> = {
+  home_cta_join: 'home_cta',
+  nav_join_desktop: 'nav_desktop',
+  nav_join_mobile: 'nav_mobile',
   home_cta_links: 'home_cta',
   home_cta_about: 'home_cta',
   hero_primary_about: 'hero',
@@ -124,6 +156,9 @@ export const CTA_PLACEMENT: Record<CtaId, string> = {
 }
 
 export const CTA_DESTINATION: Record<CtaId, CtaDestination> = {
+  home_cta_join: '/join/',
+  nav_join_desktop: '/join/',
+  nav_join_mobile: '/join/',
   home_cta_links: '/links/',
   home_cta_about: '/about/',
   hero_primary_about: '/about/',
@@ -132,43 +167,25 @@ export const CTA_DESTINATION: Record<CtaId, CtaDestination> = {
 }
 
 /** award_title / award_level / award_year 由 award_id 查表映射，不进 payload。 */
-export const AWARD_META: Record<
-  AwardId,
-  { title: string; level: '国家级' | '省级'; year: number }
-> = {
-  'challenge-cup': {
-    title:
-      '第十九届「挑战杯」中国青年科技创新「揭榜挂帅」擂台赛 · 国家级一等奖',
-    level: '国家级',
-    year: 2025,
-  },
-  'iscc-2026': {
-    title: 'ISCC2026 总决赛 · 国家级一等奖',
-    level: '国家级',
-    year: 2026,
-  },
-  'smart-car': {
-    title: '第 21 届全国大学生智能汽车竞赛智慧医疗赛道 · 国家级二等奖',
-    level: '国家级',
-    year: 2026,
-  },
-  'zhiyu-yunshu': {
-    title: '中国国际大学生创新大赛（2026）省赛「智域云戍」· 省级铜奖',
-    level: '省级',
-    year: 2026,
-  },
-  'greater-bay-area-cup': {
-    title: '「大湾区杯」粤港澳 AI for Science · 省级二等奖',
-    level: '省级',
-    year: 2025,
-  },
-}
+type Award = (typeof site.awards.items)[number]
+export const AWARD_META = Object.fromEntries(
+  site.awards.items.map(({ id, title, level, year }) => [
+    id,
+    { title, level, year },
+  ]),
+) as Record<AwardId, Pick<Award, 'title' | 'year' | 'level'>>
 
 /** link_name / link_tag 由 link_id 查表映射，不进 payload；host 仅主机名。 */
 export const LINK_META: Record<
   LinkId,
-  { name: string; tag: '学校' | '开源' | '产教'; host: string }
+  { name: string; tag: '学校' | '开源' | '产教' | '技术'; host: string }
 > = {
+  'expl0rer-ct': { name: 'Expl0rer.Ct', tag: '技术', host: 'expl0rer.top' },
+  moyuan: {
+    name: "Moyuan's website",
+    tag: '技术',
+    host: 'moyuan10086.github.io',
+  },
   school: { name: '广东技术师范大学', tag: '学校', host: 'www.gpnu.edu.cn' },
   openeuler: { name: 'openEuler', tag: '开源', host: 'www.openeuler.org' },
   kylin: { name: '银河麒麟', tag: '开源', host: 'www.kylinos.cn' },

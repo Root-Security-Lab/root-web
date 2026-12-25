@@ -40,7 +40,7 @@ export function Footer() {
             站点地图
           </h2>
           <ul className="flex flex-wrap items-center gap-x-6 gap-y-1">
-            {site.nav.map((item) => (
+            {[...site.nav, ...site.footerExtraLinks].map((item) => (
               <li key={item.href}>
                 <Link
                   to={item.href}

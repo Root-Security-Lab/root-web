@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "workspaceScopePattern": "",
+  "globalStopChecks": {
+    "forbiddenStagedPatterns": [
+      {
+        "pattern": "(?:^|/)\\.env(?:\\.(?!example$|sample$|template$).+)?$",
+        "message": "Local .env secret file must not be staged or committed"
+      },
+      {
+        "pattern": "(?:^|/)(?:id_rsa|id_ed25519|.*\\.(?:pem|p12|key))$",
+        "message": "Private key or certificate file must not be staged or committed"
+      }
+    ],
+    "addedLineRules": [
+      {
+        "skipTests": true,
+        "includeComments": true,
+        "pattern": "(?:AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|glpat-[A-Za-z0-9_-]{20,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)",
+        "message": "Possible hardcoded secret or private key detected"
+      },
+      {
+        "includeComments": true,
+        "pattern": "^(?:<{7}\\s|>{7}\\s)",
+        "message": "Unresolved Git merge conflict marker detected"
+      }
+    ]
+  },
+  "profiles": [
+    {
+      "id": "root-web",
+      "label": "根技术协会官网",
+      "cardPath": "website-guardrails.md",
+      "repoPathPattern": "(?:^|/)web$",
+      "detectFiles": ["src/content/site.json"],
+      "promptPattern": "(frontend|前端|\\.vue\\b|\\.tsx?\\b|vitest|vue-tsc|eslint|pinia|react|组件)",
+      "rulePathPatterns": [
+        "/(?:\\.agents|\\.claude|docs)/rules/[A-Za-z0-9._/-]+\\.md"
+      ],
+      "requiredFiles": ["src/content/site.json"],
+      "stopChecks": {
+        "forbiddenFilePatterns": [
+          {
+            "pattern": "(?:^|/)locales/.*all\\.json$",
+            "message": "Do not hand-edit generated locale bundle file"
+          }
+        ],
+        "forbiddenStagedPatterns": [],
+        "addedLineRules": [
+          {
+            "filePattern": "\\.(?:ts|tsx|vue)$",
+            "skipTests": true,
+            "pattern": "\\bas\\s+any\\b",
+            "message": "Forbidden `as any` assertion introduced"
+          },
+          {
+            "filePattern": "\\.(?:ts|tsx|vue)$",
+            "skipTests": true,
+            "pattern": "\\bas\\s+unknown\\s+as\\b",
+            "message": "Unjustified double assertion `as unknown as` introduced"
+          },
+          {
+            "filePattern": "\\.(?:ts|tsx|js|jsx|vue)$",
+            "skipTests": true,
+            "pattern": "\\bdebugger\\b",
+            "message": "Leftover `debugger` statement detected"
+          },
+          {
+            "filePattern": "\\.(?:ts|tsx|vue)$",
+            "skipTests": true,
+            "includeComments": true,
+            "pattern": "@ts-nocheck\\b",
+            "message": "File-wide `@ts-nocheck` bypass introduced"
+          }
+        ],
+        "runPhpLint": false
+      }
+    }
+  ]
+}
