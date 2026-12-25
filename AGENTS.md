@@ -16,7 +16,7 @@
 | 改文案 / 成员 / SEO            | `.agents/rules/icc-content-review.md`     |
 | 送审 / 发布检查                | `.agents/skills/icc-site-review/SKILL.md` |
 
-文案源在仓库外：`../文案/官网文案.md` → `src/content/site.ts`。
+文案源在仓库外：`../文案/官网文案.md` → `src/content/site.json`。静态展示数据放 JSON，组件优先复用，禁止重复实现相同职责。
 
 ## 官网编辑原则
 
@@ -28,14 +28,12 @@
 
 - 主标：根技术与智能安全协会（不用 ICC 主标）
 - 成员仅姓名 + 职务（+ 部门）；无隐私字段上线
-- 无「待确认」上线文案；肖像未授权不用社区合影
+- 无「待确认」上线文案；协会成员照片按用户确认可保留露脸，其他未授权人像不用
 - Token 色板：`src/styles/tokens.css`
 - Commit 前用户确认；禁止 force push / hard reset
 
 ## Verification
 
 ```bash
-npm run validate:content
-npm run lint
-npm run build
+npm run review:check
 ```

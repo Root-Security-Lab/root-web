@@ -88,7 +88,7 @@ export function ActivitiesPage() {
                 <figure className="img-zoom hover-lift overflow-hidden bg-paper-deep">
                   <LazyImage
                     src={item.image}
-                    alt={'alt' in item ? item.alt : ''}
+                    alt={item.alt ?? ''}
                     className={
                       'alt' in item
                         ? 'w-full h-auto'
@@ -96,7 +96,7 @@ export function ActivitiesPage() {
                     }
                   />
                 </figure>
-              ) : 'letters' in item ? (
+              ) : item.letters ? (
                 <AppointmentLetters letters={item.letters} />
               ) : (
                 <div
@@ -107,7 +107,7 @@ export function ActivitiesPage() {
                 </div>
               )}
               <div>
-                {'logo' in item && (
+                {item.logo && (
                   <LazyImage {...item.logo} className="h-auto w-44" />
                 )}
                 {item.date && (
@@ -131,7 +131,7 @@ export function ActivitiesPage() {
                 <p className="mt-3 text-base leading-relaxed text-steel">
                   {item.body}
                 </p>
-                {'link' in item && (
+                {item.link && (
                   <Link
                     to={item.link.href}
                     className="mt-4 inline-block font-semibold text-fluoro-deep hover:underline"

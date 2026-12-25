@@ -23,6 +23,7 @@ export function LinksPage() {
         description={pageMeta.links.description}
         path={pageMeta.links.path}
       />
+      {/* Link destinations are the page's main content; skip the repeated campus photo. */}
       <PageShell
         banner={false}
         kicker="LINKS"

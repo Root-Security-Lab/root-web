@@ -1,6 +1,5 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { certificateThumb } from '../../content/certificateFiles'
 import { site } from '../../content/site'
 import { trackAwardDetail } from '../../lib/analytics'
 import { asAwardId } from '../../lib/analytics-contract'
@@ -8,7 +7,7 @@ import { useCountUp } from '../../hooks/useCountUp'
 import { usePointerSpotlight } from '../../hooks/usePointerSpotlight'
 import { useScrollReveal } from '../../hooks/useScrollReveal'
 import { Coverflow } from '../motion/Coverflow'
-import { LazyImage } from '../ui/LazyImage'
+import { AwardImage } from '../ui/AwardImage'
 
 const items = site.awards.items
 
@@ -77,11 +76,7 @@ export function HomeAwardsStrip() {
                 if (awardId) trackAwardDetail(awardId, 'home_strip')
               }}
             >
-              <LazyImage
-                src={certificateThumb(item.image)}
-                alt=""
-                draggable={false}
-              />
+              <AwardImage src={item.image} />
             </Link>
           )}
           renderCaption={(active) => {
