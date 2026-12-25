@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { certificateThumb } from '../../content/certificateFiles'
 import { site } from '../../content/site'
 import { usePointerSpotlight } from '../../hooks/usePointerSpotlight'
 import { ScrollReveal } from '../motion/ScrollReveal'
@@ -72,7 +73,7 @@ export function HomeSpotlight() {
                 aria-label={story.cta}
               >
                 <LazyImage
-                  src={story.image}
+                  src={certificateThumb(story.image)}
                   alt=""
                   className={
                     story.to === '/awards/#challenge-cup'

@@ -138,23 +138,31 @@ export function Coverflow<T>({
           <span className="sr-only" role="status">
             {getStatus(active)}
           </span>
-          <label className="relative flex min-h-11 items-center gap-2 px-3 text-sm font-semibold tabular-nums focus-within:outline md:hidden">
-            {String(active + 1).padStart(2, '0')} / {items.length}{' '}
-            <span aria-hidden>⌄</span>
-            <select
-              className="absolute inset-0 size-full cursor-pointer opacity-0"
-              aria-label={label}
-              value={active}
-              onChange={(event) => setSelected(Number(event.target.value))}
-            >
-              {items.map((item, index) => (
-                <option key={itemKey(item)} value={index}>
-                  {getStatus(index)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="hidden flex-wrap justify-center md:flex">
+          {items.length > 8 && (
+            <label className="relative flex min-h-11 items-center gap-2 px-3 text-sm font-semibold tabular-nums focus-within:outline md:hidden">
+              {String(active + 1).padStart(2, '0')} / {items.length}{' '}
+              <span aria-hidden>⌄</span>
+              <select
+                className="absolute inset-0 size-full cursor-pointer opacity-0"
+                aria-label={label}
+                value={active}
+                onChange={(event) => setSelected(Number(event.target.value))}
+              >
+                {items.map((item, index) => (
+                  <option key={itemKey(item)} value={index}>
+                    {getStatus(index)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <div
+            className={
+              items.length > 8
+                ? 'hidden flex-wrap justify-center md:flex'
+                : 'flex flex-wrap justify-center'
+            }
+          >
             {items.map((item, index) => (
               <button
                 key={itemKey(item)}

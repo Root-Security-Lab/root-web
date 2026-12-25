@@ -1,0 +1,78 @@
+.friend-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 26px;
+  align-items: start;
+  line-height: 1.65;
+}
+.friend-process {
+  background: var(--night-soft);
+  color: var(--paper);
+  border: 1px solid var(--grid);
+  border-radius: 14px;
+  padding: 23px;
+  min-width: 0;
+}
+.friend-process h2 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.friend-process p {
+  font-size: 13px;
+  color: var(--mist);
+  margin-top: 2px;
+}
+.friend-process ol {
+  list-style: none;
+  padding: 0;
+  margin: 22px 0 24px;
+}
+.friend-process li {
+  display: flex;
+  position: relative;
+  gap: 13px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.friend-process li:not(:last-child) {
+  padding-bottom: 21px;
+}
+.friend-process li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 29px;
+  bottom: 0;
+  border-left: 1px solid var(--grid);
+}
+.friend-process li span {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--grid);
+  color: var(--fluoro);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.friend-process small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--mist);
+  font-weight: 400;
+  margin-top: 3px;
+}
+.friend-process .friend-note {
+  border-top: 1px solid var(--grid);
+  padding-top: 17px;
+}
+@media (max-width: 800px) {
+  .friend-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

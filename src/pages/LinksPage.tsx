@@ -1,16 +1,15 @@
 import { useRef } from 'react'
+import { ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { applicationPath } from '../features/friend-links/route'
 import { Seo } from '../components/seo/Seo'
 import { LazyImage } from '../components/ui/LazyImage'
 import { pageMeta } from '../config/siteMeta'
 import { site } from '../content/site'
 import { trackOutboundLink } from '../lib/analytics'
-import { LINK_IDS, type LinkId } from '../lib/analytics-contract'
+import { asLinkId } from '../lib/analytics-contract'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { PageShell } from './PageShell'
-
-function asLinkId(id: string): LinkId | null {
-  return (LINK_IDS as readonly string[]).includes(id) ? (id as LinkId) : null
-}
 
 export function LinksPage() {
   const listRef = useRef<HTMLUListElement | null>(null)
@@ -30,9 +29,20 @@ export function LinksPage() {
         title={site.links.title}
         lead={site.links.headline}
       >
-        <p className="max-w-3xl text-base leading-relaxed text-steel md:text-lg">
-          {site.links.body}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-5">
+          <p className="max-w-3xl text-base leading-relaxed text-steel md:text-lg">
+            {site.links.body}
+          </p>
+          {applicationPath && (
+            <Link
+              to={applicationPath + '/'}
+              className="btn-press inline-flex min-h-[46px] items-center gap-3 rounded-lg bg-night px-6 py-3 text-[15px] font-bold text-fluoro hover:bg-grid focus-visible:outline-fluoro-deep"
+            >
+              {site.links.application.cta}
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
 
         <ul ref={listRef} className="mt-10 grid gap-x-12 sm:grid-cols-2">
           {site.links.items.map((item) => (

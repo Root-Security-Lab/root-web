@@ -1,0 +1,62 @@
+{
+  "pageTitle": "友链申请表单预览",
+  "toolbar": {
+    "label": "原型状态切换",
+    "title": "原型交互预览",
+    "description": "只使用示例资料。所有提交均为模拟，不发送邮件。",
+    "groupLabel": "预览状态",
+    "states": {
+      "idle": "填写表单",
+      "submitting": "提交中",
+      "success": "成功",
+      "error": "发送失败",
+      "rate_limited": "请求频繁"
+    }
+  },
+  "fillSample": "填入示例",
+  "sample": {
+    "name": "示例开源社团",
+    "url": "https://example.org",
+    "category": "开源社区",
+    "email": "contact@example.org",
+    "description": "一个聚焦开源技术与安全实践的学生技术社团。",
+    "logo": "https://example.org/logo.png",
+    "reciprocal": "https://example.org/links"
+  },
+  "successDetail": "申请编号 {id} · 模拟数据",
+  "rateLimitedDetail": "限流等待 · 模拟数据",
+  "mail": {
+    "title": "查看模拟邮件格式",
+    "empty": "点击「成功」或完成模拟提交后显示示例邮件。",
+    "recipient": "收件人：审核邮箱（预览已隐藏）",
+    "subject": "主题：",
+    "replyTo": "Reply-To："
+  },
+  "contact": {
+    "label": "第二个表单示例",
+    "title": "联络表单",
+    "description": "仅用于验证复用。两份表单分别填写和提交，互不影响。",
+    "topic": {
+      "label": "留言主题",
+      "placeholder": "请输入主题"
+    },
+    "message": {
+      "label": "留言内容",
+      "placeholder": "请使用示例内容"
+    },
+    "duplicateMessage": "留言内容不能与主题相同。",
+    "submitLabel": "发送留言",
+    "submitting": {
+      "title": "正在提交留言",
+      "description": "即将完成模拟提交。"
+    },
+    "success": {
+      "title": "留言已提交",
+      "description": "这条示例留言不会发送到真实邮箱。",
+      "detail": "模拟编号 {id}",
+      "action": "再写一条"
+    },
+    "errorDescription": "暂时无法提交留言。内容已保留，请稍后重试。"
+  },
+  "footer": "产品交互原型 V3"
+}

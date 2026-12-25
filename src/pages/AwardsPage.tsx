@@ -9,14 +9,10 @@ import { AwardImage } from '../components/ui/AwardImage'
 import { pageMeta } from '../config/siteMeta'
 import { site } from '../content/site'
 import { trackAwardDetail } from '../lib/analytics'
-import { AWARD_IDS, type AwardId } from '../lib/analytics-contract'
+import { asAwardId } from '../lib/analytics-contract'
 import { useCountUp } from '../hooks/useCountUp'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { PageShell } from './PageShell'
-
-function asAwardId(id: string): AwardId | null {
-  return (AWARD_IDS as readonly string[]).includes(id) ? (id as AwardId) : null
-}
 
 function AwardOrdinal({ index }: { index: number }) {
   const ref = useRef<HTMLSpanElement | null>(null)

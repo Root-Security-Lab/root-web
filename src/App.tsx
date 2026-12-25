@@ -7,6 +7,8 @@ import { CharterPage } from './pages/CharterPage'
 import { HomePage } from './pages/HomePage'
 import { JoinPage } from './pages/JoinPage'
 import { LinksPage } from './pages/LinksPage'
+import { FriendLinkApplyPage } from './pages/FriendLinkApplyPage'
+import { accessKey, applicationPath } from './features/friend-links/route'
 import { TeamPage } from './pages/TeamPage'
 import { TechPage } from './pages/TechPage'
 
@@ -34,6 +36,12 @@ export default function App() {
         <Route path="charter" element={<CharterPage />} />
         <Route path="join" element={<JoinPage />} />
         <Route path="links" element={<LinksPage />} />
+        {accessKey && applicationPath && (
+          <Route
+            path={applicationPath}
+            element={<FriendLinkApplyPage accessKey={accessKey} />}
+          />
+        )}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

@@ -131,6 +131,14 @@ export function isPagePath(path: string): path is PagePath {
   return (PAGE_PATHS as readonly string[]).includes(path)
 }
 
+export function asAwardId(id: string): AwardId | null {
+  return (AWARD_IDS as readonly string[]).includes(id) ? (id as AwardId) : null
+}
+
+export function asLinkId(id: string): LinkId | null {
+  return (LINK_IDS as readonly string[]).includes(id) ? (id as LinkId) : null
+}
+
 /* ------------------------------------------------------------------ */
 /* 分析侧查表常量：仅用于报表解读与终审对账，不进 payload。              */
 /* ------------------------------------------------------------------ */
