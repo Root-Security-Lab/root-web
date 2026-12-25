@@ -11,6 +11,12 @@ import { PageShell } from './PageShell'
 
 export function AboutPage() {
   const contentRef = useRef<HTMLDivElement | null>(null)
+  const sectionLinks = [
+    { href: '#profile', label: '协会简介' },
+    { href: '#support-plan', label: site.about.supportPlan.title },
+    { href: '#videos', label: site.about.videosTitle },
+    { href: '#timeline', label: site.about.timelineTitle },
+  ]
 
   useScrollReveal(contentRef, { y: 22, stagger: 0.1 })
 
@@ -22,22 +28,28 @@ export function AboutPage() {
         path={pageMeta.about.path}
       />
       <PageShell kicker="ABOUT" title={site.about.title} lead={site.about.lead}>
-        <div ref={contentRef} className="space-y-14 md:space-y-16">
+        <div ref={contentRef} className="space-y-12 md:space-y-16">
           <nav
             aria-label="关于我们目录"
-            className="flex flex-wrap gap-x-8 gap-y-2 border-b border-mist/50 pb-5 text-sm font-medium text-steel md:text-base"
+            className="-mx-5 overflow-x-auto border-y border-mist/50 px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0"
           >
-            <Link to="#profile">协会简介</Link>
-            <Link to="#support-plan">科研与竞赛支持</Link>
-            <Link to="#videos">协会影像</Link>
-            <Link to="#timeline">发展历程</Link>
-            <Link to="/team/">团队成员</Link>
-            <Link to="/charter/">协会章程</Link>
+            <ul className="flex w-max min-w-full gap-6 whitespace-nowrap text-sm font-semibold text-steel md:gap-8">
+              {sectionLinks.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    className="inline-flex min-h-14 items-center border-b-2 border-transparent px-1 hover:border-fluoro-deep hover:text-fluoro-deep"
+                    to={item.href}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
           <section
             id="profile"
             aria-labelledby="intro-title"
-            className="feature-spread"
+            className="scroll-mt-28 grid items-center gap-6 lg:grid-cols-2 lg:gap-16"
           >
             <div data-reveal-item>
               <h2 id="intro-title" className="directory-heading">
@@ -72,18 +84,18 @@ export function AboutPage() {
           </section>
           <section
             id="support-plan"
+            className="scroll-mt-28 grid items-center gap-6 border-y border-mist/55 py-12 lg:grid-cols-2 lg:gap-16 md:py-16"
             data-reveal-item
             aria-labelledby="about-support-heading"
-            className="feature-spread border-y border-mist/55 py-12 md:py-16"
           >
-            <figure className="img-zoom overflow-hidden md:order-first">
+            <figure className="img-zoom overflow-hidden lg:order-first">
               <LazyImage
                 src={site.about.supportPlan.image}
                 alt="协会宣传片中的实验室数据监测屏"
                 className="aspect-[3/2] w-full object-cover"
               />
             </figure>
-            <div className="order-first md:order-last">
+            <div className="order-first lg:order-last">
               <h2 id="about-support-heading" className="directory-heading">
                 {site.about.supportPlan.title}
               </h2>
@@ -105,6 +117,7 @@ export function AboutPage() {
           </section>
           <section
             id="videos"
+            className="scroll-mt-28"
             data-reveal-item
             aria-labelledby="about-videos-heading"
           >
@@ -154,6 +167,7 @@ export function AboutPage() {
 
           <section
             id="timeline"
+            className="scroll-mt-28"
             data-reveal-item
             aria-labelledby="about-timeline-heading"
           >
@@ -184,17 +198,40 @@ export function AboutPage() {
             </ol>
           </section>
 
-          <nav aria-label="制度与招新入口" className="reading-links">
+          <nav
+            aria-label="继续了解协会"
+            className="grid gap-x-10 gap-y-4 sm:grid-cols-2"
+          >
             {site.about.quickLinks.map((item) => (
-              <Link key={item.href} to={item.href}>
-                {item.title}
+              <Link
+                key={item.href}
+                to={item.href}
+                className="group border-t border-mist/60 py-5 hover:border-fluoro-deep"
+              >
+                <p className="font-mono text-xs tracking-[0.12em] text-fluoro-deep">
+                  {item.kicker}
+                </p>
+                <h3 className="mt-2 text-lg font-bold text-ink group-hover:text-fluoro-deep">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-steel">
+                  {item.description}
+                </p>
+                <span className="mt-4 inline-block text-sm font-semibold text-fluoro-deep">
+                  {item.cta} →
+                </span>
               </Link>
             ))}
           </nav>
-          <section data-reveal-item aria-labelledby="about-faq-heading">
+          <section
+            data-reveal-item
+            className="scroll-mt-28"
+            aria-labelledby="about-faq-heading"
+          >
             <h2 id="about-faq-heading" className="directory-heading">
               {site.about.faqTitle}
             </h2>
+            <p className="mt-3 text-steel">{site.about.faqLead}</p>
             <Accordion items={site.about.faq} className="mt-8" />
           </section>
         </div>
