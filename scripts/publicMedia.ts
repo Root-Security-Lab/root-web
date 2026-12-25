@@ -7,10 +7,10 @@ import type { Plugin } from 'vite'
 
 // Opaque redactions in source pixels. Reject a replacement until its layout is reviewed.
 const protections = {
-  // Approved unmasked PDF page 2, including the verification QR code and serial.
+  // Mask the printed certificate number; leave the verification QR code visible.
   'award-challenge-cup.jpg': {
     hash: '55982b39f6ffc94f990ab9e6885d8131458a5c67ab79d03be138fc0c70df9dd2',
-    regions: [],
+    regions: [[1920, 1445, 900, 90]],
   },
   'award-huashubei-2025.jpg': {
     hash: '97d4954a6bde135e7fac97c70e74629710b27d931422a5d0aece54d6e1ad8858',

@@ -2,18 +2,14 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../../content/site'
 import { trackAwardDetail } from '../../lib/analytics'
-import { AWARD_IDS, type AwardId } from '../../lib/analytics-contract'
+import { asAwardId } from '../../lib/analytics-contract'
 import { useCountUp } from '../../hooks/useCountUp'
 import { usePointerSpotlight } from '../../hooks/usePointerSpotlight'
 import { useScrollReveal } from '../../hooks/useScrollReveal'
 import { Coverflow } from '../motion/Coverflow'
-import { LazyImage } from '../ui/LazyImage'
+import { AwardImage } from '../ui/AwardImage'
 
 const items = site.awards.items
-
-function asAwardId(id: string): AwardId | null {
-  return (AWARD_IDS as readonly string[]).includes(id) ? (id as AwardId) : null
-}
 
 export function HomeAwardsStrip() {
   const sectionRef = useRef<HTMLElement | null>(null)
@@ -80,7 +76,7 @@ export function HomeAwardsStrip() {
                 if (awardId) trackAwardDetail(awardId, 'home_strip')
               }}
             >
-              <LazyImage src={item.image} alt="" draggable={false} />
+              <AwardImage src={item.image} />
             </Link>
           )}
           renderCaption={(active) => {

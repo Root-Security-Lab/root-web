@@ -81,7 +81,7 @@ export function CharterPage() {
                 ))}
                 <h2 className="font-display text-xl font-bold">{title}</h2>
                 <p className="text-pretty leading-8 text-ink/80">{body}</p>
-                {'link' in topic && (
+                {topic.link && (
                   <Link
                     to={topic.link.href}
                     className="text-sm font-semibold text-fluoro-deep underline-offset-4 hover:underline md:text-right"

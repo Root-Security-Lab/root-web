@@ -7,6 +7,7 @@ type CoverflowProps<T> = {
   nextLabel: string
   itemKey: (item: T) => string
   renderItem: (item: T, index: number, current: boolean) => ReactNode
+  /** Renders caller-specific item details outside the transformed carousel. */
   renderCaption?: (active: number) => ReactNode
   getStatus: (active: number) => string
   cardClassName?: string

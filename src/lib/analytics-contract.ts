@@ -68,6 +68,10 @@ export const AWARD_IDS = [
 export type AwardId = (typeof AWARD_IDS)[number]
 export type AwardEntry = 'awards_page' | 'home_strip'
 
+export function asAwardId(id: string): AwardId | null {
+  return (AWARD_IDS as readonly string[]).includes(id) ? (id as AwardId) : null
+}
+
 /** 外链点击：site.ts 的 8 个友链 ID。 */
 export const LINK_IDS = [
   'school',

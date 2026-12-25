@@ -20,26 +20,31 @@ function read(rel) {
   return readFileSync(path, 'utf8')
 }
 
-const siteTs = read('src/content/site.ts')
+const siteJson = read('src/content/site.json')
+const site = JSON.parse(siteJson || '{}')
+const siteText = siteJson.replace(
+  /"([A-Za-z_$][\w$]*)":/g,
+  '$1:',
+)
 const siteMetaTs = read('src/config/siteMeta.ts')
 const sitemap = read('public/sitemap.xml')
 const robots = read('public/robots.txt')
 const envExample = read('.env.example')
 
 // --- Brand ---
-const brandOk = /brand:\s*'根技术与智能安全协会'/.test(siteTs)
+const brandOk = /brand:\s*['"]根技术与智能安全协会['"]/.test(siteText)
 if (!brandOk) {
-  errors.push('site.ts：主 brand 必须为「根技术与智能安全协会」')
+  errors.push('site.json：主 brand 必须为「根技术与智能安全协会」')
 }
 
-const brandAsIcc = /brand:\s*['"]ICC['"]/i.test(siteTs)
+const brandAsIcc = /brand:\s*['"]ICC['"]/i.test(siteText)
 if (brandAsIcc) {
-  errors.push('site.ts：禁止用 ICC 作为 brand 主标')
+  errors.push('site.json：禁止用 ICC 作为 brand 主标')
 }
 
-const heroBrandIcc = /hero:\s*\{[^}]*brand:\s*['"]ICC['"]/is.test(siteTs)
+const heroBrandIcc = /hero:\s*\{[^}]*brand:\s*['"]ICC['"]/is.test(siteText)
 if (heroBrandIcc) {
-  errors.push('site.ts：禁止用 ICC 作为 hero.brand 主标')
+  errors.push('site.json：禁止用 ICC 作为 hero.brand 主标')
 }
 
 // --- Pending / 送审阻断文案（可见 note）---
@@ -50,42 +55,58 @@ const pendingPatterns = [
   /FIXME:\s*publish/i,
 ]
 for (const re of pendingPatterns) {
-  if (re.test(siteTs)) {
-    errors.push(`site.ts：存在发布阻断文案（匹配 ${re}）。清理后再送审。`)
+  if (re.test(siteText)) {
+    errors.push(`site.json：存在发布阻断文案（匹配 ${re}）。清理后再送审。`)
   }
 }
 
 // --- Privacy field names / values in content ---
-const privacyKeyRe =
-  /\b(className|grade|gender|sex|phone|mobile|wechat|email|idCard|身份证|班级|性别|手机|电话|微信|邮箱|QQ)\b/i
 // Only flag object keys that look like member PII, not CSS className in components —
 // this file is content-only, so className should not appear; still check Chinese PII labels.
-const privacyHits = siteTs.match(
+const privacyHits = siteText.match(
   /(?:班级|性别|手机号?|电话|微信号?|邮箱|身份证|联系方式)\s*[：:=]/g,
 )
 if (privacyHits) {
   errors.push(
-    `site.ts：疑似隐私字段文案上线（${[...new Set(privacyHits)].join('、')}）`,
+    `site.json：疑似隐私字段文案上线（${[...new Set(privacyHits)].join('、')}）`,
   )
 }
 
-const memberBlock = siteTs.match(/members:\s*\[[\s\S]*?\]/)?.[0] ?? ''
-if (memberBlock) {
-  const forbiddenMemberKeys =
-    /\b(class|grade|gender|sex|phone|mobile|wechat|email|qq)\s*:/i
-  if (forbiddenMemberKeys.test(memberBlock)) {
-    errors.push('site.ts：members 仅允许 name / role / dept，禁止隐私字段')
+const memberLists = []
+if (!Array.isArray(site.team?.members)) {
+  errors.push('site.json：缺少 team.members')
+} else {
+  memberLists.push(site.team.members)
+}
+
+if (site.team?.history !== undefined) {
+  if (!Array.isArray(site.team.history)) {
+    errors.push('site.json：team.history 必须为数组')
+  } else {
+    for (const term of site.team.history) {
+      if (!Array.isArray(term?.members)) {
+        errors.push('site.json：每届 team.history 必须包含 members 数组')
+      } else {
+        memberLists.push(term.members)
+      }
+    }
   }
 }
 
-if (privacyKeyRe.test(memberBlock) && /班级|性别/.test(memberBlock)) {
-  errors.push('site.ts：members 含班级/性别等隐私信息')
+for (const members of memberLists) {
+  for (const member of members) {
+    if (!member || typeof member !== 'object' ||
+        Object.keys(member).some((key) => !['name', 'role', 'dept'].includes(key)) ||
+        ['name', 'role', 'dept'].some((key) => typeof member[key] !== 'string' || !member[key].trim())) {
+      errors.push('site.json：成员仅允许非空的 name / role / dept')
+    }
+  }
 }
 
 // --- Hardcoded conflicting award totals ---
-if (/共\s*1[89]\s*项|总计\s*1[89]|1[89]\s*项国家级/.test(siteTs)) {
+if (/共\s*1[89]\s*项|总计\s*1[89]|1[89]\s*项国家级/.test(siteText)) {
   errors.push(
-    'site.ts：勿写死冲突奖项总数（18 vs 19）；改用模糊表述直至口径统一',
+    'site.json：勿写死冲突奖项总数（18 vs 19）；改用模糊表述直至口径统一',
   )
 }
 
