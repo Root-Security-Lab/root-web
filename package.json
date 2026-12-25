@@ -5,11 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test:forms": "node tests/test-friend-links.mjs",
+    "test:forms:ci": "node tests/test-forms-ci.mjs",
+    "preview:forms": "node scripts/preview-forms.mjs",
+    "test:delivery": "node --test tests/test-form-delivery.mjs",
+    "build:form-demo": "node scripts/build-form-demo.mjs",
     "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "lint": "oxlint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "validate:content": "node scripts/validate-content.mjs",
+    "review:check": "npm run validate:content && npm run lint && npm run build",
     "preview": "vite preview",
     "prepare": "husky"
   },
@@ -24,16 +30,19 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
+    "@hcaptcha/react-hcaptcha": "^2.2.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
     "gsap": "^3.15.1",
+    "lucide-react": "^1.94.0",
     "postprocessing": "^6.39.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-helmet-async": "^3.2.0",
     "react-router-dom": "^7.18.7",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -45,6 +54,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "oxlint": "^1.94.0",
+    "playwright": "^1.66.1",
     "prettier": "^3.7.4",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",

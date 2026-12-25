@@ -15,6 +15,10 @@ npm install
 npm run dev
 ```
 
+## 友链申请
+
+从 `/links/` 进入 `/links/apply/`，通过 Web3Forms 提交申请。见[本机预览、收件配置与验收](docs/friend-links.md)和[公共表单接入](docs/public-form.md)。未配置 `VITE_WEB3FORMS_ACCESS_KEY` 时保留原友链列表，隐藏入口且不生成申请页。
+
 ## 构建
 
 ```bash
@@ -25,6 +29,7 @@ npm run preview
 ## 文案与资源
 
 - 文案源：`../文案/官网文案.md` → `src/content/site.ts`
+- 友链申请文案先同步至 `src/content/site.json` 的 `links.application`，由 `site.ts` 引用。
 - 色板：`src/styles/tokens.css`；动效：`src/styles/motion.css`
 - Logo：`public/brand/`；媒体：`public/media/`
 
@@ -43,7 +48,7 @@ npm run preview
 - 内容门禁：`npm run validate:content`
 - Lint：`npm run lint`；格式：`npm run format`
 - Pre-commit：Husky + lint-staged（oxlint + Prettier）
-- CI：GitHub Pages 工作流在 build 前跑 lint 与 validate:content
+- 发往 main 的 PR 自动执行 `npm run review:check`（下列三项）、`npm run test:delivery` 和 `npm run test:forms:ci`。该检查不部署网站。
 
 ```bash
 npm run validate:content

@@ -1,3 +1,5 @@
+import content from './site.json' with { type: 'json' }
+
 export const site = {
   brand: '根技术与智能安全协会',
   school: '广东技术师范大学',
@@ -239,6 +241,7 @@ export const site = {
     title: '友情链接',
     headline: '与学校、开源社区与产教伙伴同行',
     body: '以下为协会日常学习、竞赛与科普协作中常参考的公开入口。欢迎相关站点互换友链。',
+    application: content.links.application,
     items: [
       {
         id: 'school',

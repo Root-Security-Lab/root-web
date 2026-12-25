@@ -1,0 +1,21 @@
+.friend-captcha {
+  width: 304px;
+  max-width: 100%;
+  border-radius: 6px;
+  scroll-margin-top: calc(var(--nav-offset) + 26px);
+}
+.friend-captcha[data-size='compact'] {
+  width: fit-content;
+}
+.friend-captcha iframe {
+  display: block;
+}
+.friend-captcha [role='status'] {
+  min-height: 1.25rem;
+  margin-top: 4px;
+}
+.friend-captcha:focus-visible,
+.friend-captcha iframe:focus-visible {
+  outline: 2px solid var(--fluoro-deep);
+  outline-offset: 4px;
+}

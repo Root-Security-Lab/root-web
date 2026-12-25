@@ -1,4 +1,7 @@
 import { useRef, type ComponentType } from 'react'
+import { ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { applicationPath } from '../features/friend-links/route'
 import { Seo } from '../components/seo/Seo'
 import {
   IconHarmonyOS,
@@ -50,9 +53,20 @@ export function LinksPage() {
         title={site.links.title}
         lead={site.links.headline}
       >
-        <p className="max-w-3xl text-base leading-relaxed text-steel md:text-lg">
-          {site.links.body}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-5">
+          <p className="max-w-3xl text-base leading-relaxed text-steel md:text-lg">
+            {site.links.body}
+          </p>
+          {applicationPath && (
+            <Link
+              to={applicationPath + '/'}
+              className="btn-press inline-flex min-h-[46px] items-center gap-3 rounded-lg bg-night px-6 py-3 text-[15px] font-bold text-fluoro hover:bg-grid focus-visible:outline-fluoro-deep"
+            >
+              {site.links.application.cta}
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
 
         <ul ref={listRef} className="mt-10 grid gap-4 sm:grid-cols-2">
           {site.links.items.map((item) => {
