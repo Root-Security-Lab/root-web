@@ -77,7 +77,7 @@
     grid-template-columns: 1fr 1fr;
   }
 }
-nav[aria-label='关于我们目录'] a:hover {
+nav[data-about-contents] a:hover {
   color: var(--fluoro-deep);
 }
 

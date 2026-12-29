@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { RollingText } from '../motion/RollingText'
 import { useEffect, useId, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
@@ -77,7 +78,7 @@ export function Nav() {
           </Link>
 
           <nav
-            aria-label="主导航"
+            aria-label={copy.nav.desktop}
             className="ml-auto hidden items-center gap-0 xl:gap-1 lg:flex"
           >
             {menuItems.map((item) => (
@@ -106,7 +107,9 @@ export function Nav() {
               aria-controls={menuId}
               onClick={() => setOpen((v) => !v)}
             >
-              <span className="sr-only">{open ? '关闭菜单' : '打开菜单'}</span>
+              <span className="sr-only">
+                {open ? copy.nav.close : copy.nav.open}
+              </span>
               <span aria-hidden className="text-lg leading-none">
                 {open ? '×' : '☰'}
               </span>
@@ -120,7 +123,7 @@ export function Nav() {
           id={menuId}
           role="dialog"
           aria-modal="true"
-          aria-label="站点导航"
+          aria-label={copy.nav.dialog}
           className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-night/95 backdrop-blur-md lg:hidden"
         >
           <div className="flex items-center justify-between px-5 pt-5">
@@ -132,14 +135,14 @@ export function Nav() {
               className="btn-press inline-flex size-11 items-center justify-center rounded-xl border border-paper/30 text-paper"
               onClick={() => setOpen(false)}
             >
-              <span className="sr-only">关闭菜单</span>
+              <span className="sr-only">{copy.nav.close}</span>
               <span aria-hidden className="text-2xl leading-none">
                 ×
               </span>
             </button>
           </div>
           <nav
-            aria-label="移动导航"
+            aria-label={copy.nav.mobile}
             className="motion-stagger flex flex-1 flex-col justify-center px-6 pb-16"
             style={{ color: 'var(--paper)' }}
           >

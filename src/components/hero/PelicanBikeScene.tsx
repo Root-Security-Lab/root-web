@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 type PelicanBikeSceneProps = {
   active: boolean
   enableBloom?: boolean
@@ -9,9 +10,12 @@ export function PelicanBikeScene({ active }: PelicanBikeSceneProps) {
   const toySrc = `${import.meta.env.BASE_URL}toys/pelican-cycling-3d.html?embed=1`
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[#87b7ad]" aria-hidden={!active}>
+    <div
+      className="absolute inset-0 overflow-hidden bg-[#87b7ad]"
+      aria-hidden={!active}
+    >
       <iframe
-        title="鹈鹕踩车"
+        title={copy.pelicanBikeScene.frameTitle}
         src={toySrc}
         className="h-full w-full border-0"
         style={{

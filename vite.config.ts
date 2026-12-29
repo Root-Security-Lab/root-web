@@ -1,4 +1,5 @@
 import { campusBanner } from './scripts/campusBanner.ts'
+import { localizedAssets } from './scripts/localizedAssets.ts'
 import { publicMedia } from './scripts/publicMedia.ts'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -33,6 +34,7 @@ export default defineConfig({
     tailwindcss(),
     publicMedia(),
     campusBanner(),
+    localizedAssets(),
     {
       name: 'project-root-redirect',
       configureServer: redirectProjectRoot,

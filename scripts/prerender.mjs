@@ -17,7 +17,7 @@ const entry = (await readdir(serverDir)).find((file) =>
   /^prerender\.(?:m?js)$/.test(file),
 )
 if (!entry) throw new Error('缺少预渲染入口')
-const { renderRoute, paths, SITE_URL } = await import(
+const { renderRoute, paths, SITE_URL, notFoundTitle } = await import(
   pathToFileURL(resolve(serverDir, entry)).href
 )
 
@@ -70,7 +70,7 @@ for (const path of [...paths.indexed, ...paths.unlisted]) {
 await writeFile(
   'dist/404.html',
   html(
-    '<title>页面未找到</title><meta name="robots" content="noindex">',
+    '<title>' + escape(notFoundTitle) + '</title><meta name="robots" content="noindex">',
     renderRoute('/', true),
   ),
 )

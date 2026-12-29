@@ -40,8 +40,8 @@ if (base) {
   }
 }
 
-const site = JSON.parse(readFileSync('src/content/site.json', 'utf8'))
-const ids = site.tech.items.map((item) => item.id)
+const techGroup = JSON.parse(readFileSync('src/content/locales/zh-CN/tech.json', 'utf8'))
+const ids = techGroup.content.tech.items.map((item) => item.id)
 const expected = ['systems', 'agents', 'security']
 if (ids.length !== expected.length || new Set(ids).size !== ids.length ||
     ids.some((id) => !expected.includes(id))) {

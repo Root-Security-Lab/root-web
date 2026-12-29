@@ -1,0 +1,86 @@
+{
+  "content": {
+    "hero": {
+      "brand": "根技术与智能安全协会",
+      "headline": "国产根技术、智能体与 AI 安全",
+      "primaryCta": {
+        "label": "了解协会",
+        "href": "/about/"
+      },
+      "secondaryCta": {
+        "label": "技术方向",
+        "href": "/tech/"
+      }
+    },
+    "home": {
+      "featuredVideoId": "association-intro",
+      "footerMark": {
+        "trigger": "协会徽标，连续按三次打开彩蛋",
+        "instruction": "轻点徽标发短脉冲，按住再松开发长脉冲。键盘用回车发短脉冲，Shift 加回车发长脉冲。",
+        "short": "短脉冲",
+        "long": "长脉冲",
+        "confirm": "回声收到。根系已同步。",
+        "retry": "信号没对上，正在重播。"
+      },
+      "stories": [
+        {
+          "kicker": "01 · 竞赛",
+          "title": "「一云多芯」云运维平台",
+          "body": "不同芯片的设备，能不能用同一套平台管理？我们在麒麟操作系统上做了一个云运维平台，拿到了第十九届「挑战杯」揭榜挂帅擂台赛全国一等奖。",
+          "image": "/media/award-challenge-cup.jpg",
+          "to": "/awards/#challenge-cup",
+          "cta": "查看荣誉成果"
+        },
+        {
+          "kicker": "02 · 讲座",
+          "title": "鲲鹏适配与 AI 迁移",
+          "body": "在科创楼 205 的公开讲座上，同学们一起学习怎样把应用迁移到鲲鹏平台。",
+          "image": "/media/activity-lecture.jpg",
+          "to": "/activities/#kunpeng-ai-migration",
+          "cta": "查看活动动态"
+        },
+        {
+          "kicker": "03 · 实践",
+          "title": "广东技术师范大学百度飞桨领航团",
+          "body": "协会成员参与飞桨开发者团队的日常运营，和指导老师一起组织校内 AI 学习与实践活动。",
+          "image": "/media/west-lab-768.webp",
+          "to": "/activities/#paddle",
+          "cta": "了解飞桨活动"
+        }
+      ],
+      "spotlightTitle": "我们在做什么",
+      "spotlightLead": "在西校区的信创适配中心，我们给国产系统装软件、测兼容性，也和队友一起做智能体、备战比赛。",
+      "projectsTitle": "学生科研项目",
+      "projectsIntro": "从数据安全到生成式 AI，看看同学们在大学生创新训练项目中研究了什么。",
+      "storiesTitle": "协会大事记",
+      "awardsTitle": "竞赛荣誉",
+      "awardsLead": "按年份和级别浏览竞赛成绩，点击查看详情。",
+      "ctaTitle": "加入协会",
+      "ctaBody": "欢迎对国产系统、智能体和 AI 安全感兴趣的广师大同学。"
+    }
+  },
+  "ui": {
+    "about": {
+      "lectureAlt": "华为鲲鹏技术讲座现场"
+    },
+    "homeTimeline": {
+      "viewActivities": "查看活动动态 →"
+    },
+    "homeResearch": {
+      "funding": "项目与竞赛经费 →",
+      "team": "认识团队 →"
+    },
+    "homeCta": {
+      "join": "加入我们",
+      "about": "先了解协会",
+      "links": "浏览友链"
+    },
+    "homeAwardsStrip": {
+      "nationalAwards": "国家级荣誉",
+      "allAwards": "全部荣誉",
+      "previous": "上一个荣誉",
+      "next": "下一个荣誉",
+      "countUnit": "项"
+    }
+  }
+}

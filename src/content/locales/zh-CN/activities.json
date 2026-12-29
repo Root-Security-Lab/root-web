@@ -1,0 +1,134 @@
+{
+  "content": {
+    "activities": {
+      "title": "活动动态",
+      "lead": "从西校区的实验室到全国赛场，看看同学们最近在忙什么。",
+      "items": [
+        {
+          "id": "challenge-cup-news",
+          "title": "「一云多芯」获第十九届「挑战杯」全国一等奖",
+          "body": "怎样让搭载不同国产芯片的设备在同一朵云上协同工作？在阮剑亮等老师的指导下，团队基于麒麟操作系统开发了「一云多芯」自主可控区域化智能云运维平台。2025 年 11 月，作品在「揭榜挂帅」擂台赛中获得一等奖。",
+          "date": null,
+          "endDate": null,
+          "image": "/media/challenge-cup-ceremony.jpg",
+          "alt": "第十九届「挑战杯」揭榜挂帅擂台赛现场公布一等奖名单",
+          "link": {
+            "href": "/awards/#challenge-cup",
+            "label": "查看获奖证书"
+          }
+        },
+        {
+          "id": "competitions",
+          "title": "「智域云戍」获国创赛广东省铜奖",
+          "date": null,
+          "endDate": null,
+          "body": "在国创赛上，同学们带来了安全项目「智域云戍」。团队在 2026 年中国国际大学生创新大赛广东省赛中获得铜奖。",
+          "image": "/media/award-guochuang.jpg",
+          "alt": "「智域云戍」团队在中国国际大学生创新大赛广师大校决赛现场合影"
+        },
+        {
+          "id": "ciscn-2026-final",
+          "title": "信息安全国赛总决赛",
+          "date": "2026-08-19",
+          "endDate": "2026-08-22",
+          "body": "在哈尔滨举行的全国总决赛上，队员们展示了用于识别 AI 伪造内容的检测与防御平台，获得全国三等奖。",
+          "image": "/media/activity-ciscn-2026.jpg"
+        },
+        {
+          "id": "actic-2024-final",
+          "title": "先进计算国赛总决赛",
+          "date": "2024-12-01",
+          "endDate": null,
+          "body": "代表网络空间安全学院赴四川达州参加第二届全国先进计算技术创新大赛（ACTIC）总决赛，交流算力与人工智能生态实践。",
+          "image": "/media/activity-actic-2024.jpg"
+        },
+        {
+          "id": "kunpeng-ai-migration",
+          "title": "技术讲座",
+          "date": "2026-10-29",
+          "endDate": null,
+          "body": "把 AI 应用迁到鲲鹏平台，需要调整哪些环节？我们在科创楼 205 举办了一场面向全校的技术讲座，和同学们一起梳理适配与迁移的过程。",
+          "image": "/media/activity-lecture.jpg"
+        },
+        {
+          "id": "ai-security-sharing",
+          "title": "社内分享",
+          "date": "2026-03-28",
+          "endDate": null,
+          "body": "智能体读到一段带有指令的资料时，会把它当成用户的要求吗？这次社内分享围绕提示词注入和智能体安全展开。",
+          "image": "/media/activity-share.jpg"
+        },
+        {
+          "id": "huawei-harmonyos",
+          "title": "广师大华为鸿蒙认证专班在深圳结业",
+          "date": "2026-01-12",
+          "endDate": null,
+          "body": "在第三届广东省教育行业信创生态大会上，广师大华为 HCIP-HarmonyOS 认证专班的学员走上台，领取结业证书。典礼在深圳罗湖的鸿蒙生态大厦举行。",
+          "image": "/media/huawei-harmonyos.jpg",
+          "alt": "广师大华为认证专班学员手持结业证书与嘉宾在台上合影",
+          "link": {
+            "href": "https://gpnu.edu.cn/info/1037/64434.htm",
+            "label": "阅读学校报道"
+          }
+        },
+        {
+          "id": "paddle",
+          "logo": {
+            "src": "/brand/baidu-paddle.png",
+            "alt": "百度飞桨",
+            "width": 1175,
+            "height": 627
+          },
+          "letters": [
+            {
+              "name": "陈昊",
+              "image": "/media/paddle-chen-hao.png"
+            },
+            {
+              "name": "钟佳威",
+              "image": "/media/paddle-zhong-jiawei.png"
+            },
+            {
+              "name": "陈郑宇",
+              "image": "/media/paddle-chen-zhengyu.png"
+            }
+          ],
+          "title": "百度飞桨领航团",
+          "body": "2025 年 9 月，陈昊、钟佳威和陈郑宇获聘为广东技术师范大学飞桨领航团团长。三位同学和指导老师一起对接百度飞桨，运营校内开发者团队，组织 AI 学习与实践活动。",
+          "date": null,
+          "endDate": null,
+          "image": null
+        },
+        {
+          "id": "suiyuan-outreach",
+          "title": "科普志愿",
+          "date": "2026-10-13",
+          "endDate": null,
+          "body": "在穗园小区的「星火·银龄双护课堂」，同学们和居民聊免疫健康，也讲解如何识别日常生活中的诈骗。",
+          "image": null
+        },
+        {
+          "id": "school-visits",
+          "title": "基层调研",
+          "date": "2026-10-24",
+          "endDate": "2026-10-25",
+          "body": "河源维嘉学校、德庆官圩中学走访，与当地中学交流信息技术科普活动。",
+          "image": "/media/activity-field.jpg"
+        }
+      ]
+    }
+  },
+  "ui": {
+    "activitiesPage": {
+      "letterGallery": "飞桨领航团聘书",
+      "previousLetter": "上一份聘书",
+      "nextLetter": "下一份聘书",
+      "dateRangeSeparator": "至"
+    },
+    "activityFormats": {
+      "letterTitle": "{name} · 领航团团长",
+      "letterAlt": "{name}的飞桨领航团聘书",
+      "openLetter": "查看{name}的飞桨领航团聘书"
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { copy } from '../content/copy'
 import { Link } from 'react-router-dom'
 import { Seo } from '../components/seo/Seo'
 import { TechTree } from '../components/tech/TechTree'
@@ -18,7 +19,7 @@ export function TechPage() {
             to="/"
             className="tech-back text-sm text-mist hover:text-fluoro"
           >
-            ← 返回首页
+            {copy.techPage.backHome}
           </Link>
           <header className="motion-stagger text-center">
             <p className="tech-kicker font-display text-sm font-semibold tracking-[.22em] text-fluoro">

@@ -1,4 +1,4 @@
-import siteData from './site.json' with { type: 'json' }
+import { copy, siteData } from './locales/zh-CN'
 
 type DirectionId = 'systems' | 'agents' | 'security'
 type Direction = Omit<(typeof siteData.tech.items)[number], 'id'> & {
@@ -22,9 +22,17 @@ type CharterTopic = {
   body: string
   link?: { href: string; label: string }
 }
+type AwardLevel = Exclude<keyof typeof copy.awardLevels, 'all'>
 
 export const site = {
   ...siteData,
+  awards: {
+    ...siteData.awards,
+    items: siteData.awards.items.map((item) => {
+      const levelId = item.level as AwardLevel
+      return { ...item, levelId, level: copy.awardLevels[levelId] }
+    }),
+  },
   tech: {
     ...siteData.tech,
     items: siteData.tech.items as Direction[],

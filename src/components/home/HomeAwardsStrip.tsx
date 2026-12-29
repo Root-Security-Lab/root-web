@@ -1,3 +1,4 @@
+import { copy, formatCopy } from '../../content/copy'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../../content/site'
@@ -14,7 +15,7 @@ const items = site.awards.items
 export function HomeAwardsStrip() {
   const sectionRef = useRef<HTMLElement | null>(null)
   const nationalCount = site.awards.items.filter(
-    (i) => i.level === '国家级',
+    (i) => i.levelId === 'national',
   ).length
   const nationalRef = useRef<HTMLSpanElement | null>(null)
   useCountUp(nationalRef, { to: nationalCount, duration: 1.1 })
@@ -39,14 +40,14 @@ export function HomeAwardsStrip() {
               {site.home.awardsTitle}
             </h2>
             <p className="text-sm text-steel">
-              国家级{' '}
+              {copy.awardLevels.national}{' '}
               <span
                 ref={nationalRef}
                 className="font-display text-xl font-semibold text-fluoro-deep tabular-nums"
               >
                 {nationalCount}
               </span>{' '}
-              项
+              {copy.homeAwardsStrip.countUnit}
             </p>
           </div>
           <Link
@@ -54,14 +55,14 @@ export function HomeAwardsStrip() {
             to="/awards/"
             className="inline-flex min-h-11 items-center gap-3 text-sm font-semibold text-fluoro-deep hover:underline"
           >
-            全部荣誉 <span aria-hidden>→</span>
+            {copy.homeAwardsStrip.allAwards} <span aria-hidden>→</span>
           </Link>
         </div>
         <Coverflow
           items={items}
           label={site.home.awardsTitle}
-          previousLabel="上一个荣誉"
-          nextLabel="下一个荣誉"
+          previousLabel={copy.homeAwardsStrip.previous}
+          nextLabel={copy.homeAwardsStrip.next}
           className="mt-9 md:mt-12"
           itemKey={(item) => item.id}
           renderItem={(item, _index, current) => (
@@ -85,7 +86,9 @@ export function HomeAwardsStrip() {
             return (
               <div className="mx-auto mt-7 max-w-2xl text-center">
                 <p className="text-sm font-semibold text-fluoro-deep">
-                  {item.year && item.year + ' 年　'}
+                  {item.year &&
+                    formatCopy(copy.awardFormats.year, { year: item.year }) +
+                      '　'}
                   {result ?? item.level}
                   {'visual' in item && (
                     <span className="ml-3 font-normal text-steel">

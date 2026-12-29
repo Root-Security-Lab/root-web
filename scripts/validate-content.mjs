@@ -3,7 +3,7 @@
  * Pre-publish content gate for the association website.
  * Exit 0 = pass; non-zero = block deploy / 送审失败.
  */
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
@@ -21,8 +21,12 @@ function read(rel) {
   return readFileSync(path, 'utf8')
 }
 
-const siteJson = read('src/content/site.json')
-const site = JSON.parse(siteJson || '{}')
+const localeDir = 'src/content/locales/zh-CN'
+const groups = readdirSync(join(root, localeDir))
+  .filter((filename) => filename.endsWith('.json'))
+  .map((filename) => read(localeDir + '/' + filename))
+const site = Object.assign({}, ...groups.map((text) => JSON.parse(text).content))
+const siteJson = groups.join('\n')
 const siteText = siteJson.replace(
   /"([A-Za-z_$][\w$]*)":/g,
   '$1:',
@@ -32,20 +36,26 @@ const sitemap = read('public/sitemap.xml')
 const robots = read('public/robots.txt')
 const envExample = read('.env.example')
 
+for (const award of site.awards?.items ?? []) {
+  if (!['international', 'national', 'provincial'].includes(award.level)) {
+    errors.push('中文 locale：奖项级别 ID 无效 (' + award.id + ')')
+  }
+}
+
 // --- Brand ---
 const brandOk = /brand:\s*['"]根技术与智能安全协会['"]/.test(siteText)
 if (!brandOk) {
-  errors.push('site.json：主 brand 必须为「根技术与智能安全协会」')
+  errors.push('中文 locale：主 brand 必须为「根技术与智能安全协会」')
 }
 
 const brandAsIcc = /brand:\s*['"]ICC['"]/i.test(siteText)
 if (brandAsIcc) {
-  errors.push('site.json：禁止用 ICC 作为 brand 主标')
+  errors.push('中文 locale：禁止用 ICC 作为 brand 主标')
 }
 
 const heroBrandIcc = /hero:\s*\{[^}]*brand:\s*['"]ICC['"]/is.test(siteText)
 if (heroBrandIcc) {
-  errors.push('site.json：禁止用 ICC 作为 hero.brand 主标')
+  errors.push('中文 locale：禁止用 ICC 作为 hero.brand 主标')
 }
 
 // --- Pending / 送审阻断文案（可见 note）---
@@ -57,20 +67,14 @@ const pendingPatterns = [
 ]
 for (const re of pendingPatterns) {
   if (re.test(siteText)) {
-    errors.push(`site.json：存在发布阻断文案（匹配 ${re}）。清理后再送审。`)
+    errors.push(`中文 locale：存在发布阻断文案（匹配 ${re}）。清理后再送审。`)
   }
 }
 
 // The editorial source lives outside the checkout. CI checks the JSON
 // contract too, even when the local manuscript isn't available.
 function validateApplication() {
-  let application
-  try {
-    application = JSON.parse(read('src/content/site.json'))?.links?.application
-  } catch {
-    errors.push('site.json：JSON 格式无效')
-    return
-  }
+  const application = site.links?.application
   const manuscript = join(root, '../文案/官网文案.md')
   const source = existsSync(manuscript)
     ? readFileSync(manuscript, 'utf8')
@@ -174,7 +178,7 @@ function validateApplication() {
   if (!result.success) {
     for (const issue of result.error.issues) {
       errors.push(
-        `site.json：links.application.${issue.path.join('.')} ${issue.message}`,
+        `中文 locale：links.application.${issue.path.join('.')} ${issue.message}`,
       )
     }
   }
@@ -189,24 +193,24 @@ const privacyHits = siteText.match(
 )
 if (privacyHits) {
   errors.push(
-    `site.json：疑似隐私字段文案上线（${[...new Set(privacyHits)].join('、')}）`,
+    `中文 locale：疑似隐私字段文案上线（${[...new Set(privacyHits)].join('、')}）`,
   )
 }
 
 const memberLists = []
 if (!Array.isArray(site.team?.members)) {
-  errors.push('site.json：缺少 team.members')
+  errors.push('中文 locale：缺少 team.members')
 } else {
   memberLists.push(site.team.members)
 }
 
 if (site.team?.history !== undefined) {
   if (!Array.isArray(site.team.history)) {
-    errors.push('site.json：team.history 必须为数组')
+    errors.push('中文 locale：team.history 必须为数组')
   } else {
     for (const term of site.team.history) {
       if (!Array.isArray(term?.members)) {
-        errors.push('site.json：每届 team.history 必须包含 members 数组')
+        errors.push('中文 locale：每届 team.history 必须包含 members 数组')
       } else {
         memberLists.push(term.members)
       }
@@ -219,7 +223,7 @@ for (const members of memberLists) {
     if (!member || typeof member !== 'object' ||
         Object.keys(member).some((key) => !['name', 'role', 'dept'].includes(key)) ||
         ['name', 'role', 'dept'].some((key) => typeof member[key] !== 'string' || !member[key].trim())) {
-      errors.push('site.json：成员仅允许非空的 name / role / dept')
+      errors.push('中文 locale：成员仅允许非空的 name / role / dept')
     }
   }
 }
@@ -227,7 +231,7 @@ for (const members of memberLists) {
 // --- Hardcoded conflicting award totals ---
 if (/共\s*1[89]\s*项|总计\s*1[89]|1[89]\s*项国家级/.test(siteText)) {
   errors.push(
-    'site.json：勿写死冲突奖项总数（18 vs 19）；改用模糊表述直至口径统一',
+    '中文 locale：勿写死冲突奖项总数（18 vs 19）；改用模糊表述直至口径统一',
   )
 }
 

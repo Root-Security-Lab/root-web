@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { Helmet } from 'react-helmet-async'
 import { SITE_URL, siteMeta } from '../../config/siteMeta'
 import { site } from '../../content/site'
@@ -28,7 +29,7 @@ export function Seo({
       '@type': 'Organization',
       '@id': `${SITE_URL}/#organization`,
       name: siteMeta.siteName,
-      alternateName: '根技术协会',
+      alternateName: copy.seo.alternateName,
       url: SITE_URL + '/',
       logo: `${SITE_URL}/brand/logo-light.webp`,
       parentOrganization: {
@@ -38,7 +39,7 @@ export function Seo({
       },
       description: siteMeta.description,
       areaServed: 'CN',
-      inLanguage: 'zh-CN',
+      inLanguage: copy.seo.language,
     },
     {
       '@type': 'WebSite',
@@ -47,7 +48,7 @@ export function Seo({
       name: siteMeta.siteName,
       description: siteMeta.description,
       publisher: { '@id': `${SITE_URL}/#organization` },
-      inLanguage: 'zh-CN',
+      inLanguage: copy.seo.language,
     },
     {
       '@type': 'WebPage',
@@ -57,7 +58,7 @@ export function Seo({
       description,
       isPartOf: { '@id': `${SITE_URL}/#website` },
       about: { '@id': `${SITE_URL}/#organization` },
-      inLanguage: 'zh-CN',
+      inLanguage: copy.seo.language,
     },
   ]
 
@@ -116,7 +117,7 @@ export function Seo({
 
   return (
     <Helmet>
-      <html lang="zh-CN" />
+      <html lang={copy.seo.language} />
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
       <meta name="keywords" content={siteMeta.keywords.join(',')} />
@@ -144,7 +145,7 @@ export function Seo({
       {/* GEO / AI citation helpers */}
       <meta name="author" content={`${siteMeta.school}${siteMeta.siteName}`} />
       <meta name="geo.region" content="CN-GD" />
-      <meta name="geo.placename" content="广州" />
+      <meta name="geo.placename" content={copy.seo.placeName} />
       <link
         rel="alternate"
         type="text/plain"

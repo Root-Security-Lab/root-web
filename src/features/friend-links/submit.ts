@@ -1,5 +1,5 @@
 import { friendLinkSchema } from '../../../shared/friendLink.ts'
-import content from '../../content/site.json' with { type: 'json' }
+import content from '../../content/locales/zh-CN/links.json' with { type: 'json' }
 import type {
   FeedbackCopy,
   FormResult,
@@ -8,7 +8,7 @@ import type {
 import { buildMail } from './mail.ts'
 
 const endpoint = 'https://api.web3forms.com/submit'
-const { errors } = content.links.application
+const { errors } = content.content.links.application
 // https://docs.web3forms.com/getting-started/troubleshooting
 const rateLimitFallback = 3600
 

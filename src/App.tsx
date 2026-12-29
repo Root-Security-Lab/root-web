@@ -1,3 +1,4 @@
+import { copy } from './content/copy'
 import { Link, Route, Routes } from 'react-router-dom'
 import { SiteLayout } from './layouts/SiteLayout'
 import { AboutPage } from './pages/AboutPage'
@@ -15,9 +16,9 @@ import { TechPage } from './pages/TechPage'
 export function NotFound() {
   return (
     <section className="min-h-[60vh] bg-night px-5 pt-32 text-center text-paper">
-      <h1 className="text-3xl font-bold">页面未找到</h1>
+      <h1 className="text-3xl font-bold">{copy.app.notFound}</h1>
       <Link to="/" className="mt-5 inline-block text-fluoro">
-        返回首页
+        {copy.app.backHome}
       </Link>
     </section>
   )

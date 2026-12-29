@@ -1,3 +1,4 @@
+import { copy, formatCopy } from '../content/copy'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Seo } from '../components/seo/Seo'
@@ -28,10 +29,15 @@ export function JoinPage() {
               </h2>
               <p className="mt-6 leading-8">{join.processLead}</p>
               <p className="mt-3 leading-8 text-steel">{join.noticeBody}</p>
-              <nav aria-label="了解协会" className="reading-links mt-5 text-sm">
-                <Link to="/charter/#chapter-2">会员资格</Link>
-                <Link to="/about/#videos">协会影像</Link>
-                <Link to="/team/">认识团队</Link>
+              <nav
+                aria-label={copy.joinPage.about}
+                className="reading-links mt-5 text-sm"
+              >
+                <Link to="/charter/#chapter-2">
+                  {copy.joinPage.eligibility}
+                </Link>
+                <Link to="/about/#videos">{copy.joinPage.videos}</Link>
+                <Link to="/team/">{copy.joinPage.team}</Link>
               </nav>
             </div>
             <ol
@@ -72,9 +78,13 @@ export function JoinPage() {
                       {t.title}
                       <span aria-hidden>↗</span>
                     </h3>
-                    <p className="mt-4 leading-7">{t.fit}。</p>
+                    <p className="mt-4 leading-7">
+                      {formatCopy(copy.joinFormats.sentence, { text: t.fit })}
+                    </p>
                     <p className="mt-3 text-sm leading-6 text-steel">
-                      {t.starter}。
+                      {formatCopy(copy.joinFormats.sentence, {
+                        text: t.starter,
+                      })}
                     </p>
                   </Link>
                 </li>
@@ -100,7 +110,7 @@ export function JoinPage() {
                 className="font-semibold text-fluoro-deep hover:underline"
                 to="/about/#support-plan"
               >
-                科研与竞赛支持 →
+                {copy.joinPage.support}
               </Link>
             </p>
           </section>

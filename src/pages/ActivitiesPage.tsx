@@ -1,3 +1,4 @@
+import { copy, formatCopy } from '../content/copy'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -12,7 +13,7 @@ import { site } from '../content/site'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { PageShell } from './PageShell'
 
-const formatDate = new Intl.DateTimeFormat('zh-CN', {
+const formatDate = new Intl.DateTimeFormat(copy.seo.language, {
   dateStyle: 'long',
   timeZone: 'UTC',
 })
@@ -23,8 +24,8 @@ function AppointmentLetters({ letters }: { letters: readonly Letter[] }) {
   const viewer = useRef<ImageViewer>(null)
   const items = letters.map(({ image, name }) => ({
     image,
-    title: name + ' · 领航团团长',
-    alt: name + '的飞桨领航团聘书',
+    title: formatCopy(copy.activityFormats.letterTitle, { name }),
+    alt: formatCopy(copy.activityFormats.letterAlt, { name }),
   }))
   return (
     <>
@@ -33,7 +34,9 @@ function AppointmentLetters({ letters }: { letters: readonly Letter[] }) {
           <button
             type="button"
             key={letter.image}
-            aria-label={'查看' + letter.name + '的飞桨领航团聘书'}
+            aria-label={formatCopy(copy.activityFormats.openLetter, {
+              name: letter.name,
+            })}
             aria-haspopup="dialog"
             className="group flex cursor-zoom-in flex-col items-center justify-end gap-3"
             onClick={() => viewer.current?.open(items, i)}
@@ -51,9 +54,9 @@ function AppointmentLetters({ letters }: { letters: readonly Letter[] }) {
       </div>
       <ImageViewerDialog
         ref={viewer}
-        label="飞桨领航团聘书"
-        previous="上一份聘书"
-        next="下一份聘书"
+        label={copy.activitiesPage.letterGallery}
+        previous={copy.activitiesPage.previousLetter}
+        next={copy.activitiesPage.nextLetter}
         portrait
       />
     </>
@@ -117,7 +120,7 @@ export function ActivitiesPage() {
                     </time>
                     {item.endDate && (
                       <>
-                        至{' '}
+                        {copy.activitiesPage.dateRangeSeparator}{' '}
                         <time dateTime={item.endDate}>
                           {formatDate.format(new Date(item.endDate))}
                         </time>

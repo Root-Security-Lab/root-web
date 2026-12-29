@@ -2,7 +2,7 @@
 
 ## 文案与品牌
 
-- [ ] `文案/官网文案.md` 与 `src/content/site.json` 已同步
+- [ ] `文案/官网文案.md` 与 `src/content/locales/zh-CN/` 已同步
 - [ ] 主标为「根技术与智能安全协会」，未用 ICC 作主标
 - [ ] Hero 无统计条 / 奖项清单 / 活动列表
 

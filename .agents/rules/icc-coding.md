@@ -9,7 +9,7 @@
 ## 文案
 
 - 禁止在 JSX 硬编码长文案
-- 先改 `../文案/官网文案.md`，再同步 `src/content/site.json`。静态文案和结构化展示数据统一放 JSON，`site.ts` 仅提供类型和导出适配。
+- 先改 `../文案/官网文案.md`，再同步 `src/content/locales/zh-CN/`。静态文案和结构化展示数据统一放 JSON，`site.ts` 仅提供类型和导出适配。
 - SEO：`src/config/siteMeta.ts` + `components/seo/Seo.tsx`
 
 ## 组件

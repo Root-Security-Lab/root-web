@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { Link } from 'react-router-dom'
 import { site } from '../../content/site'
 import { LazyImage } from '../ui/LazyImage'
@@ -70,8 +71,8 @@ export function HomeResearch() {
             ))}
           </ol>
           <div className="mt-7 flex flex-wrap gap-6 text-sm font-bold text-fluoro-deep">
-            <Link to="/about/#support-plan">项目与竞赛经费 →</Link>
-            <Link to="/team/">认识团队 →</Link>
+            <Link to="/about/#support-plan">{copy.homeResearch.funding}</Link>
+            <Link to="/team/">{copy.homeResearch.team}</Link>
           </div>
         </div>
       </div>

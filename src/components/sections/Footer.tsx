@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { Link, useLocation } from 'react-router-dom'
 import { site } from '../../content/site'
 import { asset } from '../../lib/asset'
@@ -37,7 +38,7 @@ export function Footer() {
             id="footer-navigation-title"
             className="mb-1 text-xs font-semibold text-mist"
           >
-            站点地图
+            {copy.footer.sitemap}
           </h2>
           <ul className="flex flex-wrap items-center gap-x-6 gap-y-1">
             {[...site.nav, ...site.footerExtraLinks].map((item) => (

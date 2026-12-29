@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import type { ComponentType } from 'react'
 import {
   IconAgentRag,
@@ -21,17 +22,17 @@ type BrandItem = {
 
 const brands: BrandItem[] = [
   { label: 'openEuler', Icon: IconOpenEuler },
-  { label: '银河麒麟', Icon: IconKylin },
+  { label: copy.techMarquee.kylin, Icon: IconKylin },
   { label: 'HarmonyOS', Icon: IconHarmonyOS },
-  { label: '鲲鹏适配', Icon: IconKunpeng },
-  { label: 'AI 安全', Icon: IconAiSecurity },
+  { label: copy.techMarquee.kunpeng, Icon: IconKunpeng },
+  { label: copy.techMarquee.aiSecurity, Icon: IconAiSecurity },
   { label: 'Agent / RAG', Icon: IconAgentRag },
-  { label: '挑战杯', Icon: IconChallengeCup },
-  { label: '国创赛', Icon: IconNationalInnovation },
+  { label: copy.techMarquee.challengeCup, Icon: IconChallengeCup },
+  { label: copy.techMarquee.innovation, Icon: IconNationalInnovation },
   { label: 'ISCC', Icon: IconIscc },
-  { label: '信创科普', Icon: IconOutreach },
-  { label: '根技术', Icon: IconRootTech },
-  { label: '智能安全', Icon: IconSmartSecurity },
+  { label: copy.techMarquee.outreach, Icon: IconOutreach },
+  { label: copy.techMarquee.rootTech, Icon: IconRootTech },
+  { label: copy.techMarquee.smartSecurity, Icon: IconSmartSecurity },
 ]
 
 function BrandRow({
@@ -66,7 +67,10 @@ function BrandTrack() {
 
 export function TechMarquee() {
   return (
-    <section aria-label="技术与成果品牌墙" className="brand-wall bg-night">
+    <section
+      aria-label={copy.techMarquee.label}
+      className="brand-wall bg-night"
+    >
       <BrandTrack />
     </section>
   )

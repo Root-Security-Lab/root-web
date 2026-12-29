@@ -32,12 +32,12 @@
       "label": "根技术协会官网",
       "cardPath": "website-guardrails.md",
       "repoPathPattern": "(?:^|/)web$",
-      "detectFiles": ["src/content/site.json"],
+      "detectFiles": ["src/content/locales/zh-CN/common.json"],
       "promptPattern": "(frontend|前端|\\.vue\\b|\\.tsx?\\b|vitest|vue-tsc|eslint|pinia|react|组件)",
       "rulePathPatterns": [
         "/(?:\\.agents|\\.claude|docs)/rules/[A-Za-z0-9._/-]+\\.md"
       ],
-      "requiredFiles": ["src/content/site.json"],
+      "requiredFiles": ["src/content/locales/zh-CN/common.json"],
       "stopChecks": {
         "forbiddenFilePatterns": [
           {

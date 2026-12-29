@@ -1,3 +1,4 @@
+import { copy, formatCopy } from '../content/copy'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -33,7 +34,12 @@ const years = [
     site.awards.items.flatMap((item) => (item.year ? [item.year] : [])),
   ),
 ].sort((a, b) => b - a)
-const LEVEL_FILTERS = ['全部', '国际级', '国家级', '省级'] as const
+const LEVEL_FILTERS = [
+  'all',
+  'international',
+  'national',
+  'provincial',
+] as const
 type LevelFilter = (typeof LEVEL_FILTERS)[number]
 
 function GalleryItem({
@@ -82,13 +88,13 @@ function GalleryItem({
 }
 
 export function AwardsPage() {
-  const [filter, setFilter] = useState<LevelFilter>('全部')
+  const [filter, setFilter] = useState<LevelFilter>('all')
   const viewer = useRef<ImageViewer>(null)
   const items = site.awards.items
   const [year, setYear] = useState('')
   const filteredItems = items.filter(
     (item) =>
-      (filter === '全部' || item.level === filter) &&
+      (filter === 'all' || item.levelId === filter) &&
       (!year || String(item.year) === year),
   )
   const researchProjects = site.awards.researchProjects
@@ -114,31 +120,31 @@ export function AwardsPage() {
       >
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-5">
-            <h2 className="directory-heading">竞赛荣誉</h2>
+            <h2 className="directory-heading">{copy.awardsPage.competition}</h2>
             <Link
               to="#research-projects"
               className="text-sm font-semibold text-fluoro-deep hover:underline"
             >
-              大创项目 ↓
+              {copy.awardsPage.researchLink}
             </Link>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <select
-              aria-label="按获奖年份筛选"
+              aria-label={copy.awardsPage.filterYear}
               value={year}
               onChange={(e) => setYear(e.target.value)}
               className="min-h-10 rounded-lg border border-mist bg-paper px-2 text-sm font-medium"
             >
-              <option value="">全部年份</option>
+              <option value="">{copy.awardsPage.allYears}</option>
               {years.map((y) => (
                 <option key={y} value={y}>
-                  {y} 年
+                  {formatCopy(copy.awardFormats.year, { year: y })}
                 </option>
               ))}
             </select>
             <div
               role="group"
-              aria-label="按奖项级别筛选"
+              aria-label={copy.awardsPage.filterLevel}
               className="flex flex-wrap gap-2"
             >
               {LEVEL_FILTERS.map((level) => {
@@ -155,7 +161,7 @@ export function AwardsPage() {
                         : 'border-mist bg-paper text-steel hover:border-fluoro-deep/50 hover:text-ink'
                     }`}
                   >
-                    {level}
+                    {copy.awardLevels[level]}
                   </button>
                 )
               })}
@@ -164,18 +170,20 @@ export function AwardsPage() {
         </div>
         <p aria-live="polite" className="mb-5 text-sm text-steel">
           {filteredItems.length
-            ? '共 ' + filteredItems.length + ' 项竞赛荣誉'
-            : '没有符合筛选条件的荣誉。'}
-          {(year || filter !== '全部') && (
+            ? formatCopy(copy.awardFormats.count, {
+                count: filteredItems.length,
+              })
+            : copy.awardsPage.empty}
+          {(year || filter !== 'all') && (
             <button
               type="button"
               className="ml-4 cursor-pointer font-semibold text-fluoro-deep"
               onClick={() => {
-                setFilter('全部')
+                setFilter('all')
                 setYear('')
               }}
             >
-              清除筛选 ×
+              {copy.awardsPage.clear}
             </button>
           )}
         </p>
@@ -193,7 +201,9 @@ export function AwardsPage() {
               metadata={
                 <>
                   <AwardOrdinal index={index + 1} />
-                  {item.year && ' · ' + item.year + ' 年'}
+                  {item.year &&
+                    ' · ' +
+                      formatCopy(copy.awardFormats.year, { year: item.year })}
                   {item.level && ' · ' + item.level}
                   {'visual' in item && ' · ' + item.visual}
                 </>
@@ -245,8 +255,8 @@ export function AwardsPage() {
         <ImageViewerDialog
           ref={viewer}
           label={site.awards.title}
-          previous="上一项荣誉"
-          next="下一项荣誉"
+          previous={copy.awardsPage.previous}
+          next={copy.awardsPage.next}
         />
       </PageShell>
     </>

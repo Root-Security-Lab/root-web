@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { useRef, useState, useImperativeHandle, type Ref } from 'react'
 import { asset } from '../../lib/asset'
 
@@ -65,7 +66,7 @@ export function ImageViewerDialog({
     >
       <button
         type="button"
-        aria-label="关闭"
+        aria-label={copy.imageViewerDialog.close}
         className="mb-2 ml-auto block size-11 cursor-pointer text-3xl"
         onClick={() => dialog.current?.close()}
       >

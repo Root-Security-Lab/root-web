@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { homeRail } from '../../content/homeRail'
 import { useSectionSpy } from '../../hooks/useSectionSpy'
 
@@ -18,7 +19,7 @@ export function SectionRail() {
 
   return (
     <nav
-      aria-label="页面区块"
+      aria-label={copy.sectionRail.label}
       className="pointer-events-none fixed top-1/2 right-3 z-40 hidden -translate-y-1/2 xl:block"
     >
       <div className="pointer-events-auto relative rounded-full border border-white/10 bg-night/70 px-2.5 py-4 shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-md">

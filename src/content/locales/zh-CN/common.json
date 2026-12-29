@@ -1,0 +1,19 @@
+{
+  "content": {
+    "brand": "根技术与智能安全协会",
+    "school": "广东技术师范大学",
+    "slogan": "根技术筑基，智能安全向远"
+  },
+  "ui": {
+    "app": {
+      "notFound": "页面未找到",
+      "backHome": "返回首页"
+    },
+    "siteLayout": {
+      "skip": "跳到主要内容"
+    },
+    "imageViewerDialog": {
+      "close": "关闭"
+    }
+  }
+}

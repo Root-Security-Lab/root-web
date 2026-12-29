@@ -1,8 +1,5 @@
-export const homeRail = [
-  { id: 'hero', label: '首页' },
-  { id: 'spotlight', label: '亮点' },
-  { id: 'awards', label: '荣誉' },
-  { id: 'links', label: '友链' },
-] as const
+import { copy } from './copy'
+
+export const homeRail = copy.homeRail
 
 export type HomeRailId = (typeof homeRail)[number]['id']

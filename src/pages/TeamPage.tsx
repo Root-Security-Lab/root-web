@@ -1,3 +1,4 @@
+import { copy, formatCopy } from '../content/copy'
 import { useRef, useState } from 'react'
 import { asset } from '../lib/asset'
 import { useCountUp } from '../hooks/useCountUp'
@@ -12,7 +13,7 @@ const team = site.team
 const terms = [
   {
     term: team.currentTermLabel,
-    badge: '现任',
+    badge: copy.teamPage.current,
     members: team.members,
     summary: team.rosterNote,
   },
@@ -24,7 +25,11 @@ export function TeamPage() {
   const term = terms[selected]
   const listRef = useRef<HTMLUListElement>(null)
   const countRef = useRef<HTMLSpanElement>(null)
-  useCountUp(countRef, { to: term.members.length })
+  useCountUp(countRef, {
+    to: term.members.length,
+    format: (count) =>
+      formatCopy(copy.teamFormats.memberCount, { count: Math.round(count) }),
+  })
   useScrollReveal(listRef, { self: true, y: 0, duration: 0.25 })
   return (
     <>
@@ -41,7 +46,9 @@ export function TeamPage() {
                 src={asset(team.advisor.portrait)}
                 width={808}
                 height={1014}
-                alt={team.advisor.name + '老师'}
+                alt={formatCopy(copy.teamFormats.advisor, {
+                  name: team.advisor.name,
+                })}
                 className="w-22 shrink-0 self-start rounded-sm md:w-32"
               />
               <div className="min-w-0">
@@ -56,7 +63,7 @@ export function TeamPage() {
                   rel="noopener noreferrer"
                   className="mt-3 inline-block text-sm font-semibold text-fluoro-deep hover:underline"
                 >
-                  学院教师主页 ↗
+                  {copy.teamPage.faculty}
                 </a>
               </div>
             </div>
@@ -69,7 +76,7 @@ export function TeamPage() {
               </h2>
               <div
                 role="group"
-                aria-label="按届次查看成员"
+                aria-label={copy.teamPage.chooseTerm}
                 className="flex w-full rounded-lg bg-paper-deep p-1 sm:w-auto"
               >
                 {terms.map((item, i) => (
@@ -95,7 +102,11 @@ export function TeamPage() {
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-paper-deep/60 px-5 py-4 text-sm sm:px-7">
                 <h3 className="font-bold text-ink">
                   {term.term} · {term.badge} ·{' '}
-                  <span ref={countRef}>{term.members.length}</span> 人
+                  <span ref={countRef}>
+                    {formatCopy(copy.teamFormats.memberCount, {
+                      count: term.members.length,
+                    })}
+                  </span>
                 </h3>
                 <p className="text-steel">{term.summary}</p>
               </div>
@@ -118,7 +129,9 @@ export function TeamPage() {
                       {member.name}
                     </h4>
                     <p className="ml-auto text-sm text-steel lg:ml-0 lg:mt-2">
-                      {member.dept === '会长团' ? '' : member.dept + ' · '}
+                      {member.dept === copy.teamFormats.presidency
+                        ? ''
+                        : member.dept + ' · '}
                       {member.role}
                     </p>
                   </li>
@@ -165,11 +178,11 @@ export function TeamPage() {
               ))}
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-6 text-sm font-semibold text-fluoro-deep">
-              <Link to="/join/">加入我们 →</Link>
+              <Link to="/join/">{copy.teamPage.join}</Link>
               <Link to={team.charterCallout.href}>
                 {team.charterCallout.cta} →
               </Link>
-              <Link to="/about/#support-plan">项目与竞赛经费 →</Link>
+              <Link to="/about/#support-plan">{copy.teamPage.funding}</Link>
             </div>
           </section>
         </div>

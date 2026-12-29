@@ -1,3 +1,4 @@
+import { copy } from '../content/copy'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Seo } from '../components/seo/Seo'
@@ -12,7 +13,7 @@ import { PageShell } from './PageShell'
 export function AboutPage() {
   const contentRef = useRef<HTMLDivElement | null>(null)
   const sectionLinks = [
-    { href: '#profile', label: '协会简介' },
+    { href: '#profile', label: copy.aboutPage.profile },
     { href: '#support-plan', label: site.about.supportPlan.title },
     { href: '#videos', label: site.about.videosTitle },
     { href: '#timeline', label: site.about.timelineTitle },
@@ -30,7 +31,8 @@ export function AboutPage() {
       <PageShell kicker="ABOUT" title={site.about.title} lead={site.about.lead}>
         <div ref={contentRef} className="space-y-12 md:space-y-16">
           <nav
-            aria-label="关于我们目录"
+            data-about-contents
+            aria-label={copy.aboutPage.contents}
             className="-mx-5 overflow-x-auto border-y border-mist/50 px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0"
           >
             <ul className="flex w-max min-w-full gap-6 whitespace-nowrap text-sm font-semibold text-steel md:gap-8">
@@ -53,7 +55,7 @@ export function AboutPage() {
           >
             <div data-reveal-item>
               <h2 id="intro-title" className="directory-heading">
-                协会简介
+                {copy.aboutPage.profile}
               </h2>
               <p className="mt-6 leading-8">{site.about.intro}</p>
               <p className="mt-3 leading-8 text-steel">{site.about.body}</p>
@@ -77,7 +79,7 @@ export function AboutPage() {
             >
               <LazyImage
                 src={site.about.image}
-                alt="协会技术讲座现场"
+                alt={copy.aboutPage.lectureAlt}
                 className="aspect-[3/2] w-full object-cover"
               />
             </figure>
@@ -91,7 +93,7 @@ export function AboutPage() {
             <figure className="img-zoom overflow-hidden lg:order-first">
               <LazyImage
                 src={site.about.supportPlan.image}
-                alt="协会宣传片中的实验室数据监测屏"
+                alt={copy.aboutPage.monitorAlt}
                 className="aspect-[3/2] w-full object-cover"
               />
             </figure>
@@ -108,10 +110,15 @@ export function AboutPage() {
               <p className="mt-3 text-sm leading-6 text-steel">
                 {site.about.supportPlan.note}
               </p>
-              <nav aria-label="实践成果" className="reading-links mt-4 text-sm">
-                <Link to="/awards/#research-projects">大创项目</Link>
-                <Link to="/awards/">竞赛成果</Link>
-                <Link to="/activities/">活动记录</Link>
+              <nav
+                aria-label={copy.aboutPage.practice}
+                className="reading-links mt-4 text-sm"
+              >
+                <Link to="/awards/#research-projects">
+                  {copy.aboutPage.projects}
+                </Link>
+                <Link to="/awards/">{copy.aboutPage.awards}</Link>
+                <Link to="/activities/">{copy.aboutPage.activities}</Link>
               </nav>
             </div>
           </section>
@@ -146,7 +153,7 @@ export function AboutPage() {
                       className="size-full object-cover"
                     >
                       <source src={asset(video.src)} type="video/mp4" />
-                      当前浏览器不支持 HTML5 视频播放。
+                      {copy.aboutPage.videoFallback}
                     </video>
                   </div>
                   <div className="pt-5">
@@ -199,7 +206,7 @@ export function AboutPage() {
           </section>
 
           <nav
-            aria-label="继续了解协会"
+            aria-label={copy.aboutPage.related}
             className="grid gap-x-10 gap-y-4 sm:grid-cols-2"
           >
             {site.about.quickLinks.map((item) => (

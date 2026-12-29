@@ -1,0 +1,83 @@
+{
+  "content": {
+    "tech": {
+      "title": "技术方向",
+      "lead": "围绕国产操作系统、智能体开发和 AI 安全，开展技术分享与项目实践。",
+      "items": [
+        {
+          "id": "systems",
+          "title": "国产根技术",
+          "body": "openEuler / 银河麒麟部署运维，鸿蒙生态开发应用",
+          "topics": [
+            {
+              "label": "openEuler",
+              "detail": "系统部署与运维"
+            },
+            {
+              "label": "银河麒麟",
+              "detail": "系统部署与运维"
+            },
+            {
+              "label": "鸿蒙生态",
+              "detail": "应用开发"
+            }
+          ]
+        },
+        {
+          "id": "agents",
+          "title": "智能体与 AIGC",
+          "body": "Agent 工作流、RAG 与工程化落地",
+          "topics": [
+            {
+              "label": "Agent 工作流",
+              "detail": "任务拆解与编排"
+            },
+            {
+              "label": "RAG",
+              "detail": "检索增强生成"
+            },
+            {
+              "label": "工程化落地",
+              "detail": "智能体应用集成"
+            }
+          ]
+        },
+        {
+          "id": "security",
+          "title": "AI 安全",
+          "body": "提示词注入、Agent 安全等专题研讨与合法技术交流",
+          "topics": [
+            {
+              "label": "提示词注入",
+              "detail": "专题研讨"
+            },
+            {
+              "label": "Agent 安全",
+              "detail": "智能体安全研讨"
+            },
+            {
+              "label": "技术交流",
+              "detail": "在合法范围内开展"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ui": {
+    "techPage": {
+      "backHome": "← 返回首页"
+    },
+    "techMarquee": {
+      "kylin": "银河麒麟",
+      "kunpeng": "鲲鹏适配",
+      "aiSecurity": "AI 安全",
+      "challengeCup": "挑战杯",
+      "innovation": "国创赛",
+      "outreach": "信创科普",
+      "rootTech": "根技术",
+      "smartSecurity": "智能安全",
+      "label": "技术与成果品牌墙"
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { site } from '../../content/site'
 import { useInViewOnce } from '../../hooks/useInViewOnce'
 import { LazyImage } from '../ui/LazyImage'
@@ -35,7 +36,7 @@ export function About() {
         <figure className="media-frame img-zoom hover-lift overflow-hidden rounded-xl bg-paper-deep">
           <LazyImage
             src={site.about.image}
-            alt="华为鲲鹏技术讲座现场"
+            alt={copy.about.lectureAlt}
             className="aspect-[4/3] w-full object-cover"
           />
         </figure>

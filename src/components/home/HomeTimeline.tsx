@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { Link } from 'react-router-dom'
 import { site } from '../../content/site'
 
@@ -16,7 +17,7 @@ export function HomeTimeline() {
             className="mt-6 inline-flex items-center py-2 text-sm font-semibold text-fluoro"
             to="/activities/"
           >
-            查看活动动态 →
+            {copy.homeTimeline.viewActivities}
           </Link>
         </div>
         <ol className="border-t border-grid">

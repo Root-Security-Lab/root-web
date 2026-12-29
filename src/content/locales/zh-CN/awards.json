@@ -1,0 +1,196 @@
+{
+  "content": {
+    "awards": {
+      "title": "荣誉成果",
+      "lead": "按年份和级别浏览竞赛成绩，查看大学生创新训练项目的结项成果。",
+      "items": [
+        {
+          "title": "第十九届「挑战杯」中国青年科技创新「揭榜挂帅」擂台赛 · 国家级一等奖",
+          "level": "national",
+          "id": "challenge-cup",
+          "year": 2025,
+          "image": "/media/award-challenge-cup.jpg"
+        },
+        {
+          "title": "ISCC2026 总决赛 · 国家级一等奖",
+          "level": "national",
+          "id": "iscc-2026",
+          "visual": "比赛现场",
+          "year": 2026,
+          "image": "/media/award-iscc-fallback.jpg"
+        },
+        {
+          "title": "第 21 届全国大学生智能汽车竞赛智慧医疗赛道 · 国家级二等奖",
+          "level": "national",
+          "id": "smart-car",
+          "year": 2026,
+          "image": "/media/award-smartcar.jpg"
+        },
+        {
+          "title": "中国国际大学生创新大赛（2026）省赛「智域云戍」· 省级铜奖",
+          "level": "provincial",
+          "id": "zhiyu-yunshu",
+          "visual": "比赛现场",
+          "year": 2026,
+          "image": "/media/award-guochuang.jpg"
+        },
+        {
+          "title": "「大湾区杯」粤港澳 AI for Science · 省级二等奖",
+          "level": "provincial",
+          "id": "greater-bay-area-cup",
+          "year": 2025,
+          "image": "/media/award-gba.png"
+        },
+        {
+          "title": "第十九届全国大学生信息安全竞赛（作品赛）暨第三届「长城杯」网数智安全大赛 · 国家级三等奖",
+          "level": "national",
+          "id": "ciscn-2026",
+          "year": 2026,
+          "image": "/media/award-ciscn-2026.jpg"
+        },
+        {
+          "title": "全国大学生数学建模竞赛（广东赛区）· 省级一等奖",
+          "level": "provincial",
+          "id": "cumcm-2024",
+          "year": 2024,
+          "image": "/media/award-cumcm-2024.jpg"
+        },
+        {
+          "title": "「大湾区杯」粤港澳 AI for Science 科技竞赛 · 省级一等奖（银奖）",
+          "level": "provincial",
+          "id": "gba-2024",
+          "year": 2024,
+          "image": "/media/award-gba-2024.jpg"
+        },
+        {
+          "title": "中国国际大学生创新大赛（2024）广东省分赛 · 省级铜奖",
+          "level": "provincial",
+          "id": "guochuang-2024",
+          "year": 2024,
+          "image": "/media/award-guochuang-2024.jpg"
+        },
+        {
+          "title": "第二十一届五一数学建模竞赛 · 省级一等奖",
+          "level": "provincial",
+          "id": "51mcm-2024",
+          "year": 2024,
+          "image": "/media/award-51mcm-2024.jpg"
+        },
+        {
+          "title": "华数杯国际大学生数学建模竞赛 · 国家级二等奖",
+          "level": "national",
+          "id": "huashubei-2024",
+          "year": 2024,
+          "image": "/media/award-huashubei-2024.jpg"
+        },
+        {
+          "title": "百度「大模型应用创新挑战赛」· 国家级优秀作品奖",
+          "level": "national",
+          "id": "baidu-llm-2023",
+          "year": 2023,
+          "image": "/media/award-baidu-llm-2023.jpg"
+        },
+        {
+          "title": "第十三届 APMCM 亚太地区大学生数学建模竞赛 · 国际级二等奖",
+          "level": "international",
+          "id": "apmcm-2023",
+          "year": 2023,
+          "image": "/media/award-apmcm-2023.jpg"
+        },
+        {
+          "title": "华数杯国际大学生数学建模竞赛 · 国家级二等奖",
+          "level": "national",
+          "id": "huashubei-2023",
+          "year": 2023,
+          "image": "/media/award-huashubei-2023.jpg"
+        },
+        {
+          "title": "第二十届五一数学建模竞赛 · 省级二等奖",
+          "level": "provincial",
+          "id": "51mcm-2023",
+          "year": 2023,
+          "image": "/media/award-51mcm-2023.jpg"
+        },
+        {
+          "id": "science-communication-2024",
+          "visual": "赛事海报",
+          "title": "全国大学生科技传播大赛 · 国家级一等奖",
+          "year": 2024,
+          "level": "national",
+          "image": "/media/science-communication-2024.png"
+        },
+        {
+          "id": "lanqiao-python",
+          "visual": "赛事官网截图",
+          "title": "蓝桥杯 Python 组 · 省级二等奖",
+          "year": null,
+          "level": "provincial",
+          "image": "/media/lanqiao-software.png"
+        },
+        {
+          "id": "huashubei-2025",
+          "title": "第三届「华数杯」国际大学生数学建模竞赛 · 全国一等奖",
+          "year": 2025,
+          "level": "national",
+          "image": "/media/award-huashubei-2025.jpg"
+        }
+      ],
+      "researchTitle": "大创科研结项成果",
+      "researchLead": "协会骨干深度参与大学生创新创业训练计划项目，围绕云加密、AI 安全运维与 AIGC 方向完成多项国家级与省级结项。",
+      "researchProjects": [
+        {
+          "id": "dachuang-2024-national",
+          "title": "云环境下多方加密域可逆信息隐藏技术研究",
+          "level": "2024 年国家级",
+          "grade": "结项鉴定：优秀",
+          "year": 2026,
+          "image": "/media/research-dachuang-2024-national.jpg"
+        },
+        {
+          "id": "dachuang-2025-provincial",
+          "title": "AI 赋能自主可控安全运维关键技术研发与应用",
+          "level": "2025 年省级",
+          "grade": "结项鉴定：合格",
+          "year": 2026,
+          "image": "/media/research-dachuang-2025-provincial.jpg"
+        },
+        {
+          "id": "dachuang-2023-provincial",
+          "title": "「中国故事」AI 共创链：AIGC 驱动的文化创意众创模式",
+          "level": "2023 年省级",
+          "grade": "结项鉴定：合格",
+          "year": 2026,
+          "image": "/media/research-dachuang-2023-provincial.jpg"
+        }
+      ]
+    }
+  },
+  "ui": {
+    "awardsPage": {
+      "challengeCup": "挑战杯",
+      "smartCar": "智能汽车竞赛",
+      "featured": "代表成果",
+      "chooseFeatured": "切换代表成果",
+      "competition": "竞赛荣誉",
+      "researchLink": "大创项目 ↓",
+      "filterYear": "按获奖年份筛选",
+      "allYears": "全部年份",
+      "filterLevel": "按奖项级别筛选",
+      "empty": "没有符合筛选条件的荣誉。",
+      "clear": "清除筛选 ×",
+      "previous": "上一项荣誉",
+      "next": "下一项荣誉"
+    },
+    "awardLevels": {
+      "all": "全部",
+      "international": "国际级",
+      "national": "国家级",
+      "provincial": "省级"
+    },
+    "awardFormats": {
+      "year": "{year} 年",
+      "openImage": "查看大图：{title}",
+      "count": "共 {count} 项竞赛荣誉"
+    }
+  }
+}

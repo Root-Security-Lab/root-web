@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { lazy, Suspense, useRef, useState } from 'react'
 import { MagneticButton } from '../motion/MagneticButton'
 import { Link } from 'react-router-dom'
@@ -65,16 +66,16 @@ export function HomeCta() {
             }}
           >
             <Link to="/join/" onClick={() => trackJoinCta('home_cta_join')}>
-              加入我们
+              {copy.homeCta.join}
             </Link>
             <Link to="/about/" onClick={() => trackJoinCta('home_cta_about')}>
-              先了解协会
+              {copy.homeCta.about}
             </Link>
             <MagneticButton
               to="/links/"
               onClick={() => trackJoinCta('home_cta_links')}
             >
-              浏览友链
+              {copy.homeCta.links}
             </MagneticButton>
           </div>
         </div>

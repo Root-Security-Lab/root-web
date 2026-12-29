@@ -1,3 +1,4 @@
+import { copy } from '../content/copy'
 import { Link, useLocation } from 'react-router-dom'
 import { Seo } from '../components/seo/Seo'
 import { pageMeta } from '../config/siteMeta'
@@ -32,8 +33,8 @@ export function CharterPage() {
               </h2>
               <p className="mt-5 leading-8 text-steel">{intro}</p>
               <div className="reading-links mt-6 text-sm">
-                <Link to="/about/#videos">走进实验室 →</Link>
-                <Link to="/join/">加入我们 →</Link>
+                <Link to="/about/#videos">{copy.charterPage.lab}</Link>
+                <Link to="/join/">{copy.charterPage.join}</Link>
               </div>
             </header>
             <div className="space-y-8">
