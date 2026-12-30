@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "validate:content": "node scripts/validate-content.mjs",
-    "review:check": "npm run validate:content && npm run lint && npm run build",
+    "validate:guardrails": "node scripts/validate-guardrails.mjs",
+    "review:check": "npm run validate:guardrails && npm run validate:content && npm run lint && npm run build",
     "preview": "vite preview",
     "prepare": "husky"
   },
@@ -51,6 +52,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "agent-coding-guardrails": "git+https://github.com/AuroCaffe/agent-coding-guardrails.git#72f68e6beb13ae542dbb91ee968def2ce19773ec",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "oxlint": "^1.94.0",

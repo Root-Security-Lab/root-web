@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{text:language}}">
 <head>
   <script>
     (function () {
@@ -11,7 +11,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f3e9">
-  <title>鹈鹕的海岸骑行</title>
+  <title>{{text:title}}</title>
   <style>
     :root {
       color-scheme: light;
@@ -115,29 +115,29 @@
 <body>
   <main>
     <header class="masthead">
-      <h1>鹈鹕的海岸骑行</h1>
-      <p class="help" id="help"><span class="mouse" aria-hidden="true"></span><span class="mouse-hint">拖动环视 · 滚轮缩放</span><span class="touch-hint">滑动环视 · 双指缩放</span></p>
+      <h1>{{text:title}}</h1>
+      <p class="help" id="help"><span class="mouse" aria-hidden="true"></span><span class="mouse-hint">{{text:mouseHint}}</span><span class="touch-hint">{{text:touchHint}}</span></p>
     </header>
-    <section class="stage" id="stage" aria-label="鹈鹕骑行的实时三维场景" aria-describedby="help" tabindex="0">
-      <p class="notice" id="notice" role="status">正在准备海岸场景…</p>
-      <button class="fullscreen" id="fullscreen" type="button" title="全屏" aria-label="全屏" hidden><span class="fullscreen-icon" aria-hidden="true"></span></button>
+    <section class="stage" id="stage" aria-label="{{text:scene}}" aria-describedby="help" tabindex="0">
+      <p class="notice" id="notice" role="status">{{text:loading}}</p>
+      <button class="fullscreen" id="fullscreen" type="button" title="{{text:fullscreen}}" aria-label="{{text:fullscreen}}" hidden><span class="fullscreen-icon" aria-hidden="true"></span></button>
     </section>
     <div class="toolbar" id="toolbar" hidden>
       <div class="playback">
-        <button class="play-button" id="motion" type="button" aria-keyshortcuts="Space"><span class="motion-icon" aria-hidden="true"></span><span id="motion-label">暂停</span></button>
-        <div class="speed"><label for="speed">速度</label><input id="speed" type="range" min="6" max="24" value="15"><output id="speed-label" for="speed">15 km/h</output></div>
+        <button class="play-button" id="motion" type="button" aria-keyshortcuts="Space"><span class="motion-icon" aria-hidden="true"></span><span id="motion-label">{{text:pause}}</span></button>
+        <div class="speed"><label for="speed">{{text:speed}}</label><input id="speed" type="range" min="6" max="24" value="15"><output id="speed-label" for="speed">15 km/h</output></div>
       </div>
-      <div class="views" role="group" aria-label="观察视角">
-        <span class="views-label" aria-hidden="true">视角</span>
+      <div class="views" role="group" aria-label="{{text:viewControl}}">
+        <span class="views-label" aria-hidden="true">{{text:view}}</span>
         <div class="segments">
-          <button type="button" data-view="chase" aria-pressed="true">跟拍</button>
-          <button type="button" data-view="side" aria-pressed="false">侧视</button>
-          <button type="button" data-view="free" aria-pressed="false">自由</button>
+          <button type="button" data-view="chase" aria-pressed="true">{{text:chase}}</button>
+          <button type="button" data-view="side" aria-pressed="false">{{text:side}}</button>
+          <button type="button" data-view="free" aria-pressed="false">{{text:free}}</button>
         </div>
-        <button class="reset" id="reset" type="button" title="重置视角" aria-label="重置视角">↺</button>
+        <button class="reset" id="reset" type="button" title="{{text:reset}}" aria-label="{{text:reset}}">↺</button>
       </div>
     </div>
-    <noscript><p>启用 JavaScript 后即可观看三维场景。</p></noscript>
+    <noscript><p>{{text:noScript}}</p></noscript>
   </main>
   <script id="three-library">
 /* Three.js r180
@@ -4015,7 +4015,7 @@ void main() {
       startRide();
     } catch (error) {
       notice.hidden = false;
-      notice.textContent = '无法启动三维场景。请使用支持 WebGL 2 的现代浏览器，并确认已启用硬件加速。';
+      notice.textContent = {{js:webglError}};
       console.error(error);
     }
 
@@ -4929,7 +4929,7 @@ void main() {
 
       function updateMotionLabel() {
         motion.toggleAttribute('data-paused', paused);
-        motionLabel.textContent = paused ? '继续骑行' : '暂停';
+        motionLabel.textContent = paused ? {{js:resume}} : {{js:pause}};
         dirty = true;
       }
       function updateSpeed() {
@@ -4972,11 +4972,11 @@ void main() {
             if (document.fullscreenElement === stage) await document.exitFullscreen();
             else await stage.requestFullscreen();
           } catch (error) {
-            console.warn('全屏切换失败', error);
+            console.warn('Fullscreen toggle failed', error);
           }
         });
         document.addEventListener('fullscreenchange', () => {
-          const label = document.fullscreenElement === stage ? '退出全屏' : '全屏';
+          const label = document.fullscreenElement === stage ? {{js:exitFullscreen}} : {{js:fullscreen}};
           fullscreen.title = label;
           fullscreen.setAttribute('aria-label', label);
         });
@@ -5029,7 +5029,7 @@ void main() {
       canvas.addEventListener('webglcontextlost', event => {
         event.preventDefault();
         contextLost = true;
-        notice.textContent = '三维场景暂时中断，正在等待图形设备恢复…';
+        notice.textContent = {{js:recovering}};
         notice.hidden = false;
       });
       canvas.addEventListener('webglcontextrestored', () => {

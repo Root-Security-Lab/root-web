@@ -1,4 +1,4 @@
-# root-web 官网 Umami 生产接入与本地验证指南 v1.0.1
+# root-web 官网 Umami 生产接入与本地验证指南 v1.1.0
 
 本指南以项目内实际实现为准。配套文件为 [工程规范](../rules/icc-analytics.md)、[事件字典](analytics-events-v1.md)、[数据治理 SOP](analytics-governance-sop-v1.md) 和 `src/lib/analytics-contract.ts`。
 
@@ -20,7 +20,7 @@ npm run lint
 npm run build
 ```
 
-默认构建停采。预览七个页面并检查 Network：无 Umami 脚本下载、上报请求或解析出的 data-website-id 节点。dist/index.html、dist/404.html、dist/join/index.html 无经典追踪脚本。
+默认构建停采。预览九个页面并检查 Network：无 Umami 脚本下载、上报请求或解析出的 data-website-id 节点。dist/index.html、dist/404.html、dist/join/index.html 无经典追踪脚本。
 
 PowerShell 本地 debug：
 
@@ -32,7 +32,7 @@ npm run dev
 
 或同样设置变量后执行 npm run build、npm run preview。打开 localhost 的 /root-web/，查看控制台 [analytics:debug] 或 window.**ANALYTICS_DEBUG_LOG**。日志为包含 kind 和 payload 的有界数组，payload.url、title、referrer 为内置字段，点击时附加 name 和 data；只在 data 内计算三个自定义属性。
 
-按事件字典验证 7 页访问、5 个 CTA、10 个奖项点击、6 个外链；另验证 StrictMode、/join 跳转、404 返回、query/hash 变化、1000ms 内重复点击、奖项轮播和弹窗翻页等非目标行为。模拟脚本延迟、加载失败、请求超时，确认上报路径、标题、来源在触发时固化。等待队列限 100 条，加载与单次请求等待上限 8 秒。
+按事件字典验证 9 页访问、8 个 CTA、36 个奖项点击、8 个外链；另验证 StrictMode、/join 跳转、404 返回、query/hash 变化、1000ms 内重复点击、奖项轮播和弹窗翻页等非目标行为。模拟脚本延迟、加载失败、请求超时，确认上报路径、标题、来源在触发时固化。等待队列限 100 条，加载与单次请求等待上限 8 秒。
 
 ## 3. 后台初始化
 

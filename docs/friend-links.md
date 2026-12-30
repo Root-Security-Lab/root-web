@@ -4,7 +4,7 @@ GitHub Pages 在 `/root-web/links/` 展示友链列表，点击「申请友链�
 
 仅打开申请页时加载 [hCaptcha 官方 React 组件](https://github.com/hCaptcha/react-hcaptcha)。可用宽度达到 304px 时使用横向勾选框，更窄时切换为紧凑版。官网控制外层标签、提示、间距与焦点。组件内部样式、隐私链接和是否弹题由 hCaptcha 控制。切换尺寸后须重新验证，已填资料保留。
 
-申请文案从 `../文案/官网文案.md` 同步到 [site.json](../src/content/site.json) 的 `links.application`。[site.ts](../src/content/site.ts)、字段配置和业务校验共同引用这份数据。检出仓库后可直接校验文案结构、隐私提示与占位符。本地有仓库外原稿时会额外核对文案，送审时随卡提供增补稿。
+申请文案从 `../文案/官网文案.md` 同步到 [links.json](../src/content/locales/zh-CN/links.json) 的 `content.links.application`。[site.ts](../src/content/site.ts)、字段配置和业务校验共同引用这份数据。检出仓库后可直接校验文案结构、隐私提示与占位符。本地有仓库外原稿时会额外核对文案，送审时随卡提供增补稿。
 
 ## 本机预览
 
@@ -62,7 +62,7 @@ npx playwright install chromium
 npm run test:forms:ci
 ```
 
-浏览器测试使用临时目录、无效表单标识和 4174 端口，模拟验证码与提交响应，不发送邮件。可设置 `REPORT_DIR` 到仓库外保存截图与测量记录，或设置 `CHROME_PATH` 使用已有 Chrome。手动预览时，可在 `npm run preview:forms` 启动后另开终端运行 `npm run test:forms`。视觉验收以《友链申请表单-需求原型-v3.html》为准。入口测试覆盖从友链列表进入独立申请子页、刷新和返回。
+浏览器测试使用临时目录、无效表单标识和系统分配的本机端口，模拟验证码与提交响应，不发送邮件。可设置 `REPORT_DIR` 到仓库外保存截图与测量记录，或设置 `CHROME_PATH` 使用已有 Chrome。手动预览时，可在 `npm run preview:forms` 启动后另开终端运行 `npm run test:forms`。视觉验收以《友链申请表单-需求原型-v3.html》为准。入口测试覆盖从友链列表进入独立申请子页、刷新和返回。
 
 | 闸门    | 要核对的结果                                                                                                                                           |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |

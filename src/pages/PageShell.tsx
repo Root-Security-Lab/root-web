@@ -1,17 +1,26 @@
 import { useGSAP } from '@gsap/react'
 import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { copy } from '../content/copy'
+import { asset } from '../lib/asset'
 import { ensureGsap, gsap, prefersReducedMotion } from '../lib/gsap'
 
 type PageShellProps = {
   kicker: string
   title: string
   lead?: string
+  banner?: { src: string; smallSrc: string }
   children: ReactNode
 }
 
 /** Subpage chrome with GSAP header reveal; content scoped via data-reveal. */
-export function PageShell({ kicker, title, lead, children }: PageShellProps) {
+export function PageShell({
+  kicker,
+  title,
+  lead,
+  banner,
+  children,
+}: PageShellProps) {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const headerRef = useRef<HTMLElement | null>(null)
 
@@ -45,15 +54,29 @@ export function PageShell({ kicker, title, lead, children }: PageShellProps) {
     <div ref={rootRef} className="bg-paper text-ink">
       <header
         ref={headerRef}
-        className="page-banner border-b border-grid bg-night pt-30 pb-14 text-paper md:pt-36 md:pb-18"
+        data-campus-banner={banner ? '' : undefined}
+        className="page-banner relative isolate overflow-hidden border-b border-grid bg-night pt-30 pb-14 text-paper md:pt-36 md:pb-18"
       >
-        <div className="container-narrow px-5 md:px-8">
+        {banner && (
+          <img
+            src={asset(banner.src)}
+            srcSet={
+              asset(banner.smallSrc) + ' 768w, ' + asset(banner.src) + ' 1440w'
+            }
+            sizes="100vw"
+            className="campus-view"
+            decoding="async"
+            aria-hidden
+            alt=""
+          />
+        )}
+        <div className="container-narrow relative px-5 md:px-8">
           <Link
             data-reveal-item
             to="/"
             className="text-sm font-semibold text-mist hover:text-fluoro"
           >
-            ← 返回首页
+            {copy.nav.backHome}
           </Link>
           <p
             data-reveal-item

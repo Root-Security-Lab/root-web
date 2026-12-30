@@ -1,3 +1,4 @@
+import { copy } from '../content/copy'
 import { useGSAP } from '@gsap/react'
 import { useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
@@ -37,7 +38,7 @@ export function SiteLayout() {
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-fluoro focus:px-4 focus:py-2 focus:font-semibold focus:text-ink"
       >
-        跳到主要内容
+        {copy.siteLayout.skip}
       </a>
       <Nav />
       <main id="main" ref={mainRef}>

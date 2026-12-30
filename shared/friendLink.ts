@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import content from '../src/content/site.json' with { type: 'json' }
+import content from '../src/content/locales/zh-CN/links.json' with { type: 'json' }
 
-const { errors, fields } = content.links.application
+const { errors, fields } = content.content.links.application
 export const categories: readonly string[] = fields.category.options
 export const limits = {
   name: 80,

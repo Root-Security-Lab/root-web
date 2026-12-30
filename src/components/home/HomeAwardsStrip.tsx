@@ -1,17 +1,20 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { copy, formatCopy } from '../../content/copy'
+import { certificateThumb } from '../../content/certificateFiles'
 import { site } from '../../content/site'
 import { trackAwardDetail } from '../../lib/analytics'
-import { AWARD_IDS, type AwardId } from '../../lib/analytics-contract'
+import { asAwardId } from '../../lib/analytics-contract'
 import { useCountUp } from '../../hooks/useCountUp'
 import { usePointerSpotlight } from '../../hooks/usePointerSpotlight'
 import { useScrollReveal } from '../../hooks/useScrollReveal'
 import { Coverflow } from '../motion/Coverflow'
-import { AwardImage } from '../ui/AwardImage'
+import { LazyImage } from '../ui/LazyImage'
 
-function asAwardId(id: string): AwardId | null {
-  return (AWARD_IDS as readonly string[]).includes(id) ? (id as AwardId) : null
-}
+const awards = site.awards.items
+const nationalAwards = awards.filter((item) => item.levelId === 'national')
+const featuredAwards = nationalAwards.slice(0, 5)
+const nationalCount = nationalAwards.length
 
 function AwardIndex({ index }: { index: number }) {
   const ref = useRef<HTMLSpanElement | null>(null)
@@ -29,12 +32,8 @@ function AwardIndex({ index }: { index: number }) {
 
 export function HomeAwardsStrip() {
   const sectionRef = useRef<HTMLElement | null>(null)
-  const items = site.awards.items
-  const nationalCount = site.awards.items.filter(
-    (i) => i.level === '国家级',
-  ).length
   const nationalRef = useRef<HTMLSpanElement | null>(null)
-  useCountUp(nationalRef, { to: nationalCount, duration: 1.1, suffix: '+' })
+  useCountUp(nationalRef, { to: nationalCount, duration: 1.1 })
   usePointerSpotlight(sectionRef)
 
   useScrollReveal(sectionRef)
@@ -43,7 +42,7 @@ export function HomeAwardsStrip() {
     <section
       id="awards"
       ref={sectionRef}
-      className="relative overflow-hidden bg-night-soft text-paper py-16 md:py-24"
+      className="relative scroll-mt-20 overflow-hidden bg-night-soft text-paper py-16 md:py-24"
     >
       <div className="pointer-spotlight" aria-hidden />
       <div className="relative z-[2] home-container">
@@ -53,7 +52,7 @@ export function HomeAwardsStrip() {
               data-reveal-item
               className="text-sm font-semibold tracking-[0.16em] text-fluoro"
             >
-              AWARDS
+              {copy.homeAwardsStrip.kicker}
             </p>
             <h2
               data-reveal-item
@@ -64,32 +63,41 @@ export function HomeAwardsStrip() {
             <p data-reveal-item className="mt-3 max-w-xl text-mist">
               {site.home.awardsLead}
             </p>
-            <p data-reveal-item className="mt-4 text-sm text-mist/90">
-              国家级荣誉{' '}
-              <span
-                ref={nationalRef}
-                className="font-display text-2xl font-bold text-fluoro tabular-nums"
-              >
-                {nationalCount}+
-              </span>
-            </p>
+            <div
+              data-reveal-item
+              className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-mist/90"
+            >
+              <p>
+                {copy.homeAwardsStrip.nationalAwards}{' '}
+                <span
+                  ref={nationalRef}
+                  className="font-display text-2xl font-bold text-fluoro tabular-nums"
+                >
+                  {nationalCount}
+                </span>{' '}
+                {copy.homeAwardsStrip.countUnit}
+              </p>
+              <p className="border-l border-grid pl-4">
+                {formatCopy(site.home.awardsTotal, { count: awards.length })}
+              </p>
+            </div>
           </div>
           <Link
             data-reveal-item
             to="/awards/"
             className="btn-press rounded-xl border border-fluoro/40 px-4 py-2 text-sm font-semibold text-fluoro hover:bg-fluoro hover:text-ink"
           >
-            全部荣誉
+            {copy.homeAwardsStrip.allAwards}
           </Link>
         </div>
         <Coverflow
-          items={items}
+          items={featuredAwards}
           label={site.home.awardsTitle}
-          previousLabel="上一个荣誉"
-          nextLabel="下一个荣誉"
-          className="mt-10"
+          previousLabel={copy.homeAwardsStrip.previous}
+          nextLabel={copy.homeAwardsStrip.next}
+          className="mt-10 [&_.coverflow-step]:shrink-0 max-sm:[&_.coverflow-picker]:w-7!"
           cardClassName="overflow-hidden rounded-2xl border border-white/15 bg-night"
-          itemKey={(item) => item.title}
+          itemKey={(item) => item.id}
           renderItem={(item, index, current) => (
             <Link
               to={'/awards/#' + item.id}
@@ -103,7 +111,12 @@ export function HomeAwardsStrip() {
             >
               <div className="px-3 pt-3 md:px-4 md:pt-4">
                 <div className="award-media award-media-dark relative overflow-hidden rounded-xl bg-night-soft">
-                  <AwardImage src={item.image} wide />
+                  <LazyImage
+                    src={certificateThumb(item.image)}
+                    alt=""
+                    draggable={false}
+                    className="aspect-[16/10] w-full object-contain"
+                  />
                   <div
                     className="award-media-fade award-media-fade-dark"
                     aria-hidden
@@ -120,7 +133,7 @@ export function HomeAwardsStrip() {
               </div>
             </Link>
           )}
-          getStatus={(active) => items[active].title}
+          getStatus={(active) => featuredAwards[active].title}
         />
       </div>
     </section>

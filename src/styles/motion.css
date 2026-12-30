@@ -592,7 +592,7 @@
   .spotlight-preview img {
     transition: scale 0.55s var(--ease-out);
   }
-  .spotlight-preview:is(:hover, :focus-visible) img {
+  .spotlight-preview:is(:hover, :focus-visible) img:not(.object-contain) {
     scale: 1.04;
   }
   .coverflow-picker span {

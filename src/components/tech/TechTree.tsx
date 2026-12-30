@@ -1,20 +1,16 @@
-import { useWebGL } from '../../hooks/useWebGL'
+import { TreeStage } from '../three/TreeStage'
 import { useLocation } from 'react-router-dom'
-import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
-import { site } from '../../content/site'
+import { useEffect, useId, useRef, useState } from 'react'
+import { site, type Direction } from '../../content/site'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { IconAgent, IconChip, IconShield } from '../icons/BrandIcons'
 
-const RootTree = lazy(() =>
-  import('../three/RootTree').then(({ RootTree }) => ({ default: RootTree })),
-)
 const icons = [IconChip, IconAgent, IconShield]
 
 function TreeRoot() {
   const reduced = usePrefersReducedMotion()
   const root = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
-  const supported = useWebGL()
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) =>
@@ -26,21 +22,12 @@ function TreeRoot() {
 
   return (
     <div className="tech-root" aria-hidden ref={root}>
-      <div className="tech-hub">
-        <IconChip className="size-7" />
+      <div className="tech-canopy">
+        <TreeStage running={visible && !reduced} />
       </div>
-      {supported && (
-        <Suspense fallback={null}>
-          <div className="tech-canopy">
-            <RootTree running={visible && !reduced} />
-          </div>
-        </Suspense>
-      )}
     </div>
   )
 }
-
-type Direction = (typeof site.tech.items)[number]
 
 function Branch({ item, index }: { item: Direction; index: number }) {
   const { hash } = useLocation()

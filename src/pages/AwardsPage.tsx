@@ -1,18 +1,21 @@
+import { copy, formatCopy } from '../content/copy'
 import { useRef, useState } from 'react'
-import { asset } from '../lib/asset'
+import { Link } from 'react-router-dom'
+import { ImageViewerDialog } from '../components/ui/ImageViewerDialog'
+import type {
+  ImageViewer,
+  ImageViewerItem,
+} from '../components/ui/imageViewerTypes'
 import { Seo } from '../components/seo/Seo'
 import { AwardImage } from '../components/ui/AwardImage'
 import { pageMeta } from '../config/siteMeta'
+import { awardLevelIds } from '../content/awardLevels'
 import { site } from '../content/site'
 import { trackAwardDetail } from '../lib/analytics'
-import { AWARD_IDS, type AwardId } from '../lib/analytics-contract'
+import { asAwardId } from '../lib/analytics-contract'
 import { useCountUp } from '../hooks/useCountUp'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { PageShell } from './PageShell'
-
-function asAwardId(id: string): AwardId | null {
-  return (AWARD_IDS as readonly string[]).includes(id) ? (id as AwardId) : null
-}
 
 function AwardOrdinal({ index }: { index: number }) {
   const ref = useRef<HTMLSpanElement | null>(null)
@@ -28,20 +31,77 @@ function AwardOrdinal({ index }: { index: number }) {
   )
 }
 
-export function AwardsPage() {
-  const [selected, setSelected] = useState(0)
-  const dialog = useRef<HTMLDialogElement>(null)
-  const items = site.awards.items
-  const move = (step: number) =>
-    setSelected((i) => (i + step + items.length) % items.length)
-  const listRef = useRef<HTMLUListElement | null>(null)
-  const nationalCount = site.awards.items.filter(
-    (i) => i.level === '国家级',
-  ).length
-  const nationalRef = useRef<HTMLSpanElement | null>(null)
-  useCountUp(nationalRef, { to: nationalCount, duration: 1.1 })
+const years = [
+  ...new Set(
+    site.awards.items.flatMap((item) => (item.year ? [item.year] : [])),
+  ),
+].sort((a, b) => b - a)
+const LEVEL_FILTERS = ['all', ...awardLevelIds] as const
+type LevelFilter = (typeof LEVEL_FILTERS)[number]
 
-  useScrollReveal(listRef, { stagger: 0.07 })
+function GalleryItem({
+  item,
+  heading: Heading,
+  metadata,
+  onOpen,
+}: {
+  item: ImageViewerItem & { id: string }
+  heading: 'h2' | 'h3'
+  metadata: React.ReactNode
+  onOpen: () => void
+}) {
+  return (
+    <li
+      id={item.id}
+
+      className="scroll-mt-24"
+      data-reveal-item
+    >
+      <button
+        type="button"
+        aria-label={item.title}
+        className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-paper-deep"
+        onClick={onOpen}
+        aria-haspopup="dialog"
+      >
+        <AwardImage src={item.image} />
+        <span
+          aria-hidden
+          className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-full bg-night/80 text-xl text-paper motion-safe:transition-transform group-hover:scale-110"
+        >
+          ⤢
+        </span>
+      </button>
+      <div className="pt-5">
+        <p className="text-xs font-semibold tracking-wider text-forest">
+          {metadata}
+        </p>
+        <Heading className="mt-2 text-base font-medium leading-snug text-ink">
+          {item.title}
+        </Heading>
+      </div>
+    </li>
+  )
+}
+
+export function AwardsPage() {
+  const [filter, setFilter] = useState<LevelFilter>('all')
+  const viewer = useRef<ImageViewer>(null)
+  const items = site.awards.items
+  const [year, setYear] = useState('')
+  const filteredItems = items.filter(
+    (item) =>
+      (filter === 'all' || item.levelId === filter) &&
+      (!year || String(item.year) === year),
+  )
+  const researchProjects = site.awards.researchProjects
+  const listRef = useRef<HTMLUListElement | null>(null)
+  const researchRef = useRef<HTMLElement | null>(null)
+  useScrollReveal(listRef, { stagger: 0.05 })
+  useScrollReveal(researchRef, { y: 20, stagger: 0.07 })
+
+  const openViewer: ImageViewer['open'] = (list, index) =>
+    viewer.current?.open(list, index)
 
   return (
     <>
@@ -51,107 +111,150 @@ export function AwardsPage() {
         path={pageMeta.awards.path}
       />
       <PageShell
-        kicker="AWARDS"
+        kicker={copy.awardsPage.kicker}
         title={site.awards.title}
         lead={site.awards.lead}
       >
-        <p className="mb-8 text-sm text-steel">
-          其中国家级{' '}
-          <span
-            ref={nationalRef}
-            className="font-display text-xl font-bold text-fluoro-deep tabular-nums"
-          >
-            {nationalCount}
-          </span>{' '}
-          项
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-5">
+            <h2 className="directory-heading">{copy.awardsPage.competition}</h2>
+            <Link
+              to="#research-projects"
+              className="text-sm font-semibold text-fluoro-deep hover:underline"
+            >
+              {copy.awardsPage.researchLink}
+            </Link>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <select
+              aria-label={copy.awardsPage.filterYear}
+              value={year}
+              onChange={(e) => setYear(e.target.value)}
+              className="min-h-10 rounded-lg border border-mist bg-paper px-2 text-sm font-medium"
+            >
+              <option value="">{copy.awardsPage.allYears}</option>
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {formatCopy(copy.awardFormats.year, { year: y })}
+                </option>
+              ))}
+            </select>
+            <div
+              role="group"
+              aria-label={copy.awardsPage.filterLevel}
+              className="flex flex-wrap gap-2"
+            >
+              {LEVEL_FILTERS.map((level) => {
+                const active = filter === level
+                return (
+                  <button
+                    key={level}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setFilter(level)}
+                    className={`btn-press min-h-10 cursor-pointer rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
+                      active
+                        ? 'border-fluoro-deep bg-night text-paper'
+                        : 'border-mist bg-paper text-steel hover:border-fluoro-deep/50 hover:text-ink'
+                    }`}
+                  >
+                    {copy.awardLevels[level]}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+        <p aria-live="polite" className="mb-5 text-sm text-steel">
+          {filteredItems.length
+            ? formatCopy(copy.awardFormats.count, {
+                count: filteredItems.length,
+              })
+            : copy.awardsPage.empty}
+          {(year || filter !== 'all') && (
+            <button
+              type="button"
+              className="ml-4 cursor-pointer font-semibold text-fluoro-deep"
+              onClick={() => {
+                setFilter('all')
+                setYear('')
+              }}
+            >
+              {copy.awardsPage.clear}
+            </button>
+          )}
         </p>
         <ul ref={listRef} className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item, index) => (
-            <li
-              id={item.id}
+          {filteredItems.map((item, index) => (
+            <GalleryItem
               key={item.id}
-              className="scroll-mt-24"
-              data-reveal-item
-            >
-              <button
-                type="button"
-                aria-label={item.title}
-                className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-paper-deep"
-                onClick={() => {
-                  const awardId = asAwardId(item.id)
-                  if (awardId) trackAwardDetail(awardId, 'awards_page')
-                  setSelected(index)
-                  dialog.current?.showModal()
-                }}
-              >
-                <AwardImage src={item.image} />
-                <span
-                  aria-hidden
-                  className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-full bg-night/80 text-xl text-paper motion-safe:transition-transform group-hover:scale-110"
-                >
-                  ⤢
-                </span>
-              </button>
-              <div className="pt-5">
-                <p className="text-xs font-semibold tracking-wider text-forest">
-                  <AwardOrdinal index={index + 1} /> · {item.year} 年 ·{' '}
-                  {item.level}
-                </p>
-                <h2 className="mt-2 text-base font-medium leading-snug text-ink">
-                  {item.title}
-                </h2>
-              </div>
-            </li>
+              item={item}
+              heading="h2"
+              onOpen={() => {
+                const awardId = asAwardId(item.id)
+                if (awardId) trackAwardDetail(awardId, 'awards_page')
+                openViewer(filteredItems, index)
+              }}
+              metadata={
+                <>
+                  <AwardOrdinal index={index + 1} />
+                  {item.year &&
+                    ' · ' +
+                      formatCopy(copy.awardFormats.year, { year: item.year })}
+                  {item.level && ' · ' + item.level}
+                  {'visual' in item && ' · ' + item.visual}
+                </>
+              }
+            />
           ))}
         </ul>
-        <dialog
-          ref={dialog}
-          className="award-viewer fixed inset-0 m-auto max-h-[95dvh] w-[94vw] max-w-5xl p-2 bg-transparent text-paper"
-          aria-label={site.awards.title}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowLeft') move(-1)
-            if (e.key === 'ArrowRight') move(1)
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) dialog.current?.close()
-          }}
+
+        <section
+          id="research-projects"
+          ref={researchRef}
+          aria-labelledby="research-projects-heading"
+          className="mt-16 border-t border-mist/70 pt-14 md:mt-20 md:pt-16"
         >
-          <button
-            type="button"
-            aria-label="关闭"
-            className="mb-2 ml-auto block size-11 cursor-pointer text-3xl"
-            onClick={() => dialog.current?.close()}
+          <p
+            data-reveal-item
+            className="text-sm font-semibold tracking-[0.16em] text-forest"
           >
-            ×
-          </button>
-          <img
-            className="mx-auto h-[65dvh] w-full object-contain"
-            src={asset(items[selected].image)}
-            alt={items[selected].title}
-            loading="lazy"
-          />
-          <div className="mt-4 flex items-center justify-center gap-4">
-            <button
-              type="button"
-              aria-label="上一个荣誉"
-              className="coverflow-step shrink-0"
-              onClick={() => move(-1)}
-            >
-              ←
-            </button>
-            <p className="text-center text-sm md:text-base" aria-live="polite">
-              {items[selected].title}
-            </p>
-            <button
-              type="button"
-              aria-label="下一个荣誉"
-              className="coverflow-step shrink-0"
-              onClick={() => move(1)}
-            >
-              →
-            </button>
-          </div>
-        </dialog>
+            {copy.awardsPage.researchKicker}
+          </p>
+          <h2
+            id="research-projects-heading"
+            data-reveal-item
+            className="font-display mt-3 text-2xl font-bold md:text-3xl"
+          >
+            {site.awards.researchTitle}
+          </h2>
+          <p data-reveal-item className="mt-3 max-w-2xl text-steel md:text-lg">
+            {site.awards.researchLead}
+          </p>
+
+          <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {researchProjects.map((project, index) => (
+              <GalleryItem
+                key={project.id}
+                item={project}
+                heading="h3"
+                onOpen={() => openViewer(researchProjects, index)}
+                metadata={
+                  <>
+                    {project.level} · {project.grade}
+                  </>
+                }
+              />
+            ))}
+          </ul>
+        </section>
+
+        <ImageViewerDialog
+          ref={viewer}
+          label={site.awards.title}
+          previous={copy.awardsPage.previous}
+          next={copy.awardsPage.next}
+        />
       </PageShell>
     </>
   )

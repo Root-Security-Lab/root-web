@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { RollingText } from '../motion/RollingText'
 import { useEffect, useId, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
@@ -7,6 +8,14 @@ import { useScrollProgress } from '../../hooks/useScrollProgress'
 import { trackJoinCta } from '../../lib/analytics'
 import { asset } from '../../lib/asset'
 
+function trackNavigationCta(href: string, surface: 'desktop' | 'mobile') {
+  if (href === '/links/') {
+    trackJoinCta(`nav_links_${surface}`)
+  } else if (href === '/join/') {
+    trackJoinCta(`nav_join_${surface}`)
+  }
+}
+
 export function Nav() {
   const [open, setOpen] = useState(false)
   const menuId = useId()
@@ -14,7 +23,6 @@ export function Nav() {
   const { pathname, hash } = useLocation()
 
   useEffect(() => {
-    setOpen(false)
     const target = hash && document.getElementById(hash.slice(1))
     if (target)
       target.scrollIntoView({
@@ -35,13 +43,24 @@ export function Nav() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false)
     }
+    const close = () => setOpen(false)
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    window.addEventListener('popstate', close)
+    desktop.addEventListener('change', close)
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('popstate', close)
+      desktop.removeEventListener('change', close)
+    }
   }, [])
 
   const menuItems = [
     { label: homeRail[0].label, href: '/' },
     ...site.nav.filter((item) => item.href !== '/links/'),
+    ...site.footerExtraLinks.filter((item) => item.href === '/charter/'),
+    ...site.nav.filter((item) => item.href === '/links/'),
+    ...site.footerExtraLinks.filter((item) => item.href === '/join/'),
   ]
   return (
     <>
@@ -67,43 +86,32 @@ export function Nav() {
           </Link>
 
           <nav
-            aria-label="主导航"
-            className="ml-auto hidden items-center gap-1 xl:gap-3 lg:flex"
+            aria-label={copy.nav.desktop}
+            className="ml-auto hidden items-center gap-0 xl:gap-1 lg:flex"
           >
             {menuItems.map((item) => (
               <NavLink
+                onClick={() => trackNavigationCta(item.href, 'desktop')}
                 key={item.href}
                 to={item.href}
-                className={({ isActive }) =>
-                  `btn-press relative rounded-lg px-3 py-3 text-sm transition-colors duration-150 ${
-                    isActive
-                      ? 'text-fluoro after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-fluoro'
-                      : 'text-paper/80 hover:text-paper'
-                  }`
-                }
+                className="btn-press relative whitespace-nowrap rounded-lg px-1.5 xl:px-3 py-3 text-sm xl:text-[15px] transition-colors duration-150 text-paper/90 hover:text-paper aria-[current]:text-fluoro aria-[current]:after:absolute aria-[current]:after:inset-x-2 aria-[current]:after:bottom-0 aria-[current]:after:h-0.5 aria-[current]:after:bg-fluoro"
               >
                 <RollingText>{item.label}</RollingText>
               </NavLink>
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2 lg:ml-0">
-            <Link
-              to="/links/"
-              className="btn-press hidden items-center gap-3 rounded-md border border-grid px-5 py-3 text-sm text-fluoro hover:bg-fluoro/10 lg:flex"
-              onClick={() => trackJoinCta('nav_links_desktop')}
-            >
-              {site.nav.find((item) => item.href === '/links/')?.label}{' '}
-              <span aria-hidden>↗</span>
-            </Link>
+          <div className="ml-auto lg:hidden">
             <button
               type="button"
-              className="btn-press inline-flex size-10 items-center justify-center rounded-xl border border-paper/25 text-paper lg:hidden"
+              className="btn-press inline-flex size-10 items-center justify-center  text-paper lg:hidden"
               aria-expanded={open}
               aria-controls={menuId}
               onClick={() => setOpen((v) => !v)}
             >
-              <span className="sr-only">{open ? '关闭菜单' : '打开菜单'}</span>
+              <span className="sr-only">
+                {open ? copy.nav.close : copy.nav.open}
+              </span>
               <span aria-hidden className="text-lg leading-none">
                 {open ? '×' : '☰'}
               </span>
@@ -117,7 +125,7 @@ export function Nav() {
           id={menuId}
           role="dialog"
           aria-modal="true"
-          aria-label="站点导航"
+          aria-label={copy.nav.dialog}
           className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-night/95 backdrop-blur-md lg:hidden"
         >
           <div className="flex items-center justify-between px-5 pt-5">
@@ -129,61 +137,48 @@ export function Nav() {
               className="btn-press inline-flex size-11 items-center justify-center rounded-xl border border-paper/30 text-paper"
               onClick={() => setOpen(false)}
             >
-              <span className="sr-only">关闭菜单</span>
+              <span className="sr-only">{copy.nav.close}</span>
               <span aria-hidden className="text-2xl leading-none">
                 ×
               </span>
             </button>
           </div>
           <nav
-            aria-label="移动导航"
+            aria-label={copy.nav.mobile}
             className="motion-stagger flex flex-1 flex-col justify-center px-6 pb-16"
             style={{ color: 'var(--paper)' }}
           >
-            <ul className="flex flex-col gap-2">
-              {menuItems.map((item, index) => {
-                const active =
-                  pathname.replace(/\/$/, '') === item.href.replace(/\/$/, '')
+            <ul className="flex flex-col divide-y divide-grid">
+              {menuItems.map((item) => {
+                const { label } = item
                 return (
                   <li key={item.href}>
-                    <Link
+                    <NavLink
                       to={item.href}
-                      className={`btn-press flex items-center gap-4 rounded-xl px-4 py-4 text-xl font-semibold ${
-                        active ? 'bg-night-soft' : ''
-                      }`}
+                      className="btn-press flex items-center gap-4 px-2 py-3 text-xl font-semibold aria-[current=page]:bg-night-soft"
                       style={{ color: 'var(--paper)' }}
-                      onClick={() => setOpen(false)}
+                      onClick={() => {
+                        trackNavigationCta(item.href, 'mobile')
+                        setOpen(false)
+                      }}
                     >
-                      <span
-                        className="font-display w-8 text-sm font-bold"
-                        style={{ color: 'var(--fluoro)' }}
-                      >
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span>{item.label}</span>
-                      {active ? (
-                        <span
-                          className="ml-auto size-2.5 rounded-full"
-                          style={{ background: 'var(--fluoro)' }}
-                          aria-hidden
-                        />
-                      ) : null}
-                    </Link>
+                      {({ isActive: active }) => (
+                        <>
+                          <span>{label}</span>
+                          {active ? (
+                            <span
+                              className="ml-auto size-2.5 rounded-full"
+                              style={{ background: 'var(--fluoro)' }}
+                              aria-hidden
+                            />
+                          ) : null}
+                        </>
+                      )}
+                    </NavLink>
                   </li>
                 )
               })}
             </ul>
-            <Link
-              to="/links/"
-              className="btn-press mt-10 inline-flex justify-center rounded-xl bg-fluoro px-5 py-3.5 text-base font-bold hover:bg-fluoro-deep"
-              style={{ color: 'var(--ink)' }}
-              onClick={() => {
-                trackJoinCta('nav_links_mobile')
-                setOpen(false)
-              }}
-            >
-              友情链接
-            </Link>
           </nav>
         </div>
       ) : null}

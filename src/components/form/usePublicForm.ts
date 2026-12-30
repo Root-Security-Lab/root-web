@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { copy } from '../../content/copy'
 import type { Field, FormResult, FormValues, PublicFormProps } from './types'
 
 type Errors = Record<string, string>
@@ -22,19 +23,19 @@ function validate(field: Field, values: FormValues) {
   const error = field.validate?.(raw, values)
   if (error) return error
   const value = typeof raw === 'string' ? raw.trim() : raw
-  if (!value) return field.required ? '请填写或选择此项。' : undefined
+  if (!value) return field.required ? copy.publicForm.required : undefined
   if (typeof value !== 'string') return
   if (field.maxLength && value.length > field.maxLength)
-    return '内容超出字数限制。'
+    return copy.publicForm.maxLength
   if (field.type === 'select' && !field.options?.includes(value))
-    return '请选择列表中的选项。'
+    return copy.publicForm.invalidOption
   if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
-    return '请输入有效的邮箱。'
+    return copy.publicForm.invalidEmail
   if (
     field.type === 'url' &&
     (!/^https?:\/\//i.test(value) || !URL.canParse(value))
   )
-    return '请输入有效的 HTTP 或 HTTPS 链接。'
+    return copy.publicForm.invalidUrl
 }
 
 function initialPanel({
@@ -61,7 +62,7 @@ export function usePublicForm(props: PublicFormProps) {
     fields,
     onSubmit,
     timeoutMs = 15000,
-    timeoutMessage = '提交超时，请检查网络后重试。您的填写内容已保留。',
+    timeoutMessage = copy.publicForm.timeout,
   } = props
   const [values, setValues] = useState(() =>
     emptyValues(

@@ -31,13 +31,15 @@ export function Activities() {
                 index % 2 === 1 ? 'md:[&>figure]:order-2' : ''
               }`}
             >
-              <figure className="media-frame img-zoom hover-lift overflow-hidden rounded-xl bg-paper-deep">
-                <LazyImage
-                  src={item.image}
-                  alt=""
-                  className="aspect-[16/10] w-full object-cover"
-                />
-              </figure>
+              {item.image && (
+                <figure className="media-frame img-zoom hover-lift overflow-hidden rounded-xl bg-paper-deep">
+                  <LazyImage
+                    src={item.image}
+                    alt=""
+                    className="aspect-[16/10] w-full object-cover"
+                  />
+                </figure>
+              )}
               <div>
                 <h3 className="font-display text-2xl font-semibold">
                   {item.title}

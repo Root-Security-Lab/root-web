@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { site } from '../../content/site'
 import { useInViewOnce } from '../../hooks/useInViewOnce'
 
@@ -9,7 +10,7 @@ export function Team() {
       <div
         className={`container-narrow ${visible ? 'reveal-ready m-stagger' : 'reveal-pending'}`}
       >
-        <p className="text-sm font-semibold tracking-[0.16em] text-fluoro">TEAM</p>
+        <p className="text-sm font-semibold tracking-[0.16em] text-fluoro">{copy.teamPage.sectionKicker}</p>
         <h2 className="font-display mt-3 text-3xl font-bold md:text-4xl">
           {site.team.title}
         </h2>

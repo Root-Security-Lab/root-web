@@ -44,18 +44,18 @@ try {
 }
 
 const paths = collectPaths(payload)
-const touchesSiteTs = paths.some((p) => /(^|\/)(web\/)?src\/content\/site\.ts$/i.test(p))
+const touchesLocaleJson = paths.some((p) => /(^|\/)(web\/)?src\/content\/locales\/zh-CN\/[^/]+\.json$/i.test(p))
 const touchesCopyDoc = paths.some(
   (p) => /(^|\/)文案\/.*\.md$/i.test(p) || /官网文案\.md$/i.test(p),
 )
 
-if (!touchesSiteTs && !touchesCopyDoc) {
+if (!touchesLocaleJson && !touchesCopyDoc) {
   process.exit(0)
 }
 
-const additionalContext = touchesSiteTs
-  ? '刚修改了 src/content/site.ts。请确认已同步 `文案/官网文案.md`，并运行 `npm run validate:content`。'
-  : '刚修改了官网文案源。请同步更新 `web/src/content/site.ts`（或本仓库 `src/content/site.ts`），并运行 `npm run validate:content`。'
+const additionalContext = touchesLocaleJson
+  ? '刚修改了 src/content/locales/zh-CN/。请确认已同步 `文案/官网文案.md`，并运行 `npm run validate:content`。'
+  : '刚修改了官网文案源。请同步更新 `web/src/content/locales/zh-CN/`（或本仓库 `src/content/locales/zh-CN/`），并运行 `npm run validate:content`。'
 
 const eventName = String(payload.hook_event_name || payload.hookEventName || 'PostToolUse')
 

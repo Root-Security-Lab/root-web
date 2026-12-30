@@ -1,6 +1,4 @@
-type IconProps = {
-  className?: string
-}
+import type { IconProps } from './types'
 
 /** Monochrome marks for the home brand wall (currentColor). */
 

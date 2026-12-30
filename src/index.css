@@ -2,6 +2,7 @@
 @import './styles/tokens.css';
 @import './styles/motion.css';
 @import './styles/hero.css';
+@import './styles/association.css';
 @import './styles/tech-tree.css';
 
 *,

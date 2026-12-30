@@ -1,0 +1,28 @@
+{
+  "ui": {
+    "pelican": {
+      "title": "鹈鹕的海岸骑行",
+      "mouseHint": "拖动环视 · 滚轮缩放",
+      "touchHint": "滑动环视 · 双指缩放",
+      "scene": "鹈鹕骑行的实时三维场景",
+      "loading": "正在准备海岸场景…",
+      "fullscreen": "全屏",
+      "pause": "暂停",
+      "speed": "速度",
+      "viewControl": "观察视角",
+      "view": "视角",
+      "chase": "跟拍",
+      "side": "侧视",
+      "free": "自由",
+      "reset": "重置视角",
+      "noScript": "启用 JavaScript 后即可观看三维场景。",
+      "webglError": "无法启动三维场景。请使用支持 WebGL 2 的现代浏览器，并确认已启用硬件加速。",
+      "resume": "继续骑行",
+      "exitFullscreen": "退出全屏",
+      "recovering": "三维场景暂时中断，正在等待图形设备恢复…"
+    },
+    "pelicanBikeScene": {
+      "frameTitle": "鹈鹕踩车"
+    }
+  }
+}

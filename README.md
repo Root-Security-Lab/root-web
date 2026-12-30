@@ -28,8 +28,9 @@ npm run preview
 
 ## 文案与资源
 
-- 文案源：`../文案/官网文案.md` → `src/content/site.ts`
-- 友链申请文案先同步至 `src/content/site.json` 的 `links.application`，由 `site.ts` 引用。
+- 正文源：`../文案/官网文案.md` → `src/content/locales/zh-CN/`。每个页面或用途单独一个 JSON，例如 `awards.json`、`navigation.json`、`seo.json`。各文件的 `content` 是展示数据，`ui` 是界面文案。
+- 翻译时保留 JSON 键、路由、资源路径、各项 ID 和 `{year}` 等插值占位符，只翻译展示文本。荣誉级别用固定 ID，显示名称在 `ui.awardLevels` 里翻译。
+- 友链申请文案先同步至 `src/content/locales/zh-CN/links.json` 的 `content.links.application`，由 `site.ts` 引用。
 - 色板：`src/styles/tokens.css`；动效：`src/styles/motion.css`
 - Logo：`public/brand/`；媒体：`public/media/`
 
@@ -37,7 +38,7 @@ npm run preview
 
 - 页面 Meta + JSON-LD：`src/components/seo/Seo.tsx`
 - 站点常量：`src/config/siteMeta.ts`（部署时设 `VITE_SITE_URL`）
-- `public/llms.txt`（`llm.txt` 为别名说明）
+- `locales/zh-CN/feeds.json` 在构建时生成 `llms.txt` 和别名 `llm.txt`。
 - `public/robots.txt`、`public/sitemap.xml`（域名需与 `VITE_SITE_URL` 对齐）
 
 ## 规范与送审

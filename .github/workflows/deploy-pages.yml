@@ -28,7 +28,13 @@ jobs:
           cache: npm
 
       - name: Install
-        run: npm ci
+        run: |
+          git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
+          git config --global --add url."https://github.com/".insteadOf "git@github.com:"
+          npm ci
+
+      - name: Guardrails
+        run: npm run validate:guardrails
 
       - name: Lint
         run: npm run lint

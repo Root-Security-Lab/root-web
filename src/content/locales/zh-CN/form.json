@@ -1,0 +1,15 @@
+{
+  "ui": {
+    "publicForm": {
+      "selectPlaceholder": "请选择",
+      "required": "请填写或选择此项。",
+      "maxLength": "内容超出字数限制。",
+      "invalidOption": "请选择列表中的选项。",
+      "invalidEmail": "请输入有效的邮箱。",
+      "invalidUrl": "请输入有效的 HTTP 或 HTTPS 链接。",
+      "timeout": "提交超时，请检查网络后重试。您的填写内容已保留。",
+      "retryReady": "可以重新提交。",
+      "retryCountdown": "请稍后重试（{seconds} 秒）"
+    }
+  }
+}

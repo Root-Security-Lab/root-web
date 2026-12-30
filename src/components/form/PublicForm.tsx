@@ -6,6 +6,7 @@ import {
   Clock,
   LoaderCircle,
 } from 'lucide-react'
+import { copy as localeCopy } from '../../content/copy'
 import { usePublicForm } from './usePublicForm'
 import type { Field, FormValues, PublicFormProps } from './types'
 import './form.css'
@@ -100,7 +101,9 @@ function Control({ id, field, value, error, change, blur }: ControlProps) {
             <label htmlFor={id}>{labelContent}</label>
             {type === 'select' ? (
               <select {...inputProps}>
-                <option value="">{placeholder ?? '请选择'}</option>
+                <option value="">
+                  {placeholder ?? localeCopy.publicForm.selectPlaceholder}
+                </option>
                 {field.options?.map((option) => (
                   <option value={option} key={option}>
                     {option}
@@ -207,7 +210,7 @@ export function PublicForm(props: PublicFormProps) {
       )}
       <span className="sr-only" role="status" aria-atomic="true">
         {state.ready
-          ? (props.retryReadyMessage ?? '可以重新提交。')
+          ? (props.retryReadyMessage ?? localeCopy.publicForm.retryReady)
           : copy?.title}
       </span>
       {panel?.status !== 'success' && (
@@ -261,7 +264,7 @@ export function PublicForm(props: PublicFormProps) {
                     {feedback.submitting.action}…
                   </>
                 ) : limited ? (
-                  '请稍后重试（' + seconds + ' 秒）'
+                  format(localeCopy.publicForm.retryCountdown)
                 ) : (
                   <>
                     {submitLabel} <ArrowRight size={17} aria-hidden="true" />

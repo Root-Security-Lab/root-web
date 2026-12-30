@@ -17,9 +17,8 @@ description: >-
 ```
 送审进度:
 - [ ] 1. 读 checklist.md
-- [ ] 2. npm run validate:content
-- [ ] 3. npm run lint
-- [ ] 4. npm run build
+- [ ] 2. npm run review:check
+- [ ] 3. 核对组件复用和静态数据归属
 - [ ] 5. 汇总报告
 ```
 
@@ -30,17 +29,14 @@ description: >-
 ### 2. 自动校验
 
 ```bash
-npm run validate:content
+npm run review:check
 ```
 
-失败则修复 `src/content/site.ts` / `src/config/siteMeta.ts` / `public/sitemap.xml` / `public/robots.txt` 后重跑，直到通过。
+此命令强制执行 Guardrails、文案校验、Lint 和构建。任一步失败均阻断送审，修复后重跑。
 
-### 3. Lint 与构建
+### 3. 组件与数据人工复核
 
-```bash
-npm run lint
-npm run build
-```
+检查新增组件是否能复用现有实现，确认静态展示数据位于 JSON。自动检查只能发现部分同名导出，语义重复须人工确认。
 
 ### 4. 报告格式
 
@@ -58,6 +54,7 @@ npm run build
 ### 已执行命令
 
 - validate:content: pass/fail
+- validate:guardrails: pass/fail
 - lint: pass/fail
 - build: pass/fail
 ```
