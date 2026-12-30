@@ -1,6 +1,4 @@
-type IconProps = {
-  className?: string
-}
+import type { IconProps } from './types'
 
 export function IconChip({ className }: IconProps) {
   return (

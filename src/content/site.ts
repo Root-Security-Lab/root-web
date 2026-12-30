@@ -1,9 +1,12 @@
 import { copy, siteData } from './locales/zh-CN'
 
 type DirectionId = 'systems' | 'agents' | 'security'
-type Direction = Omit<(typeof siteData.tech.items)[number], 'id'> & {
+export type Direction = Omit<(typeof siteData.tech.items)[number], 'id'> & {
   id: DirectionId
 }
+export type ActivityLetter = { name: string; image: string }
+type ContentLink = { href: string; label: string }
+
 type ActivityItem = {
   id: string
   title: string
@@ -13,14 +16,14 @@ type ActivityItem = {
   image: string | null
   alt?: string
   logo?: { src: string; alt: string; width: number; height: number }
-  letters?: { name: string; image: string }[]
-  link?: { href: string; label: string }
+  letters?: ActivityLetter[]
+  link?: ContentLink
 }
 type CharterTopic = {
   chapters: number[]
   title: string
   body: string
-  link?: { href: string; label: string }
+  link?: ContentLink
 }
 type AwardLevel = Exclude<keyof typeof copy.awardLevels, 'all'>
 

@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { FriendLinkApplication } from './FriendLinkApplication'
-import { FriendCaptcha, type CaptchaHandle } from './FriendCaptcha'
+import { FriendCaptcha } from './FriendCaptcha'
+import type { CaptchaHandle } from './types'
 import { submitApplication } from './submit'
 import { site } from '../../content/site'
 

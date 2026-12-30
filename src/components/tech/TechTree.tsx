@@ -1,7 +1,7 @@
 import { TreeStage } from '../three/TreeStage'
 import { useLocation } from 'react-router-dom'
 import { useEffect, useId, useRef, useState } from 'react'
-import { site } from '../../content/site'
+import { site, type Direction } from '../../content/site'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { IconAgent, IconChip, IconShield } from '../icons/BrandIcons'
 
@@ -28,8 +28,6 @@ function TreeRoot() {
     </div>
   )
 }
-
-type Direction = (typeof site.tech.items)[number]
 
 function Branch({ item, index }: { item: Direction; index: number }) {
   const { hash } = useLocation()

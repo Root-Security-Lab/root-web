@@ -1,15 +1,13 @@
 import { copy, formatCopy } from '../content/copy'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ImageViewerDialog,
-  type ImageViewer,
-} from '../components/ui/ImageViewerDialog'
+import { ImageViewerDialog } from '../components/ui/ImageViewerDialog'
+import type { ImageViewer } from '../components/ui/imageViewerTypes'
 import { Seo } from '../components/seo/Seo'
 import { IconOutreach } from '../components/icons/BrandWallIcons'
 import { LazyImage } from '../components/ui/LazyImage'
 import { pageMeta } from '../config/siteMeta'
-import { site } from '../content/site'
+import { site, type ActivityLetter } from '../content/site'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { PageShell } from './PageShell'
 
@@ -18,9 +16,11 @@ const formatDate = new Intl.DateTimeFormat(copy.seo.language, {
   timeZone: 'UTC',
 })
 
-type Letter = { name: string; image: string }
-
-function AppointmentLetters({ letters }: { letters: readonly Letter[] }) {
+function AppointmentLetters({
+  letters,
+}: {
+  letters: readonly ActivityLetter[]
+}) {
   const viewer = useRef<ImageViewer>(null)
   const items = letters.map(({ image, name }) => ({
     image,

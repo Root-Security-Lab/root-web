@@ -1,10 +1,11 @@
 import { copy, formatCopy } from '../content/copy'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ImageViewerDialog,
-  type ImageViewer,
-} from '../components/ui/ImageViewerDialog'
+import { ImageViewerDialog } from '../components/ui/ImageViewerDialog'
+import type {
+  ImageViewer,
+  ImageViewerItem,
+} from '../components/ui/imageViewerTypes'
 import { Seo } from '../components/seo/Seo'
 import { AwardImage } from '../components/ui/AwardImage'
 import { pageMeta } from '../config/siteMeta'
@@ -48,7 +49,7 @@ function GalleryItem({
   metadata,
   onOpen,
 }: {
-  item: { id: string; title: string; image: string }
+  item: ImageViewerItem & { id: string }
   heading: 'h2' | 'h3'
   metadata: React.ReactNode
   onOpen: () => void

@@ -1,25 +1,7 @@
 import { copy } from '../../content/copy'
-import { useRef, useState, useImperativeHandle, type Ref } from 'react'
+import { useRef, useState, useImperativeHandle } from 'react'
 import { asset } from '../../lib/asset'
-
-type ViewerItem = {
-  title: string
-  image: string
-  visual?: string
-  alt?: string
-}
-
-export type ImageViewer = {
-  open: (items: readonly ViewerItem[], index: number) => void
-}
-
-type Props = {
-  ref: Ref<ImageViewer>
-  label: string
-  previous: string
-  next: string
-  portrait?: boolean
-}
+import type { ImageViewerDialogProps, ImageViewerItem } from './imageViewerTypes'
 
 export function ImageViewerDialog({
   ref,
@@ -27,9 +9,9 @@ export function ImageViewerDialog({
   previous,
   next,
   portrait,
-}: Props) {
+}: ImageViewerDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [items, setItems] = useState<readonly ViewerItem[]>([])
+  const [items, setItems] = useState<readonly ImageViewerItem[]>([])
   const [index, setIndex] = useState(0)
   const current = items[index]
 

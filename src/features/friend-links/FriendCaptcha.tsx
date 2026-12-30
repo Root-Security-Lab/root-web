@@ -8,6 +8,7 @@ import {
   type Ref,
 } from 'react'
 import { site } from '../../content/site'
+import type { CaptchaHandle } from './types'
 import './captcha.css'
 
 // Public site key shared by Web3Forms Free. The form owner must also select
@@ -17,12 +18,6 @@ const sitekey = '50b2fe65-b00b-4b9e-ad62-3ba471098be2'
 const messages = site.links.application.captcha
 type VerificationState = Exclude<keyof typeof messages, 'label' | 'reload'>
 type WidgetSize = 'normal' | 'compact'
-
-export interface CaptchaHandle {
-  getToken(): string
-  reset(): void
-  focus(): void
-}
 
 export function FriendCaptcha({ ref }: { ref: Ref<CaptchaHandle> }) {
   const label = useId()

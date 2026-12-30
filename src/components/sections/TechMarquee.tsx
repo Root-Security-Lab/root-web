@@ -14,10 +14,11 @@ import {
   IconRootTech,
   IconSmartSecurity,
 } from '../icons/BrandWallIcons'
+import type { IconProps } from '../icons/types'
 
 type BrandItem = {
   label: string
-  Icon: ComponentType<{ className?: string }>
+  Icon: ComponentType<IconProps>
 }
 
 const brands: BrandItem[] = [
