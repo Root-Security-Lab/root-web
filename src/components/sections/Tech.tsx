@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import {
   IconAgent,
   IconChip,
@@ -16,7 +17,7 @@ export function Tech() {
       <div
         className={`container-narrow ${visible ? 'reveal-ready m-stagger' : 'reveal-pending'}`}
       >
-        <p className="text-sm font-semibold tracking-[0.16em] text-forest">TECH</p>
+        <p className="text-sm font-semibold tracking-[0.16em] text-forest">{copy.techPage.kicker}</p>
         <h2 className="font-display mt-3 text-3xl font-bold md:text-4xl">
           {site.tech.title}
         </h2>

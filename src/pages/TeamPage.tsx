@@ -34,12 +34,16 @@ export function TeamPage() {
   return (
     <>
       <Seo {...pageMeta.team} />
-      <PageShell kicker="TEAM MEMBERS" title={team.title} lead={team.lead}>
+      <PageShell
+        kicker={copy.teamPage.kicker}
+        title={team.title}
+        lead={team.lead}
+      >
         <div className="space-y-12 md:space-y-16">
           <section aria-labelledby="advisor">
             <h2 id="advisor" className="directory-heading">
               {team.advisor.label}
-              <small>ADVISOR</small>
+              <small>{copy.teamPage.advisorKicker}</small>
             </h2>
             <div className="mt-5 flex items-start gap-5 border-y border-mist/50 py-6 md:items-center md:gap-9">
               <img
@@ -72,7 +76,7 @@ export function TeamPage() {
             <div className="flex flex-wrap items-center justify-between gap-5">
               <h2 id="roster" className="directory-heading">
                 {team.rosterTitle}
-                <small>MEMBERS</small>
+                <small>{copy.teamPage.membersKicker}</small>
               </h2>
               <div
                 role="group"
@@ -129,10 +133,10 @@ export function TeamPage() {
                       {member.name}
                     </h4>
                     <p className="ml-auto text-sm text-steel lg:ml-0 lg:mt-2">
-                      {member.dept === copy.teamFormats.presidency
-                        ? ''
-                        : member.dept + ' · '}
-                      {member.role}
+                      {formatCopy(copy.teamFormats.memberRole, {
+                        dept: member.dept,
+                        role: member.role,
+                      })}
                     </p>
                   </li>
                 ))}
@@ -142,7 +146,7 @@ export function TeamPage() {
           <section aria-labelledby="departments">
             <h2 id="departments" className="directory-heading">
               {team.departmentsTitle}
-              <small>DEPARTMENTS</small>
+              <small>{copy.teamPage.departmentsKicker}</small>
             </h2>
             <p className="mt-3 text-steel">{team.departmentsLead}</p>
             <div className="mt-6 divide-y divide-mist/45 border-y border-mist/50">

@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { certificateThumb } from '../../content/certificateFiles'
@@ -26,7 +27,7 @@ export function HomeSpotlight() {
             data-reveal-item
             className="text-sm font-semibold tracking-[0.18em] text-fluoro"
           >
-            SPOTLIGHT
+            {copy.homeSpotlight.kicker}
           </p>
           <h2
             data-reveal-item

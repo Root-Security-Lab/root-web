@@ -19,7 +19,7 @@ export function About() {
       >
         <div className="m-fade-up">
           <p className="text-sm font-semibold tracking-[0.16em] text-forest">
-            ABOUT
+            {copy.aboutPage.kicker}
           </p>
           <h2 className="font-display mt-3 text-3xl font-bold md:text-4xl">
             {site.about.title}

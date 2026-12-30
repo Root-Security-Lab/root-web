@@ -28,7 +28,12 @@ export function AboutPage() {
         description={pageMeta.about.description}
         path={pageMeta.about.path}
       />
-      <PageShell kicker="ABOUT" title={site.about.title} lead={site.about.lead}>
+      <PageShell
+        kicker={copy.aboutPage.kicker}
+        title={site.about.title}
+        lead={site.about.lead}
+        banner={site.about.banner}
+      >
         <div ref={contentRef} className="space-y-12 md:space-y-16">
           <nav
             data-about-contents

@@ -8,7 +8,7 @@ export function HomeTimeline() {
       <div className="home-container grid items-start gap-8 md:grid-cols-[1fr_2fr]">
         <div>
           <p className="font-mono text-xs tracking-widest text-fluoro">
-            02 / TIMELINE
+            {copy.homeTimeline.kicker}
           </p>
           <h2 className="mt-4 text-3xl font-bold md:text-4xl">
             {site.home.storiesTitle}

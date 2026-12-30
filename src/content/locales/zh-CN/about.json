@@ -102,7 +102,11 @@
           "question": "协会有实习推荐吗？",
           "answer": "2025 年招新材料记录了两位成员通过协会推荐获得实习机会的经历。岗位和要求随用人单位的招聘安排变化。"
         }
-      ]
+      ],
+      "banner": {
+        "src": "/media/west-lab-1440.webp",
+        "smallSrc": "/media/west-lab-768.webp"
+      }
     }
   },
   "ui": {
@@ -116,7 +120,8 @@
       "awards": "竞赛成果",
       "activities": "活动记录",
       "videoFallback": "当前浏览器不支持 HTML5 视频播放。",
-      "related": "继续了解协会"
+      "related": "继续了解协会",
+      "kicker": "ABOUT"
     }
   }
 }

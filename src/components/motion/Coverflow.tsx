@@ -7,8 +7,6 @@ type CoverflowProps<T> = {
   nextLabel: string
   itemKey: (item: T) => string
   renderItem: (item: T, index: number, current: boolean) => ReactNode
-  /** Renders caller-specific item details outside the transformed carousel. */
-  renderCaption?: (active: number) => ReactNode
   getStatus: (active: number) => string
   cardClassName?: string
   className?: string
@@ -22,7 +20,6 @@ export function Coverflow<T>({
   itemKey,
   renderItem,
   getStatus,
-  renderCaption,
   cardClassName,
   className,
 }: CoverflowProps<T>) {
@@ -80,8 +77,7 @@ export function Coverflow<T>({
           if (Math.abs(dx) > 6) swiped.current = true
           if (!swiped.current) return
           const deck = e.currentTarget
-          const stride =
-            deck.querySelector('ul')?.clientWidth || deck.clientWidth
+          const stride = Math.min(deck.clientWidth * 0.8, 480) * 0.75
           deck.dataset.dragging = 'true'
           deck.style.setProperty(
             '--drag',
@@ -125,7 +121,6 @@ export function Coverflow<T>({
           })}
         </ul>
       </div>
-      {renderCaption?.(active)}
       {items.length > 1 && (
         <div className="mt-6 flex items-center justify-center gap-5">
           <button
@@ -139,37 +134,12 @@ export function Coverflow<T>({
           <span className="sr-only" role="status">
             {getStatus(active)}
           </span>
-          {items.length > 8 && (
-            <label className="relative flex min-h-11 items-center gap-2 px-3 text-sm font-semibold tabular-nums focus-within:outline md:hidden">
-              {String(active + 1).padStart(2, '0')} / {items.length}{' '}
-              <span aria-hidden>⌄</span>
-              <select
-                className="absolute inset-0 size-full cursor-pointer opacity-0"
-                aria-label={label}
-                value={active}
-                onChange={(event) => setSelected(Number(event.target.value))}
-              >
-                {items.map((item, index) => (
-                  <option key={itemKey(item)} value={index}>
-                    {getStatus(index)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <div
-            className={
-              items.length > 8
-                ? 'hidden flex-wrap justify-center md:flex'
-                : 'flex flex-wrap justify-center'
-            }
-          >
+          <div className="flex flex-wrap justify-center">
             {items.map((item, index) => (
               <button
                 key={itemKey(item)}
                 type="button"
                 className="coverflow-picker"
-                title={getStatus(index)}
                 aria-label={getStatus(index)}
                 aria-current={index === active ? 'true' : undefined}
                 onClick={() => setSelected(index)}

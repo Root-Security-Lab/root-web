@@ -9,6 +9,7 @@ import type {
 import { Seo } from '../components/seo/Seo'
 import { AwardImage } from '../components/ui/AwardImage'
 import { pageMeta } from '../config/siteMeta'
+import { awardLevelIds } from '../content/awardLevels'
 import { site } from '../content/site'
 import { trackAwardDetail } from '../lib/analytics'
 import { asAwardId } from '../lib/analytics-contract'
@@ -35,12 +36,7 @@ const years = [
     site.awards.items.flatMap((item) => (item.year ? [item.year] : [])),
   ),
 ].sort((a, b) => b - a)
-const LEVEL_FILTERS = [
-  'all',
-  'international',
-  'national',
-  'provincial',
-] as const
+const LEVEL_FILTERS = ['all', ...awardLevelIds] as const
 type LevelFilter = (typeof LEVEL_FILTERS)[number]
 
 function GalleryItem({
@@ -115,7 +111,7 @@ export function AwardsPage() {
         path={pageMeta.awards.path}
       />
       <PageShell
-        kicker="AWARDS"
+        kicker={copy.awardsPage.kicker}
         title={site.awards.title}
         lead={site.awards.lead}
       >
@@ -223,7 +219,7 @@ export function AwardsPage() {
             data-reveal-item
             className="text-sm font-semibold tracking-[0.16em] text-forest"
           >
-            RESEARCH
+            {copy.awardsPage.researchKicker}
           </p>
           <h2
             id="research-projects-heading"

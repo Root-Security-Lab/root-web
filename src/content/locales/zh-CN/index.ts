@@ -12,6 +12,7 @@ import links from './links.json'
 import seo from './seo.json'
 import pelican from './pelican.json'
 import feeds from './feeds.json'
+import form from './form.json'
 
 export const siteData = {
   ...common.content,
@@ -38,7 +39,9 @@ export const copy = {
   ...team.ui,
   ...charter.ui,
   ...join.ui,
+  ...links.ui,
   ...seo.ui,
   ...pelican.ui,
   ...feeds.ui,
+  ...form.ui,
 }

@@ -15,7 +15,7 @@ export function HomeResearch() {
       <div className="home-container grid items-start gap-12 lg:grid-cols-[.9fr_1.1fr] lg:gap-20">
         <div>
           <p className="font-mono text-xs tracking-widest text-fluoro-deep">
-            01 / RESEARCH
+            {copy.homeResearch.kicker}
           </p>
           <h2 id="projects" className="mt-4 text-3xl font-bold md:text-4xl">
             {site.home.projectsTitle}

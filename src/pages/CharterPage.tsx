@@ -24,7 +24,7 @@ export function CharterPage() {
         description={pageMeta.charter.description}
         path={pageMeta.charter.path}
       />
-      <PageShell kicker="CHARTER" title={title}>
+      <PageShell kicker={copy.charterPage.kicker} title={title}>
         <article id="contents" className="scroll-mt-28">
           <div className="grid items-start gap-8 md:grid-cols-[1fr_1.65fr] md:gap-16">
             <header>

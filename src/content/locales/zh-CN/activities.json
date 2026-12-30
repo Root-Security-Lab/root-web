@@ -123,7 +123,8 @@
       "letterGallery": "飞桨领航团聘书",
       "previousLetter": "上一份聘书",
       "nextLetter": "下一份聘书",
-      "dateRangeSeparator": "至"
+      "dateRangeSeparator": "至",
+      "kicker": "ACTIVITIES"
     },
     "activityFormats": {
       "letterTitle": "{name} · 领航团团长",

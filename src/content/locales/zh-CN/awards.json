@@ -179,7 +179,9 @@
       "empty": "没有符合筛选条件的荣誉。",
       "clear": "清除筛选 ×",
       "previous": "上一项荣誉",
-      "next": "下一项荣誉"
+      "next": "下一项荣誉",
+      "kicker": "AWARDS",
+      "researchKicker": "RESEARCH"
     },
     "awardLevels": {
       "all": "全部",

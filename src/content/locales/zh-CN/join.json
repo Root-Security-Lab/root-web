@@ -70,7 +70,8 @@
       "eligibility": "会员资格",
       "videos": "协会影像",
       "team": "认识团队",
-      "support": "科研与竞赛支持 →"
+      "support": "科研与竞赛支持 →",
+      "kicker": "JOIN US"
     },
     "joinFormats": {
       "sentence": "{text}。"

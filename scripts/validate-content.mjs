@@ -36,8 +36,9 @@ const sitemap = read('public/sitemap.xml')
 const robots = read('public/robots.txt')
 const envExample = read('.env.example')
 
+const awardLevels = JSON.parse(read('src/content/awardLevels.json') || '{}')
 for (const award of site.awards?.items ?? []) {
-  if (!['international', 'national', 'provincial'].includes(award.level)) {
+  if (!Object.hasOwn(awardLevels, award.level)) {
     errors.push('中文 locale：奖项级别 ID 无效 (' + award.id + ')')
   }
 }

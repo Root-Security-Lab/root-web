@@ -55,6 +55,7 @@
       "storiesTitle": "协会大事记",
       "awardsTitle": "竞赛荣誉",
       "awardsLead": "按年份和级别浏览竞赛成绩，点击查看详情。",
+      "awardsTotal": "共 {count} 项奖项",
       "ctaTitle": "加入协会",
       "ctaBody": "欢迎对国产系统、智能体和 AI 安全感兴趣的广师大同学。"
     }
@@ -64,11 +65,13 @@
       "lectureAlt": "华为鲲鹏技术讲座现场"
     },
     "homeTimeline": {
-      "viewActivities": "查看活动动态 →"
+      "viewActivities": "查看活动动态 →",
+      "kicker": "02 / TIMELINE"
     },
     "homeResearch": {
       "funding": "项目与竞赛经费 →",
-      "team": "认识团队 →"
+      "team": "认识团队 →",
+      "kicker": "01 / RESEARCH"
     },
     "homeCta": {
       "join": "加入我们",
@@ -80,7 +83,11 @@
       "allAwards": "全部荣誉",
       "previous": "上一个荣誉",
       "next": "下一个荣誉",
-      "countUnit": "项"
+      "countUnit": "项",
+      "kicker": "AWARDS"
+    },
+    "homeSpotlight": {
+      "kicker": "SPOTLIGHT"
     }
   }
 }

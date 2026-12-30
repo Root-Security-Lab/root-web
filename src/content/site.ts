@@ -1,4 +1,5 @@
 import { copy, siteData } from './locales/zh-CN'
+import { isAwardLevelId } from './awardLevels'
 
 type DirectionId = 'systems' | 'agents' | 'security'
 export type Direction = Omit<(typeof siteData.tech.items)[number], 'id'> & {
@@ -25,14 +26,16 @@ type CharterTopic = {
   body: string
   link?: ContentLink
 }
-type AwardLevel = Exclude<keyof typeof copy.awardLevels, 'all'>
 
 export const site = {
   ...siteData,
   awards: {
     ...siteData.awards,
     items: siteData.awards.items.map((item) => {
-      const levelId = item.level as AwardLevel
+      const levelId = item.level
+      if (!isAwardLevelId(levelId)) {
+        throw new Error(`Invalid award level for ${item.id}: ${levelId}`)
+      }
       return { ...item, levelId, level: copy.awardLevels[levelId] }
     }),
   },

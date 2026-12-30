@@ -76,7 +76,7 @@ export function ActivitiesPage() {
         path={pageMeta.activities.path}
       />
       <PageShell
-        kicker="ACTIVITIES"
+        kicker={copy.activitiesPage.kicker}
         title={site.activities.title}
         lead={site.activities.lead}
       >

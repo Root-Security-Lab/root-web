@@ -10,7 +10,7 @@
   object-position: center 47.5%;
   z-index: -2;
 }
-.page-banner::after {
+[data-campus-banner]::after {
   position: absolute;
   inset: 0;
   content: '';
@@ -57,7 +57,7 @@
   content: '';
   height: 1em;
   width: 4px;
-  background: var(--signal-blue);
+  background: var(--fluoro-deep);
 }
 .directory-heading small {
   font:

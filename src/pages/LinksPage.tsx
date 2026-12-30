@@ -1,3 +1,4 @@
+import { copy } from '../content/copy'
 import { useRef } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -25,8 +26,7 @@ export function LinksPage() {
       />
       {/* Link destinations are the page's main content; skip the repeated campus photo. */}
       <PageShell
-        banner={false}
-        kicker="LINKS"
+        kicker={copy.linksPage.kicker}
         title={site.links.title}
         lead={site.links.headline}
       >

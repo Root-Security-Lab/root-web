@@ -15,7 +15,11 @@ export function JoinPage() {
   return (
     <>
       <Seo {...pageMeta.join} />
-      <PageShell kicker="JOIN US" title={join.title} lead={join.lead}>
+      <PageShell
+        kicker={copy.joinPage.kicker}
+        title={join.title}
+        lead={join.lead}
+      >
         <div ref={contentRef} className="space-y-14 md:space-y-20">
           <section
             data-reveal-item

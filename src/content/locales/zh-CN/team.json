@@ -157,12 +157,17 @@
       "faculty": "学院教师主页 ↗",
       "chooseTerm": "按届次查看成员",
       "join": "加入我们 →",
-      "funding": "项目与竞赛经费 →"
+      "funding": "项目与竞赛经费 →",
+      "kicker": "TEAM MEMBERS",
+      "sectionKicker": "TEAM",
+      "advisorKicker": "ADVISOR",
+      "membersKicker": "MEMBERS",
+      "departmentsKicker": "DEPARTMENTS"
     },
     "teamFormats": {
       "advisor": "{name}老师",
       "memberCount": "{count} 人",
-      "presidency": "会长团"
+      "memberRole": "{dept} · {role}"
     }
   }
 }

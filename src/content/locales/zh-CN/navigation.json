@@ -63,7 +63,8 @@
       "close": "关闭菜单",
       "open": "打开菜单",
       "dialog": "站点导航",
-      "mobile": "移动导航"
+      "mobile": "移动导航",
+      "backHome": "← 返回首页"
     },
     "navFormats": {
       "brandHome": "{brand}首页"
