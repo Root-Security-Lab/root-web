@@ -8,6 +8,14 @@ import { useScrollProgress } from '../../hooks/useScrollProgress'
 import { trackJoinCta } from '../../lib/analytics'
 import { asset } from '../../lib/asset'
 
+function trackNavigationCta(href: string, surface: 'desktop' | 'mobile') {
+  if (href === '/links/') {
+    trackJoinCta(`nav_links_${surface}`)
+  } else if (href === '/join/') {
+    trackJoinCta(`nav_join_${surface}`)
+  }
+}
+
 export function Nav() {
   const [open, setOpen] = useState(false)
   const menuId = useId()
@@ -83,13 +91,7 @@ export function Nav() {
           >
             {menuItems.map((item) => (
               <NavLink
-                onClick={
-                  item.href === '/links/'
-                    ? () => trackJoinCta('nav_links_desktop')
-                    : item.href === '/join/'
-                      ? () => trackJoinCta('nav_join_desktop')
-                      : undefined
-                }
+                onClick={() => trackNavigationCta(item.href, 'desktop')}
                 key={item.href}
                 to={item.href}
                 className="btn-press relative whitespace-nowrap rounded-lg px-1.5 xl:px-3 py-3 text-sm xl:text-[15px] transition-colors duration-150 text-paper/90 hover:text-paper aria-[current]:text-fluoro aria-[current]:after:absolute aria-[current]:after:inset-x-2 aria-[current]:after:bottom-0 aria-[current]:after:h-0.5 aria-[current]:after:bg-fluoro"
@@ -156,10 +158,7 @@ export function Nav() {
                       className="btn-press flex items-center gap-4 px-2 py-3 text-xl font-semibold aria-[current=page]:bg-night-soft"
                       style={{ color: 'var(--paper)' }}
                       onClick={() => {
-                        if (item.href === '/links/')
-                          trackJoinCta('nav_links_mobile')
-                        if (item.href === '/join/')
-                          trackJoinCta('nav_join_mobile')
+                        trackNavigationCta(item.href, 'mobile')
                         setOpen(false)
                       }}
                     >
