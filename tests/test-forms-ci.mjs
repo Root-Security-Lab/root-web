@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { cp, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { createServer } from 'vite'
+import { viteLocalUrl } from '../scripts/viteLocalUrl.mjs'
 
 // 构建和预渲染均以当前目录为根。在独立目录复用构建流程，避免覆盖正式 dist。
 const root = process.cwd()
@@ -41,12 +42,9 @@ try {
   const apply = await readFile('dist/links/apply/index.html', 'utf8')
   assert.match(apply, /name="robots" content="noindex,nofollow"/)
 
-  demo = await createServer({ server: { host: '127.0.0.1' } })
+  demo = await createServer({ server: { host: '127.0.0.1', port: 0 } })
   await demo.listen()
-  process.env.DEMO_URL = new URL(
-    'form-preview.html',
-    demo.resolvedUrls.local[0],
-  ).href
+  process.env.DEMO_URL = viteLocalUrl(demo, 'form-preview.html').href
   await import('./test-friend-links.mjs')
 } finally {
   await demo?.close()

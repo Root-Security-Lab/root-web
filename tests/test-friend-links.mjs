@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 import { preview as serveBuild } from 'vite'
+import { viteLocalUrl } from '../scripts/viteLocalUrl.mjs'
 import { testCrossField } from './test-cross-field.mjs'
 
 const reportDir = resolve(process.env.REPORT_DIR ?? '../artifacts-web3forms')
@@ -245,9 +246,7 @@ async function production(page, shot, linksUrl) {
     false,
   )
   assert.equal(await cta.getAttribute('href'), applyUrl.pathname)
-  const outbound = page.locator('main a[target="_blank"]', {
-    hasText: '访问站点',
-  })
+  const outbound = page.locator('main ul a[target="_blank"]')
   const links = await outbound.count()
   assert.ok(links >= 7)
   assert.ok(
@@ -662,12 +661,11 @@ const browser = await chromium.launch({
 let testServer
 try {
   testServer = await serveBuild({
-    preview: { host: '127.0.0.1', port: 4174, strictPort: true },
+    preview: { host: '127.0.0.1', port: 0 },
   })
-  const base = testServer.resolvedUrls.local[0]
-  const linksUrl = new URL('links/', base).href
+  const linksUrl = viteLocalUrl(testServer, 'links/').href
   // Manual previews use Vite's configured dev port. CI provides its live URL.
-  const manualDemo = new URL('form-preview.html', base)
+  const manualDemo = viteLocalUrl(testServer, 'form-preview.html')
   manualDemo.port = String(testServer.config.server.port)
   const demoUrl = process.env.DEMO_URL ?? manualDemo.href
   await mkdir(reportDir, { recursive: true })

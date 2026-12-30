@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { createServer, preview } from 'vite'
+import { viteLocalUrl } from './viteLocalUrl.mjs'
 
 const host = '127.0.0.1'
 process.env.VITE_WEB3FORMS_ACCESS_KEY = 'local-preview-only'
@@ -26,11 +27,11 @@ const demo = await createServer({
 await demo.listen()
 console.log(
   '官网布局预览（禁止外发）',
-  new URL('links/', production.resolvedUrls.local[0]).href,
+  viteLocalUrl(production, 'links/').href,
 )
 console.log(
   '模拟申请与查看邮件',
-  new URL('form-preview.html', demo.resolvedUrls.local[0]).href,
+  viteLocalUrl(demo, 'form-preview.html').href,
 )
 const stop = async () => {
   production.httpServer.close()
