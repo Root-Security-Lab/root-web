@@ -1,26 +1,39 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { copy } from '../../content/copy'
-import { RollingText } from '../motion/RollingText'
-import { useEffect, useId, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
 import { homeRail } from '../../content/homeRail'
 import { site } from '../../content/site'
 import { useScrollProgress } from '../../hooks/useScrollProgress'
 import { trackJoinCta } from '../../lib/analytics'
 import { asset } from '../../lib/asset'
 
+const desktopNav = '(min-width: 64rem)'
+const linksPath = '/links/'
+const joinPath = '/join/'
+const menuItems = [
+  { label: homeRail[0].label, href: '/' },
+  ...site.nav.filter((item) => item.href !== linksPath),
+  ...site.footerExtraLinks.filter((item) => item.href === '/charter/'),
+  ...site.nav.filter((item) => item.href === linksPath),
+  ...site.footerExtraLinks.filter((item) => item.href === joinPath),
+]
+
 function trackNavigationCta(href: string, surface: 'desktop' | 'mobile') {
-  if (href === '/links/') {
+  if (href === linksPath) {
     trackJoinCta(`nav_links_${surface}`)
-  } else if (href === '/join/') {
+  } else if (href === joinPath) {
     trackJoinCta(`nav_join_${surface}`)
   }
 }
 
 export function Nav() {
   const [open, setOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
   const menuId = useId()
   const progress = useScrollProgress()
   const { pathname, hash } = useLocation()
+  const currentPath = pathname.replace(/\/$/, '').toLowerCase()
 
   useEffect(() => {
     const target = hash && document.getElementById(hash.slice(1))
@@ -33,155 +46,118 @@ export function Nav() {
   }, [pathname, hash])
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
+    if (!open) return
+
+    const desktop = window.matchMedia(desktopNav)
+    const close = () => setOpen(false)
+    const onOutsidePress = (event: PointerEvent) => {
+      if (
+        headerRef.current &&
+        !event.composedPath().includes(headerRef.current)
+      ) {
+        setOpen(false)
+      }
+    }
+
+    desktop.addEventListener('change', close)
+    window.addEventListener('popstate', close)
+    document.addEventListener('pointerdown', onOutsidePress)
     return () => {
-      document.body.style.overflow = ''
+      desktop.removeEventListener('change', close)
+      window.removeEventListener('popstate', close)
+      document.removeEventListener('pointerdown', onOutsidePress)
     }
   }, [open])
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
-    }
-    const close = () => setOpen(false)
-    const desktop = window.matchMedia('(min-width: 1024px)')
-    window.addEventListener('popstate', close)
-    desktop.addEventListener('change', close)
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      window.removeEventListener('popstate', close)
-      desktop.removeEventListener('change', close)
-    }
-  }, [])
-
-  const menuItems = [
-    { label: homeRail[0].label, href: '/' },
-    ...site.nav.filter((item) => item.href !== '/links/'),
-    ...site.footerExtraLinks.filter((item) => item.href === '/charter/'),
-    ...site.nav.filter((item) => item.href === '/links/'),
-    ...site.footerExtraLinks.filter((item) => item.href === '/join/'),
-  ]
   return (
-    <>
-      <div
-        className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-fluoro transition-[transform] duration-150 ease-out motion-reduce:transition-none"
-        style={{ transform: `scaleX(${progress})` }}
-        aria-hidden
-      />
+    <header
+      ref={headerRef}
+      className="site-header home-container"
+      data-menu-open={open}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+      }}
+      onKeyDown={(event) => {
+        if (open && event.key === 'Escape') {
+          event.preventDefault()
+          toggleRef.current?.focus()
+          setOpen(false)
+        }
+      }}
+    >
+      <Link
+        to="/"
+        className="site-header__brand"
+        onClick={() => setOpen(false)}
+      >
+        <img
+          src={asset('/brand/logo-circle.svg')}
+          alt=""
+          width={36}
+          height={36}
+        />
+        <span className="site-header__brand-text">
+          <span className="site-header__school">{site.school}</span>
+          <span className="site-header__name font-display">{site.brand}</span>
+        </span>
+      </Link>
 
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 border-b border-paper/10 bg-night/85 backdrop-blur-lg">
-        <div className="pointer-events-auto mx-auto flex h-17 w-[90%] max-w-7xl items-center gap-4 md:h-20">
-          <Link to="/" className="flex min-w-0 items-center gap-2.5">
-            <img
-              src={asset('/brand/logo-circle.svg')}
-              alt=""
-              width={36}
-              height={36}
-              className="size-9 rounded-full"
-            />
-            <span className="font-display truncate text-sm font-bold tracking-wide text-paper md:text-lg">
-              {site.brand}
-            </span>
-          </Link>
+      <button
+        ref={toggleRef}
+        type="button"
+        className="site-header__toggle"
+        aria-label={open ? copy.nav.close : copy.nav.open}
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span>{open ? '关闭' : '菜单'}</span>
+        <span className="site-header__menu-icon" aria-hidden />
+      </button>
 
-          <nav
-            aria-label={copy.nav.desktop}
-            className="ml-auto hidden items-center gap-0 xl:gap-1 lg:flex"
-          >
-            {menuItems.map((item) => (
-              <NavLink
-                onClick={() => trackNavigationCta(item.href, 'desktop')}
-                key={item.href}
+      <nav
+        id={menuId}
+        aria-label={copy.nav.desktop}
+        className="site-header__nav"
+      >
+        <ul className="site-header__list">
+          {menuItems.map((item) => (
+            <li
+              key={item.href}
+              data-utility={item.href === linksPath || undefined}
+            >
+              <Link
                 to={item.href}
-                className="btn-press relative whitespace-nowrap rounded-lg px-1.5 xl:px-3 py-3 text-sm xl:text-[15px] transition-colors duration-150 text-paper/90 hover:text-paper aria-[current]:text-fluoro aria-[current]:after:absolute aria-[current]:after:inset-x-2 aria-[current]:after:bottom-0 aria-[current]:after:h-0.5 aria-[current]:after:bg-fluoro"
+                aria-current={
+                  item.href.replace(/\/$/, '') === currentPath
+                    ? 'page'
+                    : undefined
+                }
+                className="site-header__link"
+                onClick={() => {
+                  trackNavigationCta(
+                    item.href,
+                    window.matchMedia(desktopNav).matches
+                      ? 'desktop'
+                      : 'mobile',
+                  )
+                  if (open) toggleRef.current?.focus()
+                  setOpen(false)
+                }}
               >
-                <RollingText>{item.label}</RollingText>
-              </NavLink>
-            ))}
-          </nav>
+                {item.label}
+                {item.href === linksPath && (
+                  <span className="site-header__arrow" aria-hidden />
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-          <div className="ml-auto lg:hidden">
-            <button
-              type="button"
-              className="btn-press inline-flex size-10 items-center justify-center  text-paper lg:hidden"
-              aria-expanded={open}
-              aria-controls={menuId}
-              onClick={() => setOpen((v) => !v)}
-            >
-              <span className="sr-only">
-                {open ? copy.nav.close : copy.nav.open}
-              </span>
-              <span aria-hidden className="text-lg leading-none">
-                {open ? '×' : '☰'}
-              </span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {open ? (
-        <div
-          id={menuId}
-          role="dialog"
-          aria-modal="true"
-          aria-label={copy.nav.dialog}
-          className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-night/95 backdrop-blur-md lg:hidden"
-        >
-          <div className="flex items-center justify-between px-5 pt-5">
-            <p className="font-display text-sm font-semibold text-paper">
-              {site.brand}
-            </p>
-            <button
-              type="button"
-              className="btn-press inline-flex size-11 items-center justify-center rounded-xl border border-paper/30 text-paper"
-              onClick={() => setOpen(false)}
-            >
-              <span className="sr-only">{copy.nav.close}</span>
-              <span aria-hidden className="text-2xl leading-none">
-                ×
-              </span>
-            </button>
-          </div>
-          <nav
-            aria-label={copy.nav.mobile}
-            className="motion-stagger flex flex-1 flex-col justify-center px-6 pb-16"
-            style={{ color: 'var(--paper)' }}
-          >
-            <ul className="flex flex-col divide-y divide-grid">
-              {menuItems.map((item) => {
-                const { label } = item
-                return (
-                  <li key={item.href}>
-                    <NavLink
-                      to={item.href}
-                      className="btn-press flex items-center gap-4 px-2 py-3 text-xl font-semibold aria-[current=page]:bg-night-soft"
-                      style={{ color: 'var(--paper)' }}
-                      onClick={() => {
-                        trackNavigationCta(item.href, 'mobile')
-                        setOpen(false)
-                      }}
-                    >
-                      {({ isActive: active }) => (
-                        <>
-                          <span>{label}</span>
-                          {active ? (
-                            <span
-                              className="ml-auto size-2.5 rounded-full"
-                              style={{ background: 'var(--fluoro)' }}
-                              aria-hidden
-                            />
-                          ) : null}
-                        </>
-                      )}
-                    </NavLink>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
-        </div>
-      ) : null}
-    </>
+      <div className="site-header__progress" aria-hidden>
+        <span style={{ transform: `scaleX(${progress})` }} />
+      </div>
+    </header>
   )
 }
